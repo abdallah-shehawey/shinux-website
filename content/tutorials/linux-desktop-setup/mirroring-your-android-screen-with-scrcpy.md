@@ -19,11 +19,24 @@ Prebuilt packages exist for most distros:
 ```text
 Debian / Ubuntu : apt install scrcpy        (often an outdated version in repos)
 Arch Linux      : pacman -S scrcpy
-Fedora          : dnf copr enable zeno/scrcpy && dnf install scrcpy
+Fedora          : official build from GitHub (steps below)
 Gentoo          : emerge scrcpy
 ```
 
 For up-to-date package availability across distros, check [repology.org/project/scrcpy/versions](https://repology.org/project/scrcpy/versions).
+
+Fedora's own repositories don't carry scrcpy, and the `zeno/scrcpy` COPR this guide used to recommend was deleted in December 2026. Use the static build from the [official releases](https://github.com/Genymobile/scrcpy/releases/latest) instead, with `v` set to the newest version:
+
+```bash
+v=5.2
+sudo dnf install android-tools
+curl -LO https://github.com/Genymobile/scrcpy/releases/download/v$v/scrcpy-linux-x86_64-v$v.tar.gz
+mkdir -p ~/.local/bin
+tar xf scrcpy-linux-x86_64-v$v.tar.gz -C ~/.local
+ln -sf ~/.local/scrcpy-linux-x86_64-v$v/scrcpy ~/.local/bin/scrcpy
+```
+
+`android-tools` provides the `adb` command used below. If you still have the old COPR enabled, remove it with `sudo dnf copr remove zeno/scrcpy`.
 
 To build from source on Debian/Ubuntu, the dependencies are:
 
