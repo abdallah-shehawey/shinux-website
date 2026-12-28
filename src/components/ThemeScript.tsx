@@ -8,10 +8,9 @@
 // after DOMContentLoaded while every other page stayed light. React leaves
 // attributes that do not appear in JSX alone, so `data-theme` survives.
 //
-// Dark is the default and needs no attribute; only `light` opts out. Being
-// inline in the document, this also runs from service-worker-cached HTML, which
-// is what keeps the theme identical offline. It also points meta[theme-color]
-// at the chosen theme so the browser/PWA chrome matches the page.
+// Dark is the default and needs no attribute; only `light` opts out. It also
+// points meta[theme-color] at the chosen theme so the browser/PWA chrome
+// matches the page.
 export function ThemeScript() {
   const js = `(function(){
     var d = document.documentElement;

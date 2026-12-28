@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/supabase/server";
 import LoginForm from "@/components/LoginForm";
 import { safeNext } from "@/lib/safe-next";
 
-export const metadata: Metadata = { title: "Log in" };
+export const metadata: Metadata = pageMetadata({
+  title: "Log in",
+  description: "Sign in to shinux to ask a question, answer one, or join a discussion.",
+  path: "/login",
+  noindex: true,
+});
 
 export default async function LoginPage({
   searchParams,
@@ -26,7 +32,7 @@ export default async function LoginPage({
         Sign in to ask a question or track your activity.
       </p>
       {error === "auth" && (
-        <p role="alert" className="mb-6 rounded-lg border border-red-400/40 px-3 py-2 text-center text-sm text-red-400">
+        <p role="alert" className="mb-6 rounded-lg border border-danger/40 px-3 py-2 text-center text-sm text-danger">
           That sign-in link didn&apos;t work — it may have expired or already been
           used. Please try again.
         </p>

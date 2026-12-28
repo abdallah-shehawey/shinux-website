@@ -347,7 +347,7 @@ export default function AskForm({ viewer }: { viewer: ThreadViewer }) {
                   type="button"
                   onClick={() => removeImage(image.path)}
                   aria-label="Remove photo"
-                  className="absolute -end-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full border border-border bg-bg text-xs text-muted transition hover:text-red-400 active:scale-90"
+                  className="absolute -end-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full border border-border bg-bg text-xs text-muted transition hover:text-danger active:scale-90"
                 >
                   ✕
                 </button>
@@ -373,7 +373,7 @@ export default function AskForm({ viewer }: { viewer: ThreadViewer }) {
             value={tagsInput}
             onChange={(e) => setTagsInput(e.target.value)}
             placeholder="arch, networking"
-            className="w-full rounded-lg border border-border bg-bg px-3 py-2 text-base sm:text-sm text-fg outline-none focus:border-accent"
+            className="field w-full"
           />
           {keptTags.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -392,18 +392,18 @@ export default function AskForm({ viewer }: { viewer: ThreadViewer }) {
         </div>
 
         {status === "limited" && (
-          <p className="text-sm text-red-400">
+          <p role="alert" className="text-sm text-danger">
             You&apos;ve reached the limit of {RATE_LIMIT} questions per hour. Try again later.
           </p>
         )}
         {/* Not gated on status === "error": a rejected photo has to report
             itself while the form is still perfectly submittable. */}
-        {errorMessage && <p className="text-sm text-red-400">{errorMessage}</p>}
+        {errorMessage && <p role="alert" className="text-sm text-danger">{errorMessage}</p>}
 
         <button
           type="submit"
           disabled={!canSubmit}
-          className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-50"
+          className="btn-primary w-full"
         >
           {status === "loading"
             ? "Submitting…"

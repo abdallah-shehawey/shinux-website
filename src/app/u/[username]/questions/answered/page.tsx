@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { getPublicProfile, getCachedPublicProfileUsernames } from "@/lib/profiles";
 import { getAnswersByAuthor } from "@/lib/questions";
@@ -22,8 +23,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { username } = await params;
   const profile = await getPublicProfile(username);
-  if (!profile) return {};
-  return { title: `Answers by ${profile.displayName}` };
+  if (!profile) notFound();
+  return pageMetadata({
+    title: `Answers by ${profile.displayName} (@${profile.username})`,
+    description: `Every public answer written by ${profile.displayName} on shinux.`,
+    path: `/u/${profile.username}/questions/answered`,
+  });
 }
 
 export default async function ProfileAnswersGivenPage({

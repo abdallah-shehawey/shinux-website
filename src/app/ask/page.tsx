@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { redirect } from "next/navigation";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import type { ThreadViewer } from "@/lib/viewer";
 import AskForm from "@/components/AskForm";
 
-export const metadata: Metadata = { title: "Ask a question" };
+export const metadata: Metadata = pageMetadata({
+  title: "Ask a question",
+  description: "Ask the shinux community a question about Linux, embedded systems, or the terminal.",
+  path: "/ask",
+  noindex: true,
+});
 
 export default async function AskPage() {
   const user = await getCurrentUser();

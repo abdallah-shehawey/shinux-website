@@ -3,9 +3,15 @@ import { getArticles, getAllTags } from "@/lib/articles";
 import { getAuthorProfiles } from "@/lib/authors";
 import { getArticleOrder } from "@/lib/article-order";
 import { applyCustomOrder } from "@/lib/custom-order";
+import { pageMetadata } from "@/lib/metadata";
 import ArticlesBrowser from "@/components/ArticlesBrowser";
 
-export const metadata: Metadata = { title: "Articles" };
+export const metadata: Metadata = pageMetadata({
+  title: "Articles",
+  description:
+    "Guides, fixes, and write-ups about Linux, the terminal, and embedded development — in English and Arabic.",
+  path: "/articles",
+});
 
 // Deliberately free of `searchParams` and of any cookies()/auth call, which is
 // what keeps this route statically prerendered. Either one would opt it into

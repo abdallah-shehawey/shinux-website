@@ -5,6 +5,7 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import Avatar from "@/components/Avatar";
 import MentionTextarea from "@/components/MentionTextarea";
+import { SESSION_EXPIRED } from "@/lib/session-expired";
 import type { CommentTarget } from "@/lib/comments";
 import type { ThreadViewer } from "@/lib/viewer";
 
@@ -34,8 +35,9 @@ export default function CommentComposer({
   target: CommentTarget;
   /** null posts a top-level comment; a root comment's id posts a reply to it. */
   parentId?: string | null;
-  /** null when signed out — the box then only offers a way in. */
-  viewer: ThreadViewer | null;
+  /** null when signed out — the box then only offers a way in. undefined while
+   *  that is still being worked out, which holds the box's place instead. */
+  viewer: ThreadViewer | null | undefined;
   loginNext: string;
   body: string;
   onBodyChange: (body: string) => void;
@@ -50,6 +52,17 @@ export default function CommentComposer({
 }) {
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
+
+  if (viewer === undefined) {
+    return (
+      <div aria-hidden className={onCancel ? "reply-row pt-2" : undefined}>
+        <div className="flex gap-2">
+          <div className={`shrink-0 rounded-full bg-border ${onCancel ? "h-7 w-7" : "h-8 w-8"}`} />
+          <div className="composer-field h-12 flex-1" />
+        </div>
+      </div>
+    );
+  }
 
   if (!viewer) {
     return (
@@ -78,7 +91,7 @@ export default function CommentComposer({
     } = await supabase.auth.getUser();
     if (!user) {
       setStatus("error");
-      setErrorMessage("Your session expired. Reload the page and log in again.");
+      setErrorMessage(SESSION_EXPIRED);
       return;
     }
 
@@ -176,7 +189,7 @@ export default function CommentComposer({
             </p>
           </div>
 
-          {status === "error" && <p className="mt-1 text-xs text-red-400">{errorMessage}</p>}
+          {status === "error" && <p role="alert" className="mt-1 text-xs text-danger">{errorMessage}</p>}
         </div>
       </div>
     </form>

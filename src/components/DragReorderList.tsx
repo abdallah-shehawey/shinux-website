@@ -159,7 +159,7 @@ export default function DragReorderList<T>({
         )}
       </div>
 
-      {errorMessage && <p className="mb-3 text-sm text-red-400">{errorMessage}</p>}
+      {errorMessage && <p role="alert" className="mb-3 text-sm text-danger">{errorMessage}</p>}
 
       {reordering ? (
         <div className={gridClassName}>

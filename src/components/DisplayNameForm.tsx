@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { revalidateAuthorCaches } from "@/lib/revalidate-authors";
+import { SESSION_EXPIRED } from "@/lib/session-expired";
 
 export default function DisplayNameForm({
   initialDisplayName,
@@ -33,7 +34,11 @@ export default function DisplayNameForm({
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    if (!user) return;
+    if (!user) {
+      setStatus("error");
+      setErrorMessage(SESSION_EXPIRED);
+      return;
+    }
 
     const { error } = await supabase
       .from("profiles")
@@ -56,23 +61,25 @@ export default function DisplayNameForm({
     <form onSubmit={onSubmit} className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
       <input
         type="text"
+        aria-label="Display name"
+        autoComplete="name"
         value={value}
         onChange={(e) => {
           setValue(e.target.value);
           setStatus("idle");
         }}
         maxLength={60}
-        className="rounded-lg border border-border bg-bg px-3 py-2 text-base sm:text-sm text-fg outline-none focus:border-accent"
+        className="field"
       />
       <button
         type="submit"
         disabled={status === "loading" || unchanged}
         className="btn-ghost shrink-0"
       >
-        {status === "loading" ? "Saving..." : "Save name"}
+        {status === "loading" ? "Saving…" : "Save name"}
       </button>
-      {status === "error" && <p className="text-sm text-red-400 sm:ms-2">{errorMessage}</p>}
-      {status === "saved" && <p className="text-sm text-accent sm:ms-2">Saved.</p>}
+      {status === "error" && <p role="alert" className="text-sm text-danger sm:ms-2">{errorMessage}</p>}
+      {status === "saved" && <p role="status" className="text-sm text-accent sm:ms-2">Saved.</p>}
     </form>
   );
 }

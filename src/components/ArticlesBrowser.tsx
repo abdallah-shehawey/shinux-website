@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import ArticleReorderGrid from "./ArticleReorderGrid";
+import SearchStatus from "./SearchStatus";
 import TagFilterDropdown from "./TagFilterDropdown";
 import { useSearch } from "@/lib/use-search";
 import { useSession } from "@/lib/use-session";
@@ -129,7 +130,7 @@ export default function ArticlesBrowser({
           onChange={(e) => setTypedQuery(e.target.value)}
           placeholder="Search title, tags, or article text&hellip;"
           aria-label="Search articles"
-          className="w-full max-w-sm rounded-lg border border-border bg-bg px-3 py-2 text-base sm:text-sm text-fg outline-none focus:border-accent"
+          className="field min-w-44 max-w-sm flex-1"
         />
         {tags.length > 0 && (
           <TagFilterDropdown
@@ -145,7 +146,14 @@ export default function ArticlesBrowser({
           </button>
         )}
       </form>
+      <SearchStatus
+        active={isFiltered}
+        searching={searching}
+        count={visible.length}
+        noun="article"
+      />
 
+      <h2 className="sr-only">{isFiltered ? "Matching articles" : "All articles"}</h2>
       {visible.length === 0 ? (
         <p className="text-muted">
           {searching

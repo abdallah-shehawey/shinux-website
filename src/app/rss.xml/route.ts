@@ -1,6 +1,6 @@
 import { getArticles } from "@/lib/articles";
 import { getCachedPublicQuestions } from "@/lib/questions";
-import { site } from "@/lib/site";
+import { site, siteUrl } from "@/lib/site";
 
 // A combined feed of articles and answered questions (spec §4: "خلاصة RSS
 // للمقالات والأسئلة المجابة"), sorted by date, newest first. Questions come
@@ -28,8 +28,6 @@ interface FeedItem {
 }
 
 export async function GET() {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? site.url;
-
   const articleItems: FeedItem[] = getArticles().map((a) => ({
     title: a.title,
     url: `${siteUrl}/articles/${a.slug}`,
@@ -45,7 +43,8 @@ export async function GET() {
     .slice(0, 50)
     .map((q) => ({
       title: q.title,
-      url: `${siteUrl}/questions/${q.slug}`,
+      // Question slugs can be Arabic, and a feed takes percent-encoded URLs only.
+      url: `${siteUrl}/questions/${encodeURIComponent(q.slug)}`,
       date: q.created_at,
       description: q.title,
       tags: q.tags,
@@ -60,24 +59,28 @@ export async function GET() {
     .map(
       (item) => `    <item>
       <title>${escapeXml(item.title)}</title>
-      <link>${item.url}</link>
-      <guid>${item.url}</guid>
+      <link>${escapeXml(item.url)}</link>
+      <guid isPermaLink="true">${escapeXml(item.url)}</guid>
       <pubDate>${new Date(item.date).toUTCString()}</pubDate>
       <description>${escapeXml(item.description)}</description>
-      <category>${item.tags.map(escapeXml).join(", ")}</category>
-      <language>${item.locale}</language>
+${item.tags.map((tag) => `      <category>${escapeXml(tag)}</category>\n`).join("")}      <dc:language>${item.locale}</dc:language>
     </item>`,
     )
     .join("\n");
 
+  // RSS has no per-item <language>, hence the Dublin Core one above, and
+  // readers use the atom:link to recognise the feed's own address.
+  const updated = items[0] ? new Date(items[0].date).toUTCString() : null;
+
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
-    <title>${site.name}</title>
+    <title>${escapeXml(`${site.name} — ${site.tagline}`)}</title>
     <link>${siteUrl}</link>
+    <atom:link href="${siteUrl}/rss.xml" rel="self" type="application/rss+xml" />
     <description>${escapeXml(site.description)}</description>
     <language>en</language>
-${rssItems}
+${updated ? `    <lastBuildDate>${updated}</lastBuildDate>\n` : ""}${rssItems}
   </channel>
 </rss>`;
 

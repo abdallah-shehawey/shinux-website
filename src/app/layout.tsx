@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, IBM_Plex_Sans_Arabic, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
-import { site } from "@/lib/site";
+import { site, siteUrl } from "@/lib/site";
+import { feedAlternate } from "@/lib/metadata";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { ThemeScript } from "@/components/ThemeScript";
@@ -38,13 +39,11 @@ const jetbrainsMono = JetBrains_Mono({
 // the user picked in the app (the `theme` cookie), not the OS preference — with
 // media-keyed values a light page on a dark phone kept a black status bar.
 // ThemeScript rewrites this before first paint and ThemeToggle keeps it in sync;
-// the value here is the dark default that <html className="dark"> ships with.
+// the value here is the dark default the site ships with.
 export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: "#010409",
 };
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? site.url;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -57,6 +56,10 @@ export const metadata: Metadata = {
   // ServiceWorkerCleanup.tsx), so an installed copy is the site in a window
   // and needs the network exactly like the browser tab does.
   manifest: "/manifest.webmanifest",
+  // No canonical here on purpose: it would be inherited, and every page that
+  // forgot its own would tell search engines it is a copy of the home page.
+  // Pages get theirs from pageMetadata() in src/lib/metadata.ts.
+  alternates: { types: feedAlternate },
   // Link previews (WhatsApp / Telegram / Facebook / X …). The image itself is
   // the static card at src/app/opengraph-image.png (file convention — Next
   // fills in og:image and twitter:image, their size/type, and the alt text from
@@ -119,8 +122,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             server-rendered slot throughout — NavigationSkeleton only chooses
             between it and the destination's loading.tsx. */}
         <NavigationPendingProvider>
+          <a href="#main" className="skip-link">
+            Skip to content
+          </a>
           <Header />
-          <main className="flex-1">
+          {/* tabIndex makes it a place focus can land, which is the whole job of
+              the link above; the ring would only outline the entire page. */}
+          <main id="main" tabIndex={-1} className="flex-1 scroll-mt-14 outline-none">
             <NavigationSkeleton>{children}</NavigationSkeleton>
           </main>
           <Footer />

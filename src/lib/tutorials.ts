@@ -45,6 +45,12 @@ export interface LessonMeta {
   readingMinutes: number;
   /** Optional `author: <username>` frontmatter, same convention as articles.ts. */
   author?: string;
+  /**
+   * Optional `canonical: /articles/<slug>` frontmatter, for a lesson that is the
+   * same text as an article: it tells search engines which of the two to list,
+   * and keeps the copy out of the sitemap.
+   */
+  canonical?: string;
 }
 
 export interface Lesson extends LessonMeta {
@@ -96,6 +102,10 @@ const readLessons = cache((track: string, dir: string): Lesson[] => {
         draft: data.draft === true,
         readingMinutes: Math.max(1, Math.round(readingTime(content).minutes)),
         author: typeof data.author === "string" && data.author.trim() ? data.author.trim() : undefined,
+        canonical:
+          typeof data.canonical === "string" && data.canonical.startsWith("/")
+            ? data.canonical
+            : undefined,
         body: content,
       } satisfies Lesson;
     })
@@ -188,6 +198,15 @@ export function getAdjacentLessons(
 export function getAllLessonParams(): { track: string; lesson: string }[] {
   return readTrackDirs().flatMap(({ slug, dir }) =>
     readLessons(slug, dir).map((l) => ({ track: slug, lesson: l.slug })),
+  );
+}
+
+/** The lessons worth listing in the sitemap: all but the copies of an article. */
+export function getIndexableLessonParams(): { track: string; lesson: string }[] {
+  return readTrackDirs().flatMap(({ slug, dir }) =>
+    readLessons(slug, dir)
+      .filter((l) => !l.canonical)
+      .map((l) => ({ track: slug, lesson: l.slug })),
   );
 }
 

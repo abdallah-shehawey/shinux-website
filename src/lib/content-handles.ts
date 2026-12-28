@@ -1,5 +1,5 @@
 import "server-only";
-import { unstable_cache } from "next/cache";
+import { cachedRead } from "@/lib/cached-read";
 import { createAnonClient } from "@/lib/supabase/anon";
 
 export interface ContentHandleOwner {
@@ -26,16 +26,17 @@ export interface ContentHandleOwner {
  * rename ever performed, and every article page needs it. Tagged under both
  * "authors" (bylines) and "profiles" (profile pages) so a rename busts it
  * through the same call that busts everything else.
+ *
+ * Missing table (migration not applied yet) must not take the whole byline
+ * down — falling back to an empty map is exactly the pre-0017 behaviour.
  */
-export const getContentHandleOwners = unstable_cache(
-  async (): Promise<ContentHandleOwner[]> => {
+export const getContentHandleOwners = cachedRead<ContentHandleOwner[]>(
+  async () => {
     const supabase = createAnonClient();
     const { data, error } = await supabase
       .from("content_author_handles_public")
       .select("handle, id, username, display_name, avatar_url");
-    // Missing table (migration not applied yet) must not take the whole byline
-    // down — falling back to an empty map is exactly the pre-0017 behaviour.
-    if (error || !data) return [];
+    if (error) throw error;
 
     return data.map((row) => ({
       handle: row.handle as string,
@@ -45,6 +46,7 @@ export const getContentHandleOwners = unstable_cache(
       avatarUrl: (row.avatar_url as string | null) ?? null,
     }));
   },
+  [],
   ["content-handle-owners"],
   { revalidate: 3600, tags: ["authors", "profiles"] },
 );

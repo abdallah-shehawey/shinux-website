@@ -2,7 +2,7 @@
 //   - CONTAINER direction where there's no locale field to go on (answer
 //     bodies, unlike questions/articles). This drives the side of list
 //     bullets, blockquote borders and padding.
-//   - every markdown leaf block, stamped by src/lib/markdown.ts.
+//   - markdown text blocks, and lists as a whole, stamped by src/lib/markdown.ts.
 //
 // Close to HTML's dir="auto" but not identical — see the rule below.
 
@@ -24,6 +24,8 @@ const LTR_CHAR = /[A-Za-zÀ-ɏͰ-ӿ]/;
 //     and Arabic words are short. A plain character-majority vote flips it to
 //     LTR; requiring 2:1 dominance keeps it RTL.
 const DOMINANCE_RATIO = 2;
+
+export const hasRtl = (text: string) => RTL_CHAR.test(text);
 
 export function detectDirection(text: string): "rtl" | "ltr" {
   let rtlCount = 0;

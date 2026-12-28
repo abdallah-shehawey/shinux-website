@@ -1,17 +1,8 @@
 import Link from "next/link";
 import type { QuestionSummary } from "@/lib/questions";
 import AuthorInline from "./AuthorInline";
-
-function timeAgo(iso: string): string {
-  const diff = Date.now() - new Date(iso).getTime();
-  const days = Math.floor(diff / 86_400_000);
-  if (days <= 0) return "today";
-  if (days === 1) return "yesterday";
-  if (days < 30) return `${days}d ago`;
-  const months = Math.floor(days / 30);
-  if (months < 12) return `${months}mo ago`;
-  return `${Math.floor(months / 12)}y ago`;
-}
+import TagList from "./TagList";
+import TimeAgo from "./TimeAgo";
 
 export default function QuestionCard({ question }: { question: QuestionSummary }) {
   return (
@@ -40,7 +31,7 @@ export default function QuestionCard({ question }: { question: QuestionSummary }
           avatar={question.author_avatar}
         />
         <span>&middot;</span>
-        <span>{timeAgo(question.created_at)}</span>
+        <TimeAgo iso={question.created_at} />
         {question.locale === "ar" && <span className="tag-chip">AR</span>}
         {question.status === "answered" && (
           <span className="tag-chip" data-active="true">
@@ -48,20 +39,12 @@ export default function QuestionCard({ question }: { question: QuestionSummary }
           </span>
         )}
       </p>
-      <div className="flex-grow flex-1 min-h-0">
+      <div className="flex-1">
         <h3 className="line-clamp-2 text-lg font-semibold text-fg group-hover:text-accent transition-colors" dir="auto" lang={question.locale}>
           {question.title}
         </h3>
       </div>
-      {question.tags.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
-          {question.tags.map((tag) => (
-            <span key={tag} className="tag-chip">
-              {tag}
-            </span>
-          ))}
-        </div>
-      )}
+      <TagList tags={question.tags} />
       {/* Answers only — the question upvote was removed, so its count would be
           a number nothing can ever move. */}
       <p className="mt-1 font-mono text-xs text-muted">

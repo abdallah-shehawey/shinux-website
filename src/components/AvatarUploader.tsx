@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { revalidateAuthorCaches } from "@/lib/revalidate-authors";
+import { SESSION_EXPIRED } from "@/lib/session-expired";
 
 const MAX_BYTES = 2 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/png", "image/jpeg", "image/webp"];
@@ -18,8 +19,10 @@ export default function AvatarUploader({
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState(avatarUrl);
-  const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "uploading" | "removing" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
+
+  const busy = status === "uploading" || status === "removing";
 
   async function onFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -37,12 +40,16 @@ export default function AvatarUploader({
       return;
     }
 
-    setStatus("loading");
+    setStatus("uploading");
     const supabase = createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    if (!user) return;
+    if (!user) {
+      setStatus("error");
+      setErrorMessage(SESSION_EXPIRED);
+      return;
+    }
 
     const path = `${user.id}/avatar`;
     const { error: uploadError } = await supabase.storage
@@ -80,13 +87,17 @@ export default function AvatarUploader({
   }
 
   async function onRemove() {
-    setStatus("loading");
+    setStatus("removing");
     setErrorMessage("");
     const supabase = createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    if (!user) return;
+    if (!user) {
+      setStatus("error");
+      setErrorMessage(SESSION_EXPIRED);
+      return;
+    }
 
     // Actually delete the stored file (not just the profile's reference to
     // it) so removing a photo frees the space instead of leaving it orphaned.
@@ -120,7 +131,7 @@ export default function AvatarUploader({
       <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent font-mono text-xl font-bold text-accent-fg">
         {preview ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={preview} alt={initial} className="h-full w-full object-cover" />
+          <img src={preview} alt="Your current photo" className="h-full w-full object-cover" />
         ) : (
           initial
         )}
@@ -130,19 +141,19 @@ export default function AvatarUploader({
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            disabled={status === "loading"}
+            disabled={busy}
             className="btn-ghost"
           >
-            {status === "loading" ? "Uploading..." : "Change photo"}
+            {status === "uploading" ? "Uploading…" : "Change photo"}
           </button>
           {preview && (
             <button
               type="button"
               onClick={onRemove}
-              disabled={status === "loading"}
+              disabled={busy}
               className="btn-ghost"
             >
-              Remove
+              {status === "removing" ? "Removing…" : "Remove"}
             </button>
           )}
         </div>
@@ -154,7 +165,7 @@ export default function AvatarUploader({
           className="hidden"
         />
         {status === "error" && (
-          <p className="mt-1 text-sm text-red-400">{errorMessage}</p>
+          <p role="alert" className="mt-1 text-sm text-danger">{errorMessage}</p>
         )}
       </div>
     </div>

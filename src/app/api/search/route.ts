@@ -17,10 +17,14 @@ import { getPublicQuestions } from "@/lib/questions";
 // Responses are identifiers only: the listing pages already hold the full
 // items, so the browser just reorders what it has.
 
+// Longer than anything a person types into a search box, short enough that a
+// pasted page cannot be turned into a scan of every body on the site.
+const MAX_QUERY = 200;
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const scope = searchParams.get("in");
-  const q = (searchParams.get("q") || "").trim();
+  const q = (searchParams.get("q") || "").trim().slice(0, MAX_QUERY).trim();
 
   if (!q) return NextResponse.json({ slugs: [], lessons: [], ids: [] });
 

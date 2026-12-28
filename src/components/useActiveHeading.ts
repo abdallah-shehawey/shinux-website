@@ -2,31 +2,51 @@
 
 import { useEffect, useState } from "react";
 
-// Tracks which heading is currently visible in the viewport via a single
-// shared IntersectionObserver, so the desktop TOC sidebar and the mobile
-// "On this page" FAB (which render the exact same items) don't each run
-// their own observer over the same headings.
+/** Just under the sticky chrome (see --reader-top), plus the gap a heading is
+ *  given when it is jumped to — so the heading that was clicked is the one that
+ *  lights up. */
+const READING_LINE = 128;
+
+/**
+ * The section being read: the last heading to have gone past the top of the
+ * page. Used by both the desktop table of contents and the phone's "On this
+ * page" button, so the two agree on what "current" means.
+ *
+ * Measured on scroll instead of by an IntersectionObserver. An observer only
+ * speaks when a heading comes into view, so scrolling back UP into a long
+ * section — whose heading is still far above — left the next section lit.
+ */
 export function useActiveHeading(items: { id: string }[]) {
   const [activeId, setActiveId] = useState(items[0]?.id ?? "");
 
   useEffect(() => {
-    const els = items
-      .map((i) => document.getElementById(i.id))
-      .filter(Boolean) as HTMLElement[];
-    if (!els.length) return;
+    const headings = items
+      .map((item) => document.getElementById(item.id))
+      .filter((el): el is HTMLElement => el !== null);
+    if (headings.length === 0) return;
 
-    const obs = new IntersectionObserver(
-      (entries) => {
-        const vis = entries.filter((e) => e.isIntersecting);
-        if (vis.length) setActiveId(vis[0].target.id);
-      },
-      // Top inset skips the sticky chrome (see --reader-top) so a heading
-      // scrolled up behind the header stops counting as the active one.
-      // rootMargin takes px/% only, hence the literal rather than the var.
-      { rootMargin: "-100px 0px -60% 0px", threshold: 0.1 },
-    );
-    els.forEach((el) => obs.observe(el));
-    return () => obs.disconnect();
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      let current = headings[0];
+      for (const heading of headings) {
+        if (heading.getBoundingClientRect().top > READING_LINE) break;
+        current = heading;
+      }
+      setActiveId(current.id);
+    };
+    const schedule = () => {
+      if (frame === 0) frame = requestAnimationFrame(measure);
+    };
+
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      cancelAnimationFrame(frame);
+    };
   }, [items]);
 
   return activeId;

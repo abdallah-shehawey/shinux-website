@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { scrollBehavior } from "@/lib/motion";
 
 /** Where the "Answer" action sends you: the composer at the foot of the page. */
 export const ANSWER_COMPOSER_ID = "answer-composer";
@@ -24,10 +25,10 @@ export default function QuestionActions() {
   function focusComposer() {
     const el = document.getElementById(ANSWER_COMPOSER_ID);
     if (!el) return;
-    el.scrollIntoView({ behavior: "smooth", block: "center" });
-    // The id is on the form, not the field — in Preview mode there is no
-    // textarea to focus at all, and for a signed-out reader the element is the
-    // log-in prompt. Scrolling to it is still the right outcome in both cases.
+    el.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
+    // The id is on the form, not the field: for a signed-out reader the element
+    // is the log-in prompt, with nothing to focus. Scrolling to it is still the
+    // right outcome.
     const field = el.querySelector("textarea");
     // Focusing mid-scroll would jump the page to the field instantly and undo
     // the smooth scroll, so it waits for the scroll to have run.

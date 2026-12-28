@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
 import { getCachedPublicQuestions, getAllQuestionTags } from "@/lib/questions";
 import { getQuestionOrder } from "@/lib/question-order";
+import { pageMetadata } from "@/lib/metadata";
 import QuestionsBrowser from "@/components/QuestionsBrowser";
 
-export const metadata: Metadata = { title: "Questions" };
+export const metadata: Metadata = pageMetadata({
+  title: "Questions",
+  description:
+    "Linux questions asked by the community and answered by anyone — a searchable Q&A archive in Arabic and English.",
+  path: "/questions",
+});
 
 // Statically prerendered — see the note in src/app/articles/page.tsx. Every
 // read here goes through the shared "questions" data-cache tag, so asking,

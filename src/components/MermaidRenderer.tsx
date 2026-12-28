@@ -11,72 +11,118 @@ function isMermaidBlock(block: HTMLElement): boolean {
   return label?.textContent?.trim().toLowerCase() === "mermaid";
 }
 
+// Dark is the default and carries no attribute; only `light` opts out.
+const isDark = () => document.documentElement.getAttribute("data-theme") !== "light";
+
+// Mermaid's own themes are violet boxes on yellow, or grey on grey. Drawn with the
+// site's tokens instead, a diagram belongs to the page it is on. Read at draw time:
+// Mermaid needs real colours, it cannot resolve a CSS variable.
+function siteTheme(dark: boolean) {
+  const style = getComputedStyle(document.documentElement);
+  const token = (name: string) => style.getPropertyValue(`--${name}`).trim();
+  return {
+    darkMode: dark,
+    background: token("card"),
+    primaryColor: token("bg"),
+    primaryTextColor: token("fg"),
+    primaryBorderColor: token("accent"),
+    secondaryColor: token("card"),
+    tertiaryColor: token("card"),
+    tertiaryTextColor: token("muted"),
+    tertiaryBorderColor: token("border"),
+    lineColor: token("muted"),
+    textColor: token("fg"),
+    edgeLabelBackground: token("card"),
+    actorLineColor: token("border"),
+  };
+}
+
+// Mermaid centres a group's name on its top edge, right where the lines come in,
+// so they run through the letters. In the corner it can be read.
+function moveGroupNames(figure: HTMLElement) {
+  for (const group of figure.querySelectorAll(".cluster")) {
+    const box = group.querySelector("rect");
+    const name = group.querySelector(".cluster-label");
+    if (!box || !name) continue;
+    const x = Number(box.getAttribute("x")) + 10;
+    name.setAttribute("transform", `translate(${x} ${box.getAttribute("y")})`);
+  }
+}
+
+/** Swaps every ```mermaid block in the container for the diagram it describes. */
 export default function MermaidRenderer({ containerId }: { containerId: string }) {
   useEffect(() => {
     const container = document.getElementById(containerId);
     if (!container) return;
 
-    const blocks = Array.from(
-      container.querySelectorAll<HTMLElement>("figure.code-block, pre"),
-    ).filter(isMermaidBlock);
+    const diagrams = Array.from(
+      // A <pre> already inside its figure would be drawn twice.
+      container.querySelectorAll<HTMLElement>("figure.code-block, pre:not(figure.code-block pre)"),
+    )
+      .filter(isMermaidBlock)
+      .map((block) => {
+        const figure = document.createElement("div");
+        figure.className = "mermaid-diagram";
+        return { block, figure, source: block.querySelector("code")?.textContent?.trim() ?? "" };
+      })
+      .filter((diagram) => diagram.source !== "");
 
     // The gate that makes the import below worth deferring: five of the site's
     // ~150 documents carry a diagram, and mermaid drags in cytoscape and katex
     // behind it — ~1.6 MB of JavaScript that the other ~145 pages used to
     // download to render nothing. Checking the DOM first costs a querySelector.
-    if (blocks.length === 0) return;
+    if (diagrams.length === 0) return;
 
     let cancelled = false;
-    const cleanups: Array<() => void> = [];
+    let drawnDark: boolean | null = null;
+    let serial = 0;
 
-    void (async () => {
+    async function draw() {
+      const dark = isDark();
+      if (dark === drawnDark) return;
+      drawnDark = dark;
+
       const { default: mermaid } = await import("mermaid");
-      // The reader navigated away while the chunk was in flight.
-      if (cancelled) return;
+      const stale = () => cancelled || dark !== drawnDark;
+      if (stale()) return;
 
-      // Dark is the default and carries no attribute; only `light` opts out.
-      const isDark = document.documentElement.getAttribute("data-theme") !== "light";
       mermaid.initialize({
         startOnLoad: false,
-        theme: isDark ? "dark" : "default",
-        securityLevel: "loose",
+        theme: "base",
+        themeVariables: siteTheme(dark),
+        securityLevel: "strict",
         fontFamily: "inherit",
+        // Otherwise a typo in one diagram appends an error drawing to <body>.
+        suppressErrorRendering: true,
       });
 
-      blocks.forEach((block, idx) => {
-        if (block.dataset.mermaidProcessed === "true") return;
-        block.dataset.mermaidProcessed = "true";
+      for (const { block, figure, source } of diagrams) {
+        try {
+          const { svg } = await mermaid.render(`${containerId}-diagram-${serial++}`, source);
+          if (stale()) return;
+          figure.innerHTML = svg;
+          moveGroupNames(figure);
+          if (block.isConnected) block.replaceWith(figure);
+        } catch (err) {
+          // Whatever cannot be drawn stays on the page as its own source.
+          console.error("Mermaid could not draw a diagram:", err);
+        }
+      }
+    }
 
-        const rawCode = block.querySelector("code")?.textContent ?? block.textContent ?? "";
-        if (!rawCode.trim()) return;
+    void draw();
 
-        const diagramId = `mermaid-svg-${idx}-${Math.random().toString(36).substring(2, 8)}`;
-        const wrapper = document.createElement("div");
-        wrapper.className = "mermaid-diagram-container my-6 flex flex-col items-center justify-center rounded-xl border border-border bg-card/40 p-6 overflow-x-auto shadow-xs transition-colors hover:border-border/80";
-
-        // Render mermaid diagram to SVG
-        mermaid
-          .render(diagramId, rawCode.trim())
-          .then(({ svg }) => {
-            if (cancelled) return;
-            wrapper.innerHTML = svg;
-            // Replace code block with rendered SVG
-            block.parentNode?.replaceChild(wrapper, block);
-
-            cleanups.push(() => {
-              wrapper.parentNode?.replaceChild(block, wrapper);
-              delete block.dataset.mermaidProcessed;
-            });
-          })
-          .catch((err) => {
-            console.error("Mermaid rendering error:", err);
-          });
-      });
-    })();
+    // The colours are baked into the SVG, so a theme switch needs a new drawing:
+    // the dark one is pale text on a page that has just turned white.
+    const themeObserver = new MutationObserver(() => void draw());
+    themeObserver.observe(document.documentElement, { attributeFilter: ["data-theme"] });
 
     return () => {
       cancelled = true;
-      cleanups.forEach((fn) => fn());
+      themeObserver.disconnect();
+      for (const { block, figure } of diagrams) {
+        if (figure.isConnected) figure.replaceWith(block);
+      }
     };
   }, [containerId]);
 

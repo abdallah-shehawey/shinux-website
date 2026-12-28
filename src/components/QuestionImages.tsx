@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { createPortal } from "react-dom";
+import Modal from "@/components/Modal";
 
 /**
  * The photos attached to a question, laid out the way a post's attachments are:
@@ -19,7 +19,8 @@ const MAX_TILES = 4;
 export default function QuestionImages({ images }: { images: string[] }) {
   const [openAt, setOpenAt] = useState<number | null>(null);
 
-  const close = useCallback(() => setOpenAt(null), []);
+  const isOpen = openAt !== null;
+  const close = () => setOpenAt(null);
   const step = useCallback(
     (delta: number) =>
       setOpenAt((current) =>
@@ -28,25 +29,16 @@ export default function QuestionImages({ images }: { images: string[] }) {
     [images.length],
   );
 
-  // Escape closes, arrows move. Locking the body while open stops the page
-  // behind the viewer from scrolling under the reader's finger.
+  // The arrow keys page through; Escape and focus are Modal's.
   useEffect(() => {
-    if (openAt === null) return;
-
+    if (!isOpen) return;
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") close();
-      else if (e.key === "ArrowRight") step(1);
+      if (e.key === "ArrowRight") step(1);
       else if (e.key === "ArrowLeft") step(-1);
     }
-
     document.addEventListener("keydown", onKeyDown);
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [openAt, close, step]);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, step]);
 
   if (images.length === 0) return null;
 
@@ -93,67 +85,50 @@ export default function QuestionImages({ images }: { images: string[] }) {
         ))}
       </div>
 
-      {openAt !== null &&
-        createPortal(
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
+      {isOpen && (
+        // ltr for the same reason as the grid: next is the one uploaded next.
+        <Modal label="Image viewer" onClose={close} dir="ltr" className="modal modal-viewer">
+          <button
+            type="button"
             onClick={close}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Image viewer"
+            aria-label="Close"
+            className="absolute end-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white transition hover:bg-black/80"
           >
-            <button
-              type="button"
-              onClick={close}
-              aria-label="Close"
-              className="absolute end-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white transition hover:bg-black/80"
-            >
-              ✕
-            </button>
+            <span aria-hidden>&#10005;</span>
+          </button>
 
-            {images.length > 1 && (
-              <>
-                {/* start/end rather than left/right so the controls follow the
-                    page direction, and stopPropagation so a tap on an arrow
-                    does not also close the viewer. */}
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    step(-1);
-                  }}
-                  aria-label="Previous image"
-                  className="absolute start-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white transition hover:bg-black/80"
-                >
-                  ‹
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    step(1);
-                  }}
-                  aria-label="Next image"
-                  className="absolute end-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white transition hover:bg-black/80"
-                >
-                  ›
-                </button>
-                <p className="absolute bottom-5 font-mono text-xs text-white/70">
-                  {openAt + 1} / {images.length}
-                </p>
-              </>
-            )}
+          {images.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={() => step(-1)}
+                aria-label="Previous image"
+                className="absolute start-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white transition hover:bg-black/80"
+              >
+                <span aria-hidden>&lsaquo;</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => step(1)}
+                aria-label="Next image"
+                className="absolute end-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white transition hover:bg-black/80"
+              >
+                <span aria-hidden>&rsaquo;</span>
+              </button>
+              <p role="status" className="absolute bottom-5 font-mono text-xs text-white/70">
+                {openAt + 1} / {images.length}
+              </p>
+            </>
+          )}
 
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={images[openAt]}
-              alt=""
-              onClick={(e) => e.stopPropagation()}
-              className="max-h-[88vh] max-w-[92vw] rounded-lg object-contain"
-            />
-          </div>,
-          document.body,
-        )}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={images[openAt]}
+            alt={`Attached image ${openAt + 1}`}
+            className="max-h-[88vh] max-w-[92vw] rounded-lg object-contain"
+          />
+        </Modal>
+      )}
     </>
   );
 }

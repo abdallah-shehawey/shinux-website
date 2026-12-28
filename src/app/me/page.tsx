@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
@@ -15,7 +16,27 @@ const STATUS_LABEL: Record<string, string> = {
   rejected: "Not approved",
 };
 
-export const metadata: Metadata = { title: "My account" };
+export const metadata: Metadata = pageMetadata({
+  title: "My account",
+  path: "/me",
+  noindex: true,
+});
+
+/** A question that is not published yet has no page to open, so it is not a link. */
+function OwnQuestion({ slug, children }: { slug: string | null; children: React.ReactNode }) {
+  const layout = "card flex items-start justify-between gap-3";
+  return slug ? (
+    <Link
+      href={`/questions/${slug}`}
+      prefetch={false}
+      className={`${layout} transition-colors hover:border-accent`}
+    >
+      {children}
+    </Link>
+  ) : (
+    <div className={`${layout} opacity-70`}>{children}</div>
+  );
+}
 
 export default async function MePage() {
   const user = await getCurrentUser();
@@ -46,7 +67,6 @@ export default async function MePage() {
         month: "long",
       })
     : null;
-
 
   return (
     <div className="mx-auto w-full px-4 pt-6 pb-12 sm:px-8 lg:px-12">
@@ -84,15 +104,14 @@ export default async function MePage() {
         ) : (
           <div className="flex flex-col gap-2">
             {questions.map((q) => (
-              <Link
-                key={q.id}
-                href={q.slug ? `/questions/${q.slug}` : "#"}
-                className={`card flex items-start justify-between gap-3 ${q.slug ? "hover:border-accent" : "pointer-events-none opacity-70"}`}
-              >
+              <OwnQuestion key={q.id} slug={q.slug}>
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-fg" dir="auto">
-                    {q.title} {q.is_anonymous && <span title="Posted anonymously">🕶️</span>}
+                    {q.title}
                   </p>
+                  {q.is_anonymous && (
+                    <p className="mt-0.5 text-xs text-muted">Posted anonymously</p>
+                  )}
                   {q.status === "answered" && (
                     <p className="mt-0.5 text-xs text-muted">
                       {q.answer_count} {q.answer_count === 1 ? "answer" : "answers"}
@@ -109,7 +128,7 @@ export default async function MePage() {
                   )}
                 </div>
                 <span className="tag-chip shrink-0">{STATUS_LABEL[q.status] ?? q.status}</span>
-              </Link>
+              </OwnQuestion>
             ))}
           </div>
         )}

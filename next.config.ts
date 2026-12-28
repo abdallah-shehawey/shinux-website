@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
-import { site } from "./src/lib/site";
+import { siteUrl } from "./src/lib/site";
 
 // Where the site actually lives now. Same precedence as everywhere else, so a
 // preview deployment pointed elsewhere redirects to itself, not to production.
-const canonicalOrigin = new URL(process.env.NEXT_PUBLIC_SITE_URL ?? site.url).origin;
+const canonicalOrigin = new URL(siteUrl).origin;
 
 // Domains the site used to answer on. They stay pointed at the Vercel project
 // so old links keep resolving — this is what turns them into a one-hop move
@@ -12,16 +12,31 @@ const LEGACY_HOSTS = ["shehaweyblog.vercel.app"].filter(
   (host) => host !== new URL(canonicalOrigin).host,
 );
 
+// Sent with every response. The policy only closes doors the site never uses —
+// plugins, a rewritten <base>, being framed by another site — and deliberately
+// says nothing about scripts or styles: the theme script and Next's own inline
+// bootstrap would need a per-request nonce, and a nonce makes every page dynamic.
+const securityHeaders = [
+  {
+    key: "Content-Security-Policy",
+    value: "base-uri 'self'; object-src 'none'; frame-ancestors 'self'",
+  },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), browsing-topics=()" },
+];
+
 const nextConfig: NextConfig = {
   ...(process.env.CONTAINER_BUILD === "1" ? { output: "standalone" as const } : {}),
+  poweredByHeader: false,
   experimental: {
     // How long the CLIENT router may reuse an already-fetched route before a
     // click has to go back to the network. The tabs are statically prerendered
     // and their content changes a few times a week, so 30 minutes of reuse
     // makes every revisit within a session instant at zero network cost —
     // which matters far more here than shaving minutes off how quickly an edit
-    // shows up mid-session (a reload, or the service worker's update banner,
-    // still picks it up immediately).
+    // shows up mid-session (a reload still picks it up immediately).
     //
     // `dynamic` stays short: /me and /admin are per-user and must not be served
     // from a stale client cache just because they were visited recently.
@@ -29,6 +44,9 @@ const nextConfig: NextConfig = {
       dynamic: 30,
       static: 1800,
     },
+  },
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
   },
   async redirects() {
     return [

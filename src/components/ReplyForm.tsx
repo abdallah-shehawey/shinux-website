@@ -158,7 +158,7 @@ export default function ReplyForm({
             </p>
           </div>
 
-          {status === "error" && <p className="mt-1 text-xs text-red-400">{errorMessage}</p>}
+          {status === "error" && <p role="alert" className="mt-1 text-xs text-danger">{errorMessage}</p>}
         </div>
       </div>
     </form>

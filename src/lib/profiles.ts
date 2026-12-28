@@ -22,6 +22,22 @@ export interface PublicProfile {
 }
 
 /**
+ * The account writes `social_links` itself, straight to the table, and the
+ * column is free-form JSON — the form's own checks are a courtesy, not a
+ * guarantee. So nothing about the shape or the scheme is taken on trust before
+ * it becomes a link on a public page.
+ */
+function publicLinks(value: unknown): PublicProfile["socialLinks"] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((link) => {
+    const { platform, label, url } = (link ?? {}) as Record<string, unknown>;
+    if (typeof platform !== "string" || typeof url !== "string") return [];
+    if (!/^https?:\/\//i.test(url)) return [];
+    return [{ platform, label: typeof label === "string" ? label : "", url }];
+  });
+}
+
+/**
  * A user's public profile (/u/[username]) — see public.profiles_public.
  *
  * Reads through the COOKIE-FREE anon client and the Next data cache. The view
@@ -39,14 +55,17 @@ export const getPublicProfile = unstable_cache(
       .select("id, username, display_name, avatar_url, social_links, role, created_at")
       .eq("username", decodeURIComponent(username))
       .maybeSingle();
-    if (error || !data) return null;
+    // Thrown, never returned: this answer is cached, and a database hiccup saved
+    // as "no such profile" would serve a 404 in its place for the next hour.
+    if (error) throw error;
+    if (!data) return null;
 
     return {
       id: data.id,
       username: data.username,
       displayName: data.display_name || data.username,
       avatarUrl: data.avatar_url,
-      socialLinks: data.social_links ?? [],
+      socialLinks: publicLinks(data.social_links),
       role: data.role,
       createdAt: data.created_at,
       contentHandles: await getContentHandlesFor(data.id, data.username),

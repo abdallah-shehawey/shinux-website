@@ -15,7 +15,7 @@ export default function TutorialReorderGrid({
   authors: Record<string, Author>;
   isAdmin: boolean;
 }) {
-  const gridClassName = "grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3";
+  const gridClassName = "grid gap-4 sm:auto-rows-fr sm:grid-cols-2 lg:grid-cols-3";
 
   const grid = (items: TrackMeta[]) => (
     <div className={gridClassName}>

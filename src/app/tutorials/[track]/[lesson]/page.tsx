@@ -10,10 +10,16 @@ import {
 } from "@/lib/tutorials";
 import { renderMarkdown } from "@/lib/markdown";
 import { getAuthorProfile, unresolvedAuthor } from "@/lib/authors";
-import { siteAuthor, ogCard } from "@/lib/site";
+import { siteAuthor } from "@/lib/site";
+import { pageMetadata } from "@/lib/metadata";
+import { articleSchema, breadcrumbSchema } from "@/lib/structured-data";
+import JsonLd from "@/components/JsonLd";
 import TutorialReader from "@/components/TutorialReader";
 import AuthorCard from "@/components/AuthorCard";
 import CommentsSection from "@/components/CommentsSection";
+
+// Every lesson is a file in the repo — see src/app/articles/[slug]/page.tsx.
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return getAllLessonParams();
@@ -26,23 +32,19 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { track, lesson } = await params;
   const found = getLesson(track, lesson);
-  if (!found) return {};
-  return {
-    title: found.title,
+  if (!found) notFound();
+  const trackTitle = getTrack(track)?.meta.title;
+  return pageMetadata({
+    // The track goes in the document title: a lesson and an article may well
+    // share a name, and "Vim Cheat Sheet" twice in a result list says nothing.
+    title: trackTitle ? `${found.title} — ${trackTitle}` : found.title,
+    shareTitle: found.title,
     description: found.description,
-    openGraph: {
-      title: found.title,
-      description: found.description,
-      type: "article",
-      tags: found.tags,
-      images: [ogCard],
-    },
-    twitter: {
-      title: found.title,
-      description: found.description,
-      images: [ogCard],
-    },
-  };
+    path: `/tutorials/${track}/${lesson}`,
+    canonical: found.canonical,
+    type: "article",
+    tags: found.tags,
+  });
 }
 
 function AdjacentCard({
@@ -88,8 +90,30 @@ export default async function LessonPage({
     ? ((await getAuthorProfile(found.author)) ?? unresolvedAuthor(found.author))
     : siteAuthor;
 
+  const path = `/tutorials/${track}/${lesson}`;
+
   return (
     <>
+      <JsonLd
+        data={articleSchema({
+          type: "TechArticle",
+          title: found.title,
+          description: found.description,
+          path,
+          locale: "en",
+          tags: found.tags,
+          author,
+          readingMinutes: found.readingMinutes,
+        })}
+      />
+      <JsonLd
+        data={breadcrumbSchema([
+          { name: "Tutorials", path: "/tutorials" },
+          { name: trackData?.meta.title ?? track, path: `/tutorials/${track}` },
+          { name: found.title, path },
+        ])}
+      />
+
       <div className="sticky top-14 z-10 bg-bg">
         <div className="mx-auto flex h-11 w-full items-center px-4 sm:px-8 lg:px-12">
           <Link
@@ -119,7 +143,7 @@ export default async function LessonPage({
           </div>
 
           {(prev || next) && (
-            <nav className="mt-8 grid gap-3 sm:grid-cols-2">
+            <nav aria-label="Previous and next lesson" className="mt-8 grid gap-3 sm:grid-cols-2">
               {prev && <AdjacentCard track={track} lesson={prev} label="Previous" align="start" />}
               {next && <AdjacentCard track={track} lesson={next} label="Next" align="end" />}
             </nav>

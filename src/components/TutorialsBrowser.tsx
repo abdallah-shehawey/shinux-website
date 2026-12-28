@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import SearchStatus from "./SearchStatus";
 import TutorialReorderGrid from "./TutorialReorderGrid";
 import { useSearch } from "@/lib/use-search";
 import { useSession } from "@/lib/use-session";
@@ -46,6 +47,13 @@ export default function TutorialsBrowser({
   const searching = Boolean(query.trim());
   const results = data?.lessons ?? [];
 
+  const trackGrid =
+    tracks.length === 0 ? (
+      <p className="text-muted">No tutorials yet.</p>
+    ) : (
+      <TutorialReorderGrid initialItems={tracks} authors={authors} isAdmin={isAdmin} />
+    );
+
   return (
     <>
       <form onSubmit={(e) => e.preventDefault()} role="search" className="mb-8 flex gap-2">
@@ -56,7 +64,7 @@ export default function TutorialsBrowser({
           onChange={(e) => setTypedQuery(e.target.value)}
           placeholder="Search lessons across every track&hellip;"
           aria-label="Search lessons"
-          className="w-full max-w-sm rounded-lg border border-border bg-bg px-3 py-2 text-base sm:text-sm text-fg outline-none focus:border-accent"
+          className="field w-full max-w-sm"
         />
         {searching && (
           <button type="button" onClick={() => setTypedQuery("")} className="btn-ghost">
@@ -64,12 +72,22 @@ export default function TutorialsBrowser({
           </button>
         )}
       </form>
+      <SearchStatus
+        active={searching && !failed}
+        searching={pending}
+        count={results.length}
+        noun="lesson"
+      />
 
+      <h2 className="sr-only">{searching && !failed ? "Matching lessons" : "All tracks"}</h2>
       {searching ? (
         failed ? (
-          <p className="text-muted">
-            Lesson search needs a connection — pick a track below instead.
-          </p>
+          <>
+            <p role="alert" className="mb-6 text-muted">
+              Search is not reachable right now — pick a track below instead.
+            </p>
+            {trackGrid}
+          </>
         ) : results.length === 0 ? (
           <p className="text-muted">{pending ? "Searching…" : "No lessons match your search."}</p>
         ) : (
@@ -86,10 +104,8 @@ export default function TutorialsBrowser({
             ))}
           </div>
         )
-      ) : tracks.length === 0 ? (
-        <p className="text-muted">No tutorials yet.</p>
       ) : (
-        <TutorialReorderGrid initialItems={tracks} authors={authors} isAdmin={isAdmin} />
+        trackGrid
       )}
     </>
   );

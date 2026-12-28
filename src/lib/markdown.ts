@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
@@ -12,7 +14,7 @@ import type { BundledLanguage } from "shiki";
 import rehypeStringify from "rehype-stringify";
 import { visit } from "unist-util-visit";
 import { toString as hastToString } from "hast-util-to-string";
-import type { Root, Element, RootContent } from "hast";
+import type { Root, Element, RootContent, Text } from "hast";
 import type {
   Root as MdastRoot,
   Parent as MdastParent,
@@ -20,7 +22,7 @@ import type {
   PhrasingContent,
   Text as MdastText,
 } from "mdast";
-import { detectDirection } from "./bidi";
+import { detectDirection, hasRtl } from "./bidi";
 import { MENTION_PATTERN } from "./mentions";
 
 // ------------------------------------------------------------------------------
@@ -108,30 +110,76 @@ const sanitizeSchema: Schema = {
   },
 };
 
+// The page prints the title as its <h1>, so a `# Heading` written inside a body
+// would be a second one — and, unlike h2 and h3, missing from the table of
+// contents. It becomes a section heading instead.
+function remarkBodyHeadings() {
+  return (tree: MdastRoot) => {
+    visit(tree, "heading", (node) => {
+      if (node.depth === 1) node.depth = 2;
+    });
+  };
+}
+
 // Every text block decides its own direction from its own text (detectDirection,
 // see bidi.ts), so Arabic and English paragraphs coexist in one body — an English
 // line inside an Arabic article renders LTR and vice versa. Resolved here rather
 // than left to dir="auto" because "auto" only looks at the first strong character
 // and mis-reads Arabic paragraphs opening with a Latin name or emoji.
 //
-// Only LEAF text blocks are stamped. Containers (ul/ol/blockquote/table) are
-// deliberately left alone so bullet side, blockquote border side and padding keep
-// following the PAGE direction rather than flipping per item. A <p> directly
-// inside an <li> (loose lists) is skipped for the same reason: the <li> already
-// carries the direction for that whole item, and a nested <p> disagreeing with it
-// would put the text on the opposite side from its own bullet. <pre> is absent on
-// purpose — code blocks are forced LTR in globals.css (spec §5). Runs AFTER
-// rehype-sanitize so the attribute isn't stripped.
-const BIDI_BLOCKS = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "li", "td", "th"]);
+// Only LEAF text blocks are stamped. Containers (blockquote/table) are
+// deliberately left alone so blockquote border side and padding keep following
+// the PAGE direction.
+//
+// List items never choose for themselves. A browser draws each bullet on its own
+// item's side, so in an Arabic list the one item that opens with "Bash scripting:"
+// used to throw its number across the page, outside the list's padding. An item
+// follows its list, and a list follows the page — except an Arabic list on an
+// English page, which turns as a whole, padding included. A <p> directly inside an
+// <li> (loose lists) is skipped for the same reason.
+//
+// <pre> is absent on purpose — code blocks are forced LTR in globals.css (spec
+// §5). Runs AFTER rehype-sanitize so the attribute isn't stripped.
+const BIDI_BLOCKS = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "td", "th"]);
+const LISTS = new Set(["ul", "ol"]);
+
+// The text an item ends with, not counting a list nested under it. Null for code,
+// which is isolated from the text around it anyway.
+function closingText(node: Element): Text | null {
+  const last = node.children.findLast((child) =>
+    child.type === "text"
+      ? child.value.trim() !== ""
+      : child.type === "element" && !LISTS.has(child.tagName),
+  );
+  if (last?.type === "text") return last;
+  if (last?.type !== "element" || last.tagName === "code" || last.tagName === "pre") return null;
+  return closingText(last);
+}
+
+// An all-English item on an Arabic page: its full stop has no direction of its
+// own, so it would land at the page's end of the line rather than the sentence's.
+// A left-to-right mark after it keeps it with the words it closes.
+function keepClosingPunctuation(item: Element) {
+  if (hasRtl(hastToString(item))) return;
+  const text = closingText(item);
+  if (text && /[A-Za-z0-9][.!?:;,)\]"'…]+\s*$/.test(text.value)) {
+    text.value = `${text.value.trimEnd()}\u200e`;
+  }
+}
 
 function rehypeBidiDirection() {
   return (tree: Root) => {
+    const rtlBody = detectDirection(hastToString(tree)) === "rtl";
     visit(tree, "element", (node: Element, _index, parent) => {
-      if (!BIDI_BLOCKS.has(node.tagName)) return;
-      const parentTag = parent && parent.type === "element" ? parent.tagName : null;
-      if (parentTag === "li") return;
-      const text = hastToString(node);
-      const dir = detectDirection(text);
+      if (node.tagName === "li") {
+        if (rtlBody) keepClosingPunctuation(node);
+        return;
+      }
+      const isList = LISTS.has(node.tagName);
+      if (!isList && !BIDI_BLOCKS.has(node.tagName)) return;
+      if (!isList && parent?.type === "element" && parent.tagName === "li") return;
+      const dir = detectDirection(hastToString(node));
+      if (isList && dir === "ltr") return;
       node.properties = { ...node.properties, dir };
     });
   };
@@ -381,6 +429,54 @@ function remarkMentions(known: Set<string>) {
   };
 }
 
+// Width and height of a PNG or JPEG, read from the file's own header.
+function imageSize(file: Buffer): { width: number; height: number } | null {
+  if (file.toString("latin1", 1, 4) === "PNG") {
+    return { width: file.readUInt32BE(16), height: file.readUInt32BE(20) };
+  }
+  if (file.readUInt16BE(0) !== 0xffd8) return null;
+  // A JPEG is a list of segments, and the size is in its frame header: markers
+  // C0 to CF, except the three of them that are tables.
+  for (let at = 2; at + 9 < file.length; at += 2 + file.readUInt16BE(at + 2)) {
+    const marker = file[at + 1];
+    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+      return { width: file.readUInt16BE(at + 7), height: file.readUInt16BE(at + 5) };
+    }
+  }
+  return null;
+}
+
+// Pictures in public/images carry their size, so the page reserves their space
+// before the file arrives and the text around them does not jump when it does.
+// `.prose img[width]` in globals.css turns the two properties into a width.
+// A picture from anywhere else, or one that cannot be read, is left as it is.
+function rehypeImageSize() {
+  return (tree: Root) => {
+    let isFirst = true;
+    visit(tree, "element", (node: Element) => {
+      if (node.tagName !== "img") return;
+      // The first picture can be on screen when the page opens; the rest wait
+      // until the reader gets near them.
+      const loading = isFirst ? undefined : "lazy";
+      isFirst = false;
+
+      const name = /^\/images\/([\w.-]+)$/.exec(String(node.properties.src))?.[1];
+      if (!name) return;
+      let size: ReturnType<typeof imageSize>;
+      try {
+        size = imageSize(readFileSync(path.join(process.cwd(), "public", "images", name)));
+      } catch {
+        return;
+      }
+      if (!size) return;
+      Object.assign(node.properties, size, {
+        style: `--img-w:${size.width};--img-h:${size.height}`,
+        loading,
+      });
+    });
+  };
+}
+
 // A section's picture belongs BESIDE its prose, not buried in the middle of it.
 //
 // Markdown can only place an image between two paragraphs, and a CSS float
@@ -481,7 +577,7 @@ function rehypeSectionSplit() {
 //
 // Left unset, @shikijs/rehype defaults to `Object.keys(bundledLanguages)` —
 // all 332 of Shiki's grammars, ~10 MB of @shikijs/langs parsed into every
-// server instance before it can highlight its first line. These ten are every
+// server instance before it can highlight its first line. These are every
 // language the site's own Markdown actually fences; `text` is deliberately
 // absent because Shiki treats it as a special language that needs no grammar
 // at all, so listing it would only fail to resolve.
@@ -503,6 +599,8 @@ const EAGER_LANGS: BundledLanguage[] = [
   "json",
   "python",
   "html",
+  "css",
+  "vim",
   "zsh",
   "mermaid",
 ];
@@ -560,6 +658,11 @@ function remarkSoftBreaks() {
 const RENDER_CACHE_MAX = 500;
 const renderCache = new Map<string, Promise<RenderedMarkdown>>();
 
+// Belongs in the key of any cache that stores this pipeline's HTML and outlives a
+// deployment, as unstable_cache does. Raise it whenever the HTML changes, or the
+// old markup stays up until that cache expires.
+export const MARKDOWN_VERSION = 2;
+
 export function renderMarkdown(
   source: string,
   options: RenderOptions = {},
@@ -572,7 +675,7 @@ export function renderMarkdown(
   // `breaks` and `sideBySideImages` change the output too, so they join the key
   // as well.
   const key = `${sanitize ? "s" : "r"}${breaks ? "b" : ""}${sideBySideImages ? "x" : ""}:${createHash("sha1")
-    .update(`${mentionKey} ${source}`)
+    .update(`${mentionKey}\0${source}`)
     .digest("base64")}`;
 
   const hit = renderCache.get(key);
@@ -608,6 +711,7 @@ async function renderMarkdownUncached(
   const processor = unified()
     .use(remarkParse)
     .use(remarkGfm)
+    .use(remarkBodyHeadings)
     .use(remarkCodeTabs)
     .use(remarkMentions, new Set(mentions.map((m) => m.toLowerCase())))
     // Last of the mdast passes, so it only ever splits text the earlier
@@ -645,7 +749,7 @@ async function renderMarkdownUncached(
     .use(rehypeCodeChrome)
     // Dead last: it groups the FINAL block list, so it has to see the <figure>
     // wrappers rehypeCodeChrome puts around code blocks to skip those sections.
-    .use(sideBySideImages ? [rehypeSectionSplit] : [])
+    .use(sideBySideImages ? [rehypeImageSize, rehypeSectionSplit] : [])
     .use(rehypeStringify);
 
   const file = await processor.process(source);

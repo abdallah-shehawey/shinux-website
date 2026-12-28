@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { findActiveMention } from "@/lib/mentions";
+import { ilikePattern } from "@/lib/postgrest";
 import Avatar from "@/components/Avatar";
 
 // ------------------------------------------------------------------------------
@@ -142,7 +143,6 @@ export default function MentionTextarea({
     const query = mention.query;
     const timer = setTimeout(async () => {
       const supabase = createClient();
-      const term = query.replace(/[%_,]/g, "");
       let request = supabase
         .from("profiles_public")
         .select("username, display_name, avatar_url")
@@ -151,7 +151,11 @@ export default function MentionTextarea({
       // A bare "@" lists everyone; once there are letters, match a handle from
       // its start (how you'd expect to find a handle) and a display name
       // anywhere (so "adwe" finds "Abdelrahman Adwe Ali").
-      if (term) request = request.or(`username.ilike.${term}%,display_name.ilike.%${term}%`);
+      if (query) {
+        request = request.or(
+          `username.ilike.${ilikePattern(query, { prefix: true })},display_name.ilike.${ilikePattern(query)}`,
+        );
+      }
 
       const { data } = await request;
       if (cancelled) return;
@@ -267,7 +271,7 @@ export default function MentionTextarea({
           id={listId}
           role="listbox"
           onMouseDown={(e) => e.preventDefault()}
-          className="dropdown-panel absolute start-0 top-full z-30 mt-1.5 max-h-72 w-[min(20rem,100%)] overflow-y-auto rounded-xl border border-border bg-card p-1.5 shadow-xl"
+          className="dropdown-panel absolute start-0 top-full z-30 mt-1.5 thin-scroll max-h-72 w-[min(20rem,100%)] overflow-y-auto rounded-xl border border-border bg-card p-1.5 shadow-xl"
         >
           {items.map((candidate, i) => (
             <li key={candidate.username} id={`${listId}-option-${i}`} role="option" aria-selected={i === highlighted}>

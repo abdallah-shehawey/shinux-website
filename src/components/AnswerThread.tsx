@@ -70,7 +70,11 @@ export default function AnswerThread({
     // Each answer carries its own direction — an Arabic answer under an English
     // question (or the reverse) gets its avatar, bubble and connectors on the
     // side that its text actually starts from.
-    <div dir={detectDirection(answer.body)} className="flex gap-2.5">
+    <div
+      id={`answer-${answer.id}`}
+      dir={detectDirection(answer.body)}
+      className="flex scroll-mt-28 gap-2.5"
+    >
       <Avatar
         name={answer.author_display ?? "Deleted user"}
         avatar={answer.author_avatar}

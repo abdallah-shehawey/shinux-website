@@ -10,10 +10,7 @@ import {
   type NotificationRecord,
 } from "@/lib/notification-types";
 import { useDismissOnOutsideOrBack } from "@/hooks/useDismissOnOutsideOrBack";
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-}
+import TimeAgo from "@/components/TimeAgo";
 
 /** Fallback refresh while the tab is visible, if the live stream is not up. */
 const POLL_MS = 45_000;
@@ -216,7 +213,7 @@ export default function NotificationsBell({
           {notifications.length === 0 ? (
             <p className="px-2 py-4 text-center text-sm text-muted">No notifications yet.</p>
           ) : (
-            <div className="mt-1 flex max-h-96 flex-col gap-1 overflow-y-auto">
+            <div className="thin-scroll mt-1 flex max-h-96 flex-col gap-1 overflow-y-auto">
               {notifications.map((n) => {
                 const href = notificationHref(n);
                 const subtitle = notificationSubtitle(n);
@@ -230,7 +227,11 @@ export default function NotificationsBell({
                   >
                     <div className="flex items-start justify-between gap-2">
                       <p className="text-sm text-fg">{notificationLabel(n)}</p>
-                      {!n.is_read && <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />}
+                      {!n.is_read && (
+                        <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-accent">
+                          <span className="sr-only">Unread</span>
+                        </span>
+                      )}
                     </div>
                     {subtitle && (
                       <p className="mt-0.5 truncate text-xs text-muted" dir="auto">
@@ -246,7 +247,9 @@ export default function NotificationsBell({
                         {n.payload.rejection_reason}
                       </p>
                     )}
-                    <p className="mt-0.5 font-mono text-[10px] text-muted">{formatDate(n.created_at)}</p>
+                    <p className="mt-0.5 font-mono text-[10px] text-muted">
+                      <TimeAgo iso={n.created_at} />
+                    </p>
                   </div>
                 );
                 return href ? (

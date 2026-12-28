@@ -19,15 +19,15 @@ A modern Linux technical blog, structured tutorial platform, and community Q&A e
 
 ## ✨ Features
 
-- **Articles** — Markdown-based articles with syntax-highlighted code blocks, automatic Table of Contents, estimated reading time, related content recommendations, and RSS feeds.
+- **Articles** — Markdown-based articles with syntax-highlighted code blocks, automatic Table of Contents, estimated reading time, related content recommendations, and an RSS feed.
 - **Tutorial Tracks** — Multi-lesson tutorial series (Ansible, Docker, Git, Linux Administration, System Programming, Yocto, etc.) with lesson ordering and track navigation.
-- **Mermaid Diagrams** — Live client-side rendering for ````mermaid ```` fenced blocks, loaded only on pages that contain one (see [Mermaid Diagrams](#-mermaid-diagrams)).
+- **Mermaid Diagrams** — Live client-side rendering for ```` ```mermaid ```` fenced blocks, loaded only on pages that contain one (see [Mermaid Diagrams](#-mermaid-diagrams)).
 - **Community Q&A System** — Authenticated users can ask (admin-moderated) and answer questions with nested replies, upvoting, tagging, search, and real-time + email notifications.
 - **Authentication & User Profiles** — Supabase Auth (GitHub, Google, Email Magic Link) with public user profile pages (`/u/[username]`).
 - **Privacy by Architecture** — Anonymous question submission guaranteed at the PostgreSQL database level using Row Level Security (RLS) views.
 - **Installable** — A web app manifest, so the site can be added to a home screen and opens in its own window. No service worker and no offline mode: it needs the network like any other site.
 - **Bilingual Support (EN / AR)** — English UI chrome with native support for both English (LTR) and Arabic (RTL) articles with language-specific typography.
-- **SEO & Social Optimization** — Dynamic `sitemap.xml`, `robots.txt`, a static OpenGraph card, and `Article`/`QAPage` JSON-LD structured data.
+- **SEO & Social Optimization** — Dynamic `sitemap.xml`, `robots.txt`, canonical URLs, a static OpenGraph card, and JSON-LD structured data (`WebSite`, `Article`, `QAPage`, `ProfilePage`, breadcrumbs).
 
 ## 🧱 Tech Stack
 
@@ -59,7 +59,7 @@ content/
 
 ### Prerequisites
 
-- **Node.js**: `v18.18+` (Next.js 16 requirement)
+- **Node.js**: `20.9` or newer (Next.js 16 requirement)
 - **Package Manager**: `npm`
 - **Supabase Project**: Free tier or self-hosted Supabase instance
 
@@ -88,7 +88,9 @@ npm run dev                  # Available at http://localhost:3000
 | `npm run build` | Build application for production |
 | `npm start` | Serve production build |
 | `npm run lint` | Run ESLint static analysis |
-| `npm run test:rls` | Run Vitest integration test for Supabase RLS privacy rules |
+| `npm run typecheck` | Check types without building |
+| `npm test` | Run the unit tests (no network, no database) |
+| `npm run test:rls` | Run the integration tests for the Supabase RLS privacy rules — against the project in `.env.local` |
 
 > 💡 **Filesystem Note:** Build the project on a POSIX filesystem (`ext4` / `APFS`). NTFS/FUSE mounts can cause Next.js build crashes (`SIGBUS` on `mmap`).
 
@@ -108,7 +110,7 @@ See [`.env.example`](./.env.example) for template.
 Database schema, security policies, and triggers are versioned under [`supabase/migrations/`](./supabase/migrations):
 
 1. Copy `.env.example` to `.env.local` and set your Supabase API credentials.
-2. Execute migration files in order (`0001_init.sql` through `0010_email_notifications.sql`) in the Supabase SQL Editor.
+2. Execute **every** migration file in numerical order, starting with `0001_init.sql`, in the Supabase SQL Editor.
 3. Enable GitHub and Google OAuth providers in **Authentication → Providers**.
 4. Promote an initial user to admin:
    ```sql
@@ -166,7 +168,7 @@ Mermaid diagrams can be written directly in Markdown fenced code blocks:
 flowchart LR
     A[Client] -->|HTTP| B[Server]
 ```
-```
+````
 
 Diagrams are rendered client-side, and the Mermaid library is loaded only on the article and lesson pages that actually contain one. See [`src/components/MermaidRenderer.tsx`](./src/components/MermaidRenderer.tsx).
 
@@ -183,13 +185,21 @@ Two pieces of demolition remain and must keep shipping for now:
 
 Both can be deleted once no visitor can plausibly still have the old worker installed. **Do not reintroduce a Service Worker or a precache.**
 
-## 🧪 Security & Integration Testing
+## 🧪 Testing
 
-Run Row Level Security (RLS) integration tests:
+```bash
+npm test
+```
+
+Runs the unit tests: mentions, safe redirects, JSON-LD escaping, search query building, and how Markdown handles text direction and picture sizes. They need no network and no keys.
+
+The Row Level Security (RLS) integration tests are separate, because RLS cannot be meaningfully mocked:
 
 ```bash
 npm run test:rls
 ```
+
+> ⚠️ They create temporary users and rows in the Supabase project that `.env.local` points at. Use a test project, not the production one.
 
 Verifies that querying `questions_public` anonymously never exposes user identity data and that sensitive tables remain protected by RLS rules.
 
@@ -209,18 +219,14 @@ content/          # Markdown articles & tutorial tracks
 public/           # Icons and the tombstone sw.js (see "Installable, But No Offline Mode")
 scripts/          # Maintenance, seeding, and import scripts
 supabase/         # PostgreSQL migrations (RLS, views, functions)
-tests/            # Vitest RLS security integration tests
+tests/            # Vitest unit tests, and the RLS integration tests in tests/rls
 src/
 ├── app/          # Next.js App Router pages, APIs, and layouts
 ├── components/   # React UI components
 └── lib/          # Markdown parser, Supabase clients, and data utilities
 ```
 
-## 📄 License
-
-This project is open-source and available under the [MIT License](LICENSE).
-
-## GitHub Container Registry
+## 📦 GitHub Container Registry
 
 A tested Linux amd64 image is published to [GitHub Packages](https://github.com/abdallah-shehawey/shinux-website/pkgs/container/shinux-website) on each push to `main`. `latest` follows `main`; `sha-<commit>` identifies an exact build. Version tags (`v*`) also publish a versioned image.
 
@@ -237,3 +243,7 @@ Public client configuration is compiled into the image. The publish workflow rea
 - `NEXT_PUBLIC_SITE_URL`
 
 To use your own backend, build from source and supply these values with `docker build --build-arg NAME=value ... -t shinux-website .`. Server-only secrets belong in `docker run --env-file /path/to/runtime.env ...`, never build arguments. Local `.env` files and private keys are excluded from the build context.
+
+## 📄 License
+
+This project is open-source and available under the [MIT License](LICENSE).

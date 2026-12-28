@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { getPublicProfile, getCachedPublicProfileUsernames } from "@/lib/profiles";
 import { getLessonsByAuthor, getTracks } from "@/lib/tutorials";
@@ -21,8 +22,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { username } = await params;
   const profile = await getPublicProfile(username);
-  if (!profile) return {};
-  return { title: `Tutorials by ${profile.displayName}` };
+  if (!profile) notFound();
+  return pageMetadata({
+    title: `Tutorials by ${profile.displayName} (@${profile.username})`,
+    description: `Every tutorial written by ${profile.displayName} on shinux.`,
+    path: `/u/${profile.username}/tutorials`,
+  });
 }
 
 export default async function ProfileTutorialsPage({

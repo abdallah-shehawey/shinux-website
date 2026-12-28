@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ArticleMeta } from "@/lib/articles";
 import type { Author } from "@/lib/site";
 import AuthorInline from "./AuthorInline";
+import TagList from "./TagList";
 
 export default function ArticleCard({
   article,
@@ -56,20 +57,12 @@ export default function ArticleCard({
           {article.title}
         </h3>
         {article.description && (
-          <p className="line-clamp-2 text-sm text-muted" dir="auto">
+          <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted" dir="auto">
             {article.description}
           </p>
         )}
       </div>
-      {article.tags.length > 0 && (
-        <div className="mt-1 flex flex-wrap gap-1.5">
-          {article.tags.map((tag) => (
-            <span key={tag} className="tag-chip">
-              {tag}
-            </span>
-          ))}
-        </div>
-      )}
+      <TagList tags={article.tags} />
       {author && (
         <div className="mt-1 border-t border-border pt-2 text-xs text-muted">
           <AuthorInline name={author.name} username={author.username} avatar={author.avatar} />

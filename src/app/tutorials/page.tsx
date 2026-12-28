@@ -3,9 +3,15 @@ import { getTracks, referenceRepos } from "@/lib/tutorials";
 import { getAuthorProfiles } from "@/lib/authors";
 import { getTutorialTrackOrder } from "@/lib/tutorial-order";
 import { applyCustomOrder } from "@/lib/custom-order";
+import { pageMetadata } from "@/lib/metadata";
 import TutorialsBrowser from "@/components/TutorialsBrowser";
 
-export const metadata: Metadata = { title: "Tutorials" };
+export const metadata: Metadata = pageMetadata({
+  title: "Tutorials",
+  description:
+    "Structured, lesson-by-lesson tracks on Linux administration, system programming, Docker, Ansible, Git, Yocto, QEMU, and Raspberry Pi.",
+  path: "/tutorials",
+});
 
 // Statically prerendered — see the note in src/app/articles/page.tsx. Search
 // and the admin check moved into TutorialsBrowser so this route never reads
@@ -33,7 +39,7 @@ export default async function TutorialsPage() {
           Repos worth a look that live as code or PDFs rather than lessons — open
           them on GitHub.
         </p>
-        <div className="mt-4 grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid gap-4 sm:auto-rows-fr sm:grid-cols-2 lg:grid-cols-3">
           {referenceRepos.map((repo) => (
             <a
               key={repo.href}

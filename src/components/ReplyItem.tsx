@@ -6,9 +6,9 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { revalidateQuestionCaches } from "@/lib/revalidate-questions";
 import { detectDirection } from "@/lib/bidi";
-import { relativeTime, fullTimestamp } from "@/lib/time";
 import Avatar from "@/components/Avatar";
 import MentionText from "@/components/MentionText";
+import TimeAgo from "@/components/TimeAgo";
 import ThreadMenu, { type ThreadMenuItem } from "@/components/ThreadMenu";
 import type { ReplyRecord } from "@/lib/questions";
 
@@ -111,16 +111,10 @@ export default function ReplyItem({
             </div>
           </div>
 
-          {error && <p className="mt-1 text-xs text-red-400">{error}</p>}
+          {error && <p role="alert" className="mt-1 text-xs text-danger">{error}</p>}
 
           <div className="thread-action-row">
-            <time
-              dateTime={reply.created_at}
-              title={fullTimestamp(reply.created_at)}
-              className="px-1.5 font-mono text-xs text-muted"
-            >
-              {relativeTime(reply.created_at)}
-            </time>
+            <TimeAgo iso={reply.created_at} className="px-1.5 font-mono text-xs text-muted" />
             {onReply && (
               <button
                 type="button"

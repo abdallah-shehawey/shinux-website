@@ -1,5 +1,5 @@
 import "server-only";
-import { unstable_cache } from "next/cache";
+import { cachedRead } from "@/lib/cached-read";
 import { createAnonClient } from "@/lib/supabase/anon";
 import { getContentHandleOwners } from "@/lib/content-handles";
 import type { Author } from "@/lib/site";
@@ -17,13 +17,13 @@ import type { Author } from "@/lib/site";
 // them dynamic). Authors are a handful of admins, so one cached fetch of the
 // whole view replaces per-page .in() queries. Profile edits bust the tag via
 // revalidateAuthorCaches(); `revalidate` is only a backstop.
-const getAllAuthorProfiles = unstable_cache(
-  async (): Promise<Record<string, Author>> => {
+const getAllAuthorProfiles = cachedRead<Record<string, Author>>(
+  async () => {
     const supabase = createAnonClient();
     const { data, error } = await supabase
       .from("profiles_public")
       .select("username, display_name, avatar_url");
-    if (error || !data) return {};
+    if (error) throw error;
 
     const map: Record<string, Author> = {};
     for (const row of data) {
@@ -35,6 +35,7 @@ const getAllAuthorProfiles = unstable_cache(
     }
     return map;
   },
+  {},
   ["author-profiles"],
   // 1h, not 300s: this revalidate propagates to every SSG article/lesson
   // route that uses it, and each expiry makes some visitor pay a full

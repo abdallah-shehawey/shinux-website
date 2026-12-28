@@ -3,13 +3,17 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getQuestionThread } from "@/lib/questions";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
-import { ogCard } from "@/lib/site";
+import { pageMetadata } from "@/lib/metadata";
+import { breadcrumbSchema, questionSchema } from "@/lib/structured-data";
 import type { ThreadViewer } from "@/lib/viewer";
 import QuestionContent from "@/components/QuestionContent";
 import QuestionActions from "@/components/QuestionActions";
 import AnswerThread from "@/components/AnswerThread";
 import AnswerForm from "@/components/AnswerForm";
-import { serializeJsonLd } from "@/lib/json-ld";
+import JsonLd from "@/components/JsonLd";
+
+// Arabic slugs have to be percent-encoded wherever a full URL is written out.
+const questionPath = (slug: string) => `/questions/${encodeURIComponent(slug)}`;
 
 function excerpt(text: string, max = 160): string {
   const plain = text.replace(/[#*`>_\-\[\]()]/g, " ").replace(/\s+/g, " ").trim();
@@ -22,24 +26,18 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const question = (await getQuestionThread(slug))?.question;
-  if (!question) return {};
+  const thread = await getQuestionThread(slug);
+  if (!thread) notFound();
+  const { question, answers } = thread;
 
-  return {
+  return pageMetadata({
     title: question.title,
-    description: excerpt(question.body),
-    openGraph: {
-      title: question.title,
-      description: excerpt(question.body),
-      type: "website",
-      images: [ogCard],
-    },
-    twitter: {
-      title: question.title,
-      description: excerpt(question.body),
-      images: [ogCard],
-    },
-  };
+    // Plenty of questions are all title and no body. The answer is then the
+    // best summary there is, and better than repeating the title.
+    description: excerpt(question.body) || excerpt(answers[0]?.body ?? ""),
+    path: questionPath(question.slug),
+    locale: question.locale,
+  });
 }
 
 export default async function QuestionDetailPage({
@@ -81,25 +79,6 @@ export default async function QuestionDetailPage({
   // percent-encoded for non-ASCII (Arabic) slugs, see getQuestionBySlug.
   const currentPath = `/questions/${question.slug}`;
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "QAPage",
-    mainEntity: {
-      "@type": "Question",
-      name: question.title,
-      text: excerpt(question.body, 500),
-      answerCount: question.answer_count,
-      dateCreated: question.created_at,
-      author: { "@type": "Person", name: question.author_display },
-      suggestedAnswer: answers.map((a) => ({
-        "@type": "Answer",
-        text: excerpt(a.body, 500),
-        dateCreated: a.created_at,
-        author: { "@type": "Person", name: a.author_display ?? "Deleted user" },
-      })),
-    },
-  };
-
   return (
     <>
       <div className="sticky top-14 z-10 bg-bg">
@@ -119,9 +98,31 @@ export default async function QuestionDetailPage({
           capped so a long answer keeps a comfortable measure and the replies
           stay visibly nested under what they answer. */}
       <div className="mx-auto w-full max-w-3xl px-4 pt-2 pb-16 sm:px-6">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+        <JsonLd
+          data={questionSchema({
+            title: question.title,
+            text: excerpt(question.body, 500),
+            path: questionPath(question.slug),
+            locale: question.locale,
+            createdAt: question.created_at,
+            author: { name: question.author_display, username: question.author_username },
+            answers: answers.map((a) => ({
+              id: a.id,
+              text: excerpt(a.body, 500),
+              createdAt: a.created_at,
+              accepted: a.is_accepted,
+              author: {
+                name: a.author_display ?? "Deleted user",
+                username: a.author_username,
+              },
+            })),
+          })}
+        />
+        <JsonLd
+          data={breadcrumbSchema([
+            { name: "Questions", path: "/questions" },
+            { name: question.title, path: questionPath(question.slug) },
+          ])}
         />
 
         <QuestionContent

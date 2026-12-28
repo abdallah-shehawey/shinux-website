@@ -18,7 +18,7 @@ export default function FinishOnboardingButton({ next }: { next: string }) {
     } = await supabase.auth.getUser();
     if (!user) {
       // Session expired while on this page: send them to sign in again rather
-      // than leaving the button stuck on "Saving..." forever.
+      // than leaving the button stuck on "Saving…" forever.
       router.push(`/login?next=${encodeURIComponent(`/welcome?next=${encodeURIComponent(next)}`)}`);
       return;
     }
@@ -41,10 +41,10 @@ export default function FinishOnboardingButton({ next }: { next: string }) {
         disabled={loading}
         className="btn-primary w-full justify-center sm:w-auto"
       >
-        {loading ? "Saving..." : "Looks good, continue"}
+        {loading ? "Saving…" : "Looks good, continue"}
       </button>
       {failed && (
-        <p role="alert" className="mt-2 text-sm text-red-400">
+        <p role="alert" className="mt-2 text-sm text-danger">
           Couldn&apos;t save that — please try again.
         </p>
       )}

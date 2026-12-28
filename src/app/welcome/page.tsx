@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { redirect } from "next/navigation";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import AvatarUploader from "@/components/AvatarUploader";
@@ -7,7 +8,11 @@ import UsernameForm from "@/components/UsernameForm";
 import FinishOnboardingButton from "@/components/FinishOnboardingButton";
 import { safeNext } from "@/lib/safe-next";
 
-export const metadata: Metadata = { title: "Welcome" };
+export const metadata: Metadata = pageMetadata({
+  title: "Welcome",
+  path: "/welcome",
+  noindex: true,
+});
 
 export default async function WelcomePage({
   searchParams,

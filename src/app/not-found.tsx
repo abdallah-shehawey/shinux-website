@@ -1,15 +1,36 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import StatusScreen from "@/components/StatusScreen";
+
+export const metadata: Metadata = {
+  title: "Page not found",
+  description: "There is no page at this address.",
+};
 
 export default function NotFound() {
   return (
-    <div className="mx-auto flex max-w-[1600px] flex-col items-center gap-4 px-4 pt-16 pb-20 text-center sm:px-8 lg:px-12">
-      <p className="font-mono text-4xl text-accent">404</p>
-      <p className="font-mono text-sm text-muted">
-        $ cat page &rarr; No such file or directory
-      </p>
-      <Link href="/" className="btn-ghost mt-2">
-        cd ~/
-      </Link>
-    </div>
+    <StatusScreen
+      code="404"
+      title="Page not found"
+      terminal="cat page → No such file or directory"
+      actions={
+        <>
+          <Link href="/" className="btn-primary font-mono">
+            cd ~/
+          </Link>
+          <Link href="/articles" className="btn-ghost font-mono">
+            cd ~/articles
+          </Link>
+          <Link href="/tutorials" className="btn-ghost font-mono">
+            cd ~/tutorials
+          </Link>
+          <Link href="/questions" className="btn-ghost font-mono">
+            cd ~/questions
+          </Link>
+        </>
+      }
+    >
+      <p>The address may have a typo in it, or the page has moved.</p>
+    </StatusScreen>
   );
 }

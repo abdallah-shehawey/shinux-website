@@ -24,20 +24,20 @@ export default function TrackCard({
         aria-label={track.title}
       />
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold text-fg group-hover:text-accent transition-colors">{track.title}</h2>
+        <h3 className="text-lg font-semibold text-fg group-hover:text-accent transition-colors">
+          {track.title}
+        </h3>
         {track.tag && <span className="tag-chip">{track.tag}</span>}
       </div>
-      {track.description ? (
-        <div className="flex-grow flex-1 min-h-0">
-          <p className="line-clamp-3 text-sm text-muted">{track.description}</p>
-        </div>
-      ) : (
-        <div className="flex-1" />
-      )}
+      <div className="flex-1">
+        {track.description && (
+          <p className="line-clamp-3 text-sm leading-relaxed text-muted">{track.description}</p>
+        )}
+      </div>
       <p className="mt-1 font-mono text-xs text-muted">
         {track.lessonCount} {track.lessonCount === 1 ? "lesson" : "lessons"}
       </p>
-      {track.authors.length > 0 && (
+      {(track.authors.length > 0 || track.githubUrl) && (
         <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border pt-2 text-xs text-muted">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             {track.authors.map((username) => (

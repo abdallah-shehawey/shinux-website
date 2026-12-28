@@ -138,8 +138,16 @@ export default function CommentsSection({
   // the composer's avatar with it in the same render, and a profile left over
   // from the previous account would otherwise draw somebody else's face on the
   // box until a fetch replaced it.
-  const viewer =
-    session?.user != null && profile?.id === session.user.id ? profile : null;
+  //
+  // undefined while either answer is still on its way: somebody signed in must
+  // not be asked to log in for the second it takes.
+  const viewer = !session
+    ? undefined
+    : !session.user
+      ? null
+      : profile?.id === session.user.id
+        ? profile
+        : undefined;
 
   // Arriving from a notification: land on the comment it was about. The browser
   // cannot do this itself — the element did not exist when the page loaded.
@@ -172,7 +180,7 @@ export default function CommentsSection({
     <section id="comments" className="mt-12 border-t border-border pt-8">
       <h2 className="text-lg font-semibold">
         Comments
-        {rows !== null && total > 0 && <span className="ml-2 font-mono text-sm text-muted">{total}</span>}
+        {rows !== null && total > 0 && <span className="ms-2 font-mono text-sm text-muted">{total}</span>}
       </h2>
 
       {rows === null ? (
@@ -180,7 +188,7 @@ export default function CommentsSection({
       ) : (
         <>
           {loadError !== "" && (
-            <p className="mt-4 text-sm text-red-400">{loadError}</p>
+            <p role="alert" className="mt-4 text-sm text-danger">{loadError}</p>
           )}
 
           {roots.length > 0 && (

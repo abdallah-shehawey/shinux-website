@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
@@ -6,7 +7,11 @@ import { getRegisteredUsers } from "@/lib/admin-users";
 import AdminTabs from "@/components/AdminTabs";
 import Avatar from "@/components/Avatar";
 
-export const metadata: Metadata = { title: "Admin · Users" };
+export const metadata: Metadata = pageMetadata({
+  title: "Admin · Users",
+  path: "/admin/users",
+  noindex: true,
+});
 
 function formatJoined(iso: string): string {
   return new Date(iso).toLocaleDateString("en-GB", {

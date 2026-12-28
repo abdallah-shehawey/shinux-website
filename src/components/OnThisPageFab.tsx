@@ -1,8 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { flushSync } from "react-dom";
 import type { TocItem } from "@/lib/markdown";
+import Modal from "@/components/Modal";
 import { useActiveHeading } from "@/components/useActiveHeading";
+import { scrollBehavior } from "@/lib/motion";
 
 function ListIcon({ className }: { className?: string }) {
   return (
@@ -26,15 +29,6 @@ function ListIcon({ className }: { className?: string }) {
   );
 }
 
-function goTo(id: string, close: () => void) {
-  const el = document.getElementById(id);
-  if (el) {
-    el.scrollIntoView({ behavior: "smooth", block: "start" }); // respects scroll-margin-top: 5rem
-    history.replaceState(null, "", `#${id}`);
-  }
-  close();
-}
-
 // Mobile-only ("On this page" hidden `lg:block` sidebar substitute): a
 // floating pill showing the current section that opens a bottom sheet with
 // the full TOC. Shares the same active-heading tracking as the desktop
@@ -56,12 +50,20 @@ export default function OnThisPageFab({
   const activeItem = items.find((item) => item.id === activeId);
   const activeText = activeItem?.text ?? "On this page";
 
+  function goTo(id: string) {
+    // The sheet locks the page's scroll, so it has to be gone before we move.
+    flushSync(() => setOpen(false));
+    document.getElementById(id)?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+    history.replaceState(null, "", `#${id}`);
+  }
+
   return (
     <>
       <button
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
+        aria-label={`On this page, currently ${activeText}`}
         className="fixed z-30 flex items-center gap-2 rounded-full border border-border bg-card/95 px-4 py-3 text-sm shadow-lg backdrop-blur lg:hidden"
         style={{
           // owner spec: bottom-start in Arabic (RTL⇒right), bottom-end in English (LTR⇒right)
@@ -72,30 +74,36 @@ export default function OnThisPageFab({
         }}
       >
         <ListIcon className="h-4 w-4 flex-none" />
-        <span className="truncate">{activeText}</span>
+        <span className="truncate" dir="auto" lang={lang}>
+          {activeText}
+        </span>
       </button>
 
       {open && (
-        <div
-          className="fixed inset-0 z-40 lg:hidden"
-          role="dialog"
-          aria-modal="true"
-          aria-label="On this page"
+        <Modal
+          label="On this page"
+          onClose={() => setOpen(false)}
+          initialFocus='[aria-current="location"]'
+          className="modal modal-sheet"
         >
-          <button
-            aria-label="Close"
-            onClick={() => setOpen(false)}
-            className="absolute inset-0 bg-black/50"
-          />
-          <nav
-            dir={isRtl ? "rtl" : "ltr"}
-            lang={lang}
-            className="absolute inset-x-0 bottom-0 max-h-[70vh] overflow-y-auto rounded-t-2xl border-t border-border bg-bg p-4"
-            style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}
-          >
-            <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">
+          <div className="flex items-center justify-between gap-4 border-b border-border px-4 py-2">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
               On this page
             </p>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="-me-2 rounded-lg px-3 py-2 text-sm font-medium text-muted transition hover:text-fg"
+            >
+              Close
+            </button>
+          </div>
+          <nav
+            aria-label="On this page"
+            dir={isRtl ? "rtl" : "ltr"}
+            lang={lang}
+            className="thin-scroll min-h-0 flex-1 overflow-y-auto p-3"
+          >
             <ul className="space-y-1 text-sm">
               {items.map((item) => (
                 <li
@@ -107,12 +115,12 @@ export default function OnThisPageFab({
                     aria-current={item.id === activeId ? "location" : undefined}
                     onClick={(e) => {
                       e.preventDefault();
-                      goTo(item.id, () => setOpen(false));
+                      goTo(item.id);
                     }}
-                    className={`block rounded-md px-3 py-2 ${
+                    className={`block rounded-md border-s-2 px-3 py-2 outline-offset-[-2px] ${
                       item.id === activeId
-                        ? "border-s-2 border-accent bg-card font-medium text-accent"
-                        : "text-muted"
+                        ? "border-accent bg-accent/10 font-medium text-accent"
+                        : "border-transparent text-muted"
                     }`}
                   >
                     {item.text}
@@ -121,7 +129,7 @@ export default function OnThisPageFab({
               ))}
             </ul>
           </nav>
-        </div>
+        </Modal>
       )}
     </>
   );

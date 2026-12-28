@@ -33,7 +33,8 @@ export default function CommentThread({
   comment: CommentRecord;
   replies: CommentRecord[];
   target: CommentTarget;
-  viewer: ThreadViewer | null;
+  /** null when signed out, undefined while that is still being worked out. */
+  viewer: ThreadViewer | null | undefined;
   loginNext: string;
   isAdmin: boolean;
   mentionHandles: string[];

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { getPublicProfile, getCachedPublicProfileUsernames } from "@/lib/profiles";
 import { getQuestionsByAuthor } from "@/lib/questions";
@@ -22,8 +23,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { username } = await params;
   const profile = await getPublicProfile(username);
-  if (!profile) return {};
-  return { title: `Questions asked by ${profile.displayName}` };
+  if (!profile) notFound();
+  return pageMetadata({
+    title: `Questions asked by ${profile.displayName} (@${profile.username})`,
+    description: `Every public question asked by ${profile.displayName} on shinux.`,
+    path: `/u/${profile.username}/questions/asked`,
+  });
 }
 
 export default async function ProfileQuestionsAskedPage({
@@ -52,11 +57,14 @@ export default async function ProfileQuestionsAskedPage({
       {questions.length === 0 ? (
         <p className="text-muted">No public questions yet.</p>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {questions.map((q) => (
-            <QuestionCard key={q.id} question={q} />
-          ))}
-        </div>
+        <>
+          <h2 className="sr-only">All questions asked</h2>
+          <div className="grid gap-4 sm:auto-rows-fr sm:grid-cols-2">
+            {questions.map((q) => (
+              <QuestionCard key={q.id} question={q} />
+            ))}
+          </div>
+        </>
       )}
     </div>
   );

@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import type { NavLinkItem } from "./DesktopNav";
+import type { NavLinkItem } from "@/lib/nav-links";
 
 /**
  * Warms the router cache for every header tab as soon as a page mounts.

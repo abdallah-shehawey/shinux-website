@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import Link from "next/link";
 
 function StatTile({ label, count, href }: { label: string; count: number; href: string }) {
@@ -34,6 +34,7 @@ export default function ProfileStats({
   answersCount: number;
 }) {
   const [qaOpen, setQaOpen] = useState(false);
+  const qaId = useId();
   const qaTotal = questionsCount + answersCount;
 
   return (
@@ -47,6 +48,7 @@ export default function ProfileStats({
             type="button"
             onClick={() => setQaOpen((v) => !v)}
             aria-expanded={qaOpen}
+            aria-controls={qaId}
             className="card active:scale-[0.98] active:opacity-90 flex flex-col items-center gap-1 py-6 text-center transition-colors hover:border-accent"
           >
             <span className="font-mono text-2xl font-bold text-accent">{qaTotal}</span>
@@ -69,7 +71,11 @@ export default function ProfileStats({
         )}
       </div>
 
+      {/* inert while closed: the tiles inside are only clipped, not gone, and
+          would still be tabbed to and read out. */}
       <div
+        id={qaId}
+        inert={!qaOpen}
         className={`grid transition-[grid-template-rows] duration-300 ease-out ${
           qaOpen ? "mt-4 grid-rows-[1fr]" : "grid-rows-[0fr]"
         }`}
@@ -77,12 +83,12 @@ export default function ProfileStats({
         <div className="overflow-hidden">
           <div className="grid grid-cols-2 gap-4">
             <StatTile
-              label="Questions Asked"
+              label="Questions asked"
               count={questionsCount}
               href={`/u/${username}/questions/asked`}
             />
             <StatTile
-              label="Answers Given"
+              label="Answers given"
               count={answersCount}
               href={`/u/${username}/questions/answered`}
             />

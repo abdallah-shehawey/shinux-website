@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { MouseEvent, ReactNode } from "react";
 
+import { scrollBehavior } from "@/lib/motion";
 import { forgetScroll } from "@/lib/scroll-memory";
 
 /**
@@ -40,8 +41,7 @@ export default function BrandLink({
     if (window.location.pathname !== href) return;
 
     event.preventDefault();
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   };
 
   return (

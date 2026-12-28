@@ -3,8 +3,9 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAnonClient } from "@/lib/supabase/anon";
-import { renderMarkdown } from "@/lib/markdown";
+import { MARKDOWN_VERSION, renderMarkdown } from "@/lib/markdown";
 import { resolveMentionHandles } from "@/lib/mention-lookup";
+import { ilikePattern } from "@/lib/postgrest";
 import { QUESTIONS_CACHE_REVALIDATE } from "@/lib/cache-windows";
 
 // ------------------------------------------------------------------------------
@@ -119,8 +120,8 @@ export async function getPublicQuestions(opts: {
 
   if (opts.tag) query = query.contains("tags", [opts.tag]);
   if (opts.search) {
-    const term = opts.search.replace(/[%_]/g, "").trim();
-    if (term) query = query.or(`title.ilike.%${term}%,body.ilike.%${term}%`);
+    const pattern = ilikePattern(opts.search);
+    query = query.or(`title.ilike.${pattern},body.ilike.${pattern}`);
   }
   if (opts.limit) query = query.limit(opts.limit);
 
@@ -425,7 +426,7 @@ export const getQuestionThread = cache((slug: string): Promise<QuestionThread | 
   const decoded = decodeURIComponent(slug);
   return unstable_cache(
     () => fetchQuestionThread(decoded),
-    ["question-thread", decoded],
+    ["question-thread", `markdown-v${MARKDOWN_VERSION}`, decoded],
     {
       revalidate: QUESTIONS_CACHE_REVALIDATE,
       tags: ["questions", `question:${decoded}`],
@@ -466,6 +467,7 @@ export interface PendingQuestion {
   locale: string;
   is_anonymous: boolean;
   tags: string[];
+  images: string[];
   created_at: string;
   author_id: string;
   profiles: {
@@ -475,19 +477,27 @@ export interface PendingQuestion {
   } | null;
 }
 
-/** Pending questions for the admin review queue, newest first. */
+/** Pending questions for the admin review queue, longest wait first. */
 export async function getPendingQuestions(): Promise<PendingQuestion[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("questions")
-    .select(
-      "id, title, body, locale, is_anonymous, tags, created_at, author_id, profiles:author_id (username, display_name, avatar_url)",
-    )
-    .eq("status", "pending")
-    .order("created_at", { ascending: true });
+  const columns =
+    "id, title, body, locale, is_anonymous, tags, created_at, author_id, profiles:author_id (username, display_name, avatar_url)";
+  const pending = (select: string) =>
+    supabase
+      .from("questions")
+      .select(select)
+      .eq("status", "pending")
+      .order("created_at", { ascending: true });
+
+  // The photos are part of what is being approved. Retried without them where
+  // migration 0019 has not run — see fetchQuestionThread.
+  let { data, error } = await pending(`${columns}, images`);
+  if (error?.code === UNDEFINED_COLUMN) ({ data, error } = await pending(columns));
   if (error) throw error;
+
   // PostgREST embeds a many-to-one relation (questions.author_id -> profiles.id)
   // as a single object at runtime; without generated DB types the client's
   // static type widens it to an array, so it's cast back here.
-  return (data ?? []) as unknown as PendingQuestion[];
+  const rows = (data ?? []) as unknown as PendingQuestion[];
+  return rows.map((row) => ({ ...row, images: row.images ?? [] }));
 }

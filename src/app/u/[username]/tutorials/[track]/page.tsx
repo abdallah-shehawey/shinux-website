@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { getPublicProfile, getCachedPublicProfileUsernames } from "@/lib/profiles";
 import { getLessonsByAuthor, getTrack } from "@/lib/tutorials";
@@ -27,8 +28,12 @@ export async function generateMetadata({
   const { username, track } = await params;
   const profile = await getPublicProfile(username);
   const trackData = getTrack(track);
-  if (!profile || !trackData) return {};
-  return { title: `${trackData.meta.title} — Tutorials by ${profile.displayName}` };
+  if (!profile || !trackData) notFound();
+  return pageMetadata({
+    title: `${trackData.meta.title} — tutorials by ${profile.displayName} (@${profile.username})`,
+    description: `The ${trackData.meta.title} lessons written by ${profile.displayName} on shinux.`,
+    path: `/u/${profile.username}/tutorials/${track}`,
+  });
 }
 
 export default async function ProfileTutorialsTrackPage({
@@ -45,6 +50,10 @@ export default async function ProfileTutorialsTrackPage({
 
   const lessons = getLessonsByAuthor(profile.contentHandles).filter((l) => l.track === track);
   if (lessons.length === 0) notFound();
+
+  // The number a lesson carries on the track's own page. `order` is only a sort
+  // key — gaps, and values in the 900s for what comes last — so it is not shown.
+  const position = new Map(trackData.lessons.map((l, i) => [l.slug, i + 1]));
 
   return (
     <div className="mx-auto w-full px-4 pt-6 pb-12 sm:px-8 lg:px-12">
@@ -67,7 +76,7 @@ export default async function ProfileTutorialsTrackPage({
             className="card active:scale-[0.98] active:opacity-90 flex items-center justify-between gap-3 transition-colors hover:border-accent"
           >
             <span className="text-sm font-medium text-fg">{l.title}</span>
-            <span className="tag-chip shrink-0">#{l.order}</span>
+            <span className="tag-chip shrink-0">#{position.get(l.slug)}</span>
           </Link>
         ))}
       </div>

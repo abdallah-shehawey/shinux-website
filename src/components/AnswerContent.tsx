@@ -6,7 +6,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { revalidateQuestionCaches } from "@/lib/revalidate-questions";
 import { detectDirection } from "@/lib/bidi";
-import { relativeTime, fullTimestamp } from "@/lib/time";
+import TimeAgo from "@/components/TimeAgo";
 import ThreadMenu, { type ThreadMenuItem } from "@/components/ThreadMenu";
 import MentionTextarea from "@/components/MentionTextarea";
 
@@ -111,11 +111,12 @@ export default function AnswerContent({
           value={bodyValue}
           onChange={setBodyValue}
           dir="auto"
+          aria-label="Answer text"
           rows={6}
           autoFocus
           textareaClassName="w-full rounded-xl border border-border bg-card px-3 py-2 font-mono text-base sm:text-sm text-fg outline-none focus:border-accent"
         />
-        {status === "error" && <p className="text-sm text-red-400">{errorMessage}</p>}
+        {status === "error" && <p role="alert" className="text-sm text-danger">{errorMessage}</p>}
         <div className="flex gap-2">
           <button type="submit" disabled={status === "loading"} className="btn-primary">
             {status === "loading" ? "Saving…" : "Save"}
@@ -151,7 +152,7 @@ export default function AnswerContent({
             )}
           </p>
 
-          {status === "error" && <p className="mt-1 text-sm text-red-400">{errorMessage}</p>}
+          {status === "error" && <p role="alert" className="mt-1 text-sm text-danger">{errorMessage}</p>}
 
           <div
             className="prose mt-0.5 max-w-none text-[0.95rem]"
@@ -166,13 +167,7 @@ export default function AnswerContent({
       </div>
 
       <div className="thread-action-row">
-        <time
-          dateTime={createdAt}
-          title={fullTimestamp(createdAt)}
-          className="px-1.5 font-mono text-xs text-muted"
-        >
-          {relativeTime(createdAt)}
-        </time>
+        <TimeAgo iso={createdAt} className="px-1.5 font-mono text-xs text-muted" />
         {onReply && (
           <button type="button" onClick={onReply} className="thread-action">
             Reply

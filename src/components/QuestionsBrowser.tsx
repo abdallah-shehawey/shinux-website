@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import QuestionReorderGrid from "./QuestionReorderGrid";
+import SearchStatus from "./SearchStatus";
 import { applyQuestionOrder } from "@/lib/custom-order";
 import { useSearch } from "@/lib/use-search";
 import { useSession } from "@/lib/use-session";
@@ -89,7 +90,7 @@ export default function QuestionsBrowser({
           onChange={(e) => setTypedQuery(e.target.value)}
           placeholder="Search questions&hellip;"
           aria-label="Search questions"
-          className="w-full max-w-sm rounded-lg border border-border bg-bg px-3 py-2 text-base sm:text-sm text-fg outline-none focus:border-accent"
+          className="field w-full max-w-sm"
         />
         {!isDefaultView && (
           <button
@@ -104,14 +105,21 @@ export default function QuestionsBrowser({
           </button>
         )}
       </form>
+      <SearchStatus
+        active={!isDefaultView}
+        searching={searching}
+        count={visible.length}
+        noun="question"
+      />
 
       {tags.length > 0 && (
-        <div className="mb-8 flex flex-wrap gap-2">
+        <div role="group" aria-label="Filter by tag" className="mb-8 flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => setPickedTag(null)}
             className="tag-chip"
             data-active={!tag}
+            aria-pressed={!tag}
           >
             All
           </button>
@@ -122,6 +130,7 @@ export default function QuestionsBrowser({
               onClick={() => setPickedTag(tag === tg ? null : tg)}
               className="tag-chip"
               data-active={tag === tg}
+              aria-pressed={tag === tg}
             >
               {tg}
             </button>
@@ -129,6 +138,7 @@ export default function QuestionsBrowser({
         </div>
       )}
 
+      <h2 className="sr-only">{isDefaultView ? "All questions" : "Matching questions"}</h2>
       {visible.length === 0 ? (
         <p className="text-muted">
           {searching

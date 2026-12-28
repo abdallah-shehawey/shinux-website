@@ -1,4 +1,5 @@
 import { site } from "@/lib/site";
+import { navLinks } from "@/lib/nav-links";
 import BrandLink from "./BrandLink";
 import ThemeToggle from "./ThemeToggle";
 import HeaderAuth from "./HeaderAuth";
@@ -10,15 +11,6 @@ import PrefetchTabs from "./PrefetchTabs";
 // layout, so any cookies()/auth lookup here would force EVERY page in the
 // site dynamic. All auth-dependent UI lives in the HeaderAuth/AdminNavLink
 // client islands instead.
-
-const links = [
-  { href: "/", label: "Home" },
-  { href: "/articles", label: "Articles" },
-  { href: "/tutorials", label: "Tutorials" },
-  { href: "/questions", label: "Questions" },
-  { href: "/ask", label: "Ask" },
-  { href: "/about", label: "About" },
-] as const;
 
 export default function Header() {
   return (
@@ -34,11 +26,11 @@ export default function Header() {
 
         {/* Warms every tab, including on phones where the nav below is
             display:none and Link's viewport prefetch therefore never fires. */}
-        <PrefetchTabs links={links} />
-        <DesktopNav links={links} />
+        <PrefetchTabs links={navLinks} />
+        <DesktopNav links={navLinks} />
 
         <div className="ms-auto flex items-center gap-2.5 sm:gap-3">
-          <MobileNav links={links} />
+          <MobileNav links={navLinks} />
           <HeaderAuth />
           <ThemeToggle />
         </div>

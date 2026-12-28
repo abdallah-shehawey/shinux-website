@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { FaGithub, FaGoogle } from "react-icons/fa";
 import { createClient } from "@/lib/supabase/client";
 
 type Status = "idle" | "loading" | "sent" | "error";
@@ -9,6 +10,16 @@ export default function LoginForm({ next }: { next: string }) {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState("");
+
+  // Pressing Back on the provider's page brings this one out of the browser's
+  // cache exactly as it was left: mid-redirect, with every button disabled.
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) setStatus("idle");
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
 
   const callbackUrl = () =>
     `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
@@ -45,11 +56,18 @@ export default function LoginForm({ next }: { next: string }) {
 
   if (status === "sent") {
     return (
-      <div className="card text-center">
+      <div role="status" className="card text-center">
         <p className="font-medium text-fg">Check your email</p>
-        <p className="mt-1 text-sm text-muted">
+        <p className="mt-1 text-sm break-words text-muted">
           We sent a sign-in link to <span className="text-fg">{email}</span>.
         </p>
+        <button
+          type="button"
+          onClick={() => setStatus("idle")}
+          className="mt-4 text-sm text-accent hover:underline"
+        >
+          Use a different address
+        </button>
       </div>
     );
   }
@@ -60,16 +78,18 @@ export default function LoginForm({ next }: { next: string }) {
         type="button"
         onClick={() => withProvider("github")}
         disabled={status === "loading"}
-        className="btn-ghost w-full justify-center"
+        className="btn-ghost w-full gap-2"
       >
+        <FaGithub className="h-4 w-4" aria-hidden />
         Continue with GitHub
       </button>
       <button
         type="button"
         onClick={() => withProvider("google")}
         disabled={status === "loading"}
-        className="btn-ghost w-full justify-center"
+        className="btn-ghost w-full gap-2"
       >
+        <FaGoogle className="h-4 w-4" aria-hidden />
         Continue with Google
       </button>
 
@@ -83,10 +103,12 @@ export default function LoginForm({ next }: { next: string }) {
         <input
           type="email"
           required
+          aria-label="Email address"
+          autoComplete="email"
           placeholder="you@example.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="rounded-lg border border-border bg-bg px-3 py-2 text-base sm:text-sm text-fg outline-none focus:border-accent"
+          className="field"
         />
         <button
           type="submit"
@@ -98,7 +120,7 @@ export default function LoginForm({ next }: { next: string }) {
       </form>
 
       {status === "error" && (
-        <p className="text-sm text-red-400">{errorMessage}</p>
+        <p role="alert" className="text-sm text-danger">{errorMessage}</p>
       )}
     </div>
   );

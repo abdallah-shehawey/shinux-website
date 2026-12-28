@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { completeUsernameRename } from "@/lib/username-rename";
+import { SESSION_EXPIRED } from "@/lib/session-expired";
 
 const USERNAME_PATTERN = /^[a-z0-9_-]{3,30}$/;
 
@@ -43,7 +44,11 @@ export default function UsernameForm({ initialUsername }: { initialUsername: str
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    if (!user) return;
+    if (!user) {
+      setStatus("error");
+      setErrorMessage(SESSION_EXPIRED);
+      return;
+    }
 
     const { error } = await supabase
       .from("profiles")
@@ -75,10 +80,16 @@ export default function UsernameForm({ initialUsername }: { initialUsername: str
   return (
     <form onSubmit={onSubmit} className="mt-3 flex flex-col gap-2">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <div className="flex items-center gap-1 rounded-lg border border-border bg-bg px-3 py-2 text-sm focus-within:border-accent">
-          <span className="text-muted">@</span>
+        <div className="flex min-h-11 items-center gap-1 rounded-lg border border-border bg-bg px-3 py-2 text-sm focus-within:border-accent">
+          <span className="text-muted" aria-hidden>
+            @
+          </span>
           <input
             type="text"
+            aria-label="Username"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
             value={value}
             onChange={(e) => {
               setValue(e.target.value);
@@ -93,14 +104,14 @@ export default function UsernameForm({ initialUsername }: { initialUsername: str
           disabled={status === "loading" || unchanged}
           className="btn-ghost shrink-0"
         >
-          {status === "loading" ? "Saving..." : "Save username"}
+          {status === "loading" ? "Saving…" : "Save username"}
         </button>
-        {status === "error" && <p className="text-sm text-red-400 sm:ms-2">{errorMessage}</p>}
+        {status === "error" && <p role="alert" className="text-sm text-danger sm:ms-2">{errorMessage}</p>}
       </div>
 
       {/* Just the outcome. What a rename does to the old handle and to already
           published work is mechanics the person renaming did not ask about. */}
-      {status === "saved" && <p className="text-sm text-accent">Username updated.</p>}
+      {status === "saved" && <p role="status" className="text-sm text-accent">Username updated.</p>}
     </form>
   );
 }

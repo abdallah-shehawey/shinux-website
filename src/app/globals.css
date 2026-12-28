@@ -21,6 +21,7 @@
   --accent-fg: #ffffff;
   --border: #d1d9e0;
   --card: #f6f8fa;
+  --danger: #cf222e;
 }
 
 /* Dark theme is the default look of the site: it applies whenever <html> is
@@ -35,6 +36,7 @@
   --accent-fg: #051b0d;
   --border: #21262d;
   --card: #0d1117;
+  --danger: #f85149;
 }
 
 /* Expose the tokens as Tailwind utilities: bg-bg, text-fg, text-accent, etc. */
@@ -46,6 +48,7 @@
   --color-accent-fg: var(--accent-fg);
   --color-border: var(--border);
   --color-card: var(--card);
+  --color-danger: var(--danger);
   --font-sans: var(--font-inter);
   --font-mono: var(--font-jetbrains-mono);
 }
@@ -59,6 +62,51 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+}
+
+/* First thing Tab reaches, and only then on screen: a way past the header for
+   anyone who would otherwise tab through all of it on every page. */
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  inset-inline-start: 0.5rem;
+  z-index: 60;
+  border-radius: 0.5rem;
+  background: var(--accent);
+  color: var(--accent-fg);
+  padding: 0.6rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+}
+
+/* One keyboard-focus ring for everything interactive. It sits in the base layer
+   so that a control drawing its own (the text fields light up their border, the
+   composer lights up the whole pill) can still opt out with `outline-none`.
+   :focus-visible, so a mouse click never leaves a ring behind. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Spreads a long title evenly instead of leaving its last word alone. */
+  h1 {
+    text-wrap: balance;
+  }
+}
+
+/* The page's own scrollbar belongs to the browser. Panels that scroll INSIDE the
+   page do not: at full width, a native bar in a 16rem rail is the loudest thing
+   in it. */
+.thin-scroll,
+.prose pre,
+.prose table {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
 }
 
 /* Arabic UI uses IBM Plex Sans Arabic; English uses Inter. */
@@ -102,6 +150,75 @@ input:not([type]) {
 }
 @media (prefers-reduced-motion: reduce) {
   .dropdown-panel {
+    animation: none;
+  }
+}
+
+/* Modals, on the browser's own <dialog> (see Modal.tsx). */
+.modal {
+  margin: auto;
+  max-width: none;
+  max-height: none;
+  color: var(--fg);
+}
+.modal::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+/* A panel that comes up from the bottom edge, for phones. */
+.modal-sheet {
+  margin: auto 0 0;
+  width: 100%;
+  max-height: 70dvh;
+  overflow: hidden;
+  border-top: 1px solid var(--border);
+  border-radius: 1rem 1rem 0 0;
+  background: var(--bg);
+  padding-bottom: env(safe-area-inset-bottom);
+  animation: sheet-in 0.2s ease-out;
+}
+.modal-sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+.modal-image {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--card);
+  padding: 0.5rem 0.5rem 0.75rem;
+}
+.modal-image::backdrop {
+  background: rgb(0 0 0 / 0.85);
+}
+.modal-image img {
+  max-width: calc(100vw - 3rem);
+  max-height: calc(100dvh - 8rem);
+  margin-inline: auto;
+  border-radius: 0.5rem;
+  object-fit: contain;
+}
+/* Full screen, for paging through a question's photos. */
+.modal-viewer {
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: transparent;
+}
+.modal-viewer[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal-viewer::backdrop {
+  background: rgb(0 0 0 / 0.9);
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal-sheet {
     animation: none;
   }
 }
@@ -156,11 +273,59 @@ input:not([type]) {
   border-color: var(--accent);
 }
 
+.btn-primary:disabled,
+.btn-ghost:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+.btn-ghost:disabled:hover {
+  background: transparent;
+  border-color: var(--border);
+}
+
+/* Single-line fields and selects. The border is the focus indicator, so the
+   global ring stands down. 16px on phones: iOS zooms the page into any field
+   smaller than that. */
+.field {
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg);
+  padding: 0.5rem 0.75rem;
+  min-height: 2.75rem;
+  font-size: 1rem;
+  outline: none;
+  /* A placeholder longer than a phone's search box ends in dots, not mid-letter. */
+  text-overflow: ellipsis;
+  transition: border-color 0.15s ease;
+}
+.field::placeholder {
+  color: var(--muted);
+}
+.field:focus {
+  border-color: var(--accent);
+}
+@media (min-width: 640px) {
+  .field {
+    font-size: 0.875rem;
+  }
+}
+
 .card {
   border-radius: 0.75rem;
   border: 1px solid var(--border);
   background: var(--card);
   padding: 1.5rem;
+}
+
+/* The full-cover link of a card. Its focus ring has to follow the card's own
+   corners, and be drawn inside it: some cards clip their overflow. */
+.card-hit {
+  border-radius: inherit;
+}
+.card-hit:focus-visible {
+  outline-offset: -2px;
 }
 
 /* Press feedback for a card that is opened by a full-cover overlay link
@@ -270,7 +435,7 @@ input:not([type]) {
   transform: scale(0.94);
 }
 .thread-action[data-tone="danger"]:hover {
-  color: #f85149;
+  color: var(--danger);
 }
 .thread-action[data-active="true"] {
   color: var(--accent);
@@ -501,6 +666,24 @@ input:not([type]) {
   margin-top: 1.75em;
   scroll-margin-top: calc(var(--reader-top) + 0.75rem);
 }
+.prose h4,
+.prose h5,
+.prose h6 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-top: 1.5em;
+  scroll-margin-top: calc(var(--reader-top) + 0.75rem);
+}
+/* A rule is a pause between sections, not a line to be read: left alone it takes
+   the text colour and cuts the page in half in near-white. */
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin-block: 2.25em;
+}
+.prose hr + * {
+  margin-top: 0;
+}
 .prose a {
   color: var(--accent);
   text-decoration: underline;
@@ -656,9 +839,25 @@ input:not([type]) {
   box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.25);
   object-fit: contain;
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+/* A picture whose size is known up front (rehypeImageSize) gets a width, not
+   just a limit, so its place is there before the file is. `max-height` would
+   squash a box with a width of its own, so the cap is part of the sum: as tall
+   as --img-cap allows, never wider than the file. The 2px are the border. */
+.prose img[width] {
+  --img-cap: 480px;
+  width: min(
+    var(--img-w) * 1px + 2px,
+    (var(--img-cap) - 2px) * var(--img-w) / var(--img-h) + 2px
+  );
+  max-height: none;
+}
+/* Only the readers open a picture full size (ArticleImageZoom), so only there
+   may one look as if it can be clicked. */
+.prose-float img[role="button"] {
   cursor: zoom-in;
 }
-.prose img:hover {
+.prose-float img[role="button"]:hover {
   border-color: var(--accent);
   box-shadow: 0 6px 24px -2px rgba(0, 0, 0, 0.35);
   transform: translateY(-1px);
@@ -670,7 +869,10 @@ input:not([type]) {
 .prose figure img {
   margin-block: 0 0.5rem;
 }
-.prose figcaption {
+/* Captions only. A code block is a <figure> as well, and its header bar is a
+   <figcaption>, so without the :not() it came out in italics under a blank
+   strip — the caption's own top margin. */
+.prose figcaption:not(.code-block-header) {
   font-size: 0.85rem;
   color: var(--muted);
   text-align: center;
@@ -814,6 +1016,9 @@ input:not([type]) {
     margin-block: 1.25rem;
     border-radius: 0.5rem;
   }
+  .prose img[width] {
+    --img-cap: 340px;
+  }
 }
 .prose code {
   font-size: 0.85em;
@@ -892,6 +1097,26 @@ input:not([type]) {
   margin: 0;
   border: none;
   border-radius: 0; /* pre keeps its overflow-x:auto + padding */
+}
+/* A drawn ```mermaid block. The SVG keeps its own size and scrolls when the
+   column is narrower: scaled to fit a phone, its labels are unreadable. */
+.mermaid-diagram {
+  margin-block: 1.75rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--card);
+  padding: 1.5rem;
+}
+.mermaid-diagram svg {
+  display: block;
+  margin-inline: auto;
+}
+.mermaid-diagram :is(.node, .cluster) rect {
+  rx: 6px;
+  ry: 6px;
 }
 .code-block-header {
   display: flex;

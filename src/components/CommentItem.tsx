@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { detectDirection } from "@/lib/bidi";
-import { relativeTime, fullTimestamp } from "@/lib/time";
 import { commentAnchorId, type CommentRecord } from "@/lib/comments";
 import Avatar from "@/components/Avatar";
 import MentionText from "@/components/MentionText";
+import TimeAgo from "@/components/TimeAgo";
 import ThreadMenu, { type ThreadMenuItem } from "@/components/ThreadMenu";
 
 /**
@@ -124,16 +124,10 @@ export default function CommentItem({
             </div>
           </div>
 
-          {error && <p className="mt-1 text-xs text-red-400">{error}</p>}
+          {error && <p role="alert" className="mt-1 text-xs text-danger">{error}</p>}
 
           <div className="thread-action-row">
-            <time
-              dateTime={comment.created_at}
-              title={fullTimestamp(comment.created_at)}
-              className="px-1.5 font-mono text-xs text-muted"
-            >
-              {relativeTime(comment.created_at)}
-            </time>
+            <TimeAgo iso={comment.created_at} className="px-1.5 font-mono text-xs text-muted" />
             {onReply && (
               <button
                 type="button"

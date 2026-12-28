@@ -3,20 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import TimeAgo from "@/components/TimeAgo";
 import {
   notificationLabel,
   notificationHref,
   notificationSubtitle,
   type NotificationRecord,
 } from "@/lib/notification-types";
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
 
 export default function NotificationsList({ initial }: { initial: NotificationRecord[] }) {
   const [notifications, setNotifications] = useState(initial);
@@ -69,9 +62,15 @@ export default function NotificationsList({ initial }: { initial: NotificationRe
                     {n.payload.rejection_reason}
                   </p>
                 )}
-                <p className="mt-1 font-mono text-xs text-muted">{formatDate(n.created_at)}</p>
+                <p className="mt-1 font-mono text-xs text-muted">
+                  <TimeAgo iso={n.created_at} />
+                </p>
               </div>
-              {!n.is_read && <span className="h-2 w-2 shrink-0 rounded-full bg-accent" />}
+              {!n.is_read && (
+                <span className="h-2 w-2 shrink-0 rounded-full bg-accent">
+                  <span className="sr-only">Unread</span>
+                </span>
+              )}
             </div>
           );
           return href ? (

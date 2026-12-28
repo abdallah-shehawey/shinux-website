@@ -4,24 +4,20 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { revalidateAuthorCaches } from "@/lib/revalidate-authors";
-
-const PLATFORMS = [
-  { value: "github", label: "GitHub" },
-  { value: "twitter", label: "X / Twitter" },
-  { value: "linkedin", label: "LinkedIn" },
-  { value: "facebook", label: "Facebook" },
-  { value: "instagram", label: "Instagram" },
-  { value: "whatsapp", label: "WhatsApp" },
-  { value: "telegram", label: "Telegram" },
-  { value: "website", label: "Website" },
-  { value: "other", label: "Other" },
-] as const;
+import { SESSION_EXPIRED } from "@/lib/session-expired";
+import { SOCIAL_PLATFORMS, platformLabel } from "@/lib/social-platforms";
 
 type SocialLink = { platform: string; label: string; url: string };
 type Row = SocialLink & { key: string };
 
 function newRow(): Row {
   return { key: crypto.randomUUID(), platform: "github", label: "", url: "" };
+}
+
+/** People write their own links as "github.com/someone"; the field wants a URL. */
+function withScheme(url: string) {
+  const trimmed = url.trim();
+  return trimmed && !/^[a-z][a-z0-9+.-]*:/i.test(trimmed) ? `https://${trimmed}` : trimmed;
 }
 
 function isValidUrl(url: string) {
@@ -40,9 +36,7 @@ export default function SocialLinksForm({
 }) {
   const router = useRouter();
   const [rows, setRows] = useState<Row[]>(() =>
-    initialLinks.length > 0
-      ? initialLinks.map((link) => ({ ...link, key: crypto.randomUUID() }))
-      : [],
+    initialLinks.map((link) => ({ ...link, key: crypto.randomUUID() })),
   );
   const [status, setStatus] = useState<"idle" | "loading" | "error" | "saved">("idle");
   const [errorMessage, setErrorMessage] = useState("");
@@ -62,11 +56,11 @@ export default function SocialLinksForm({
 
     const cleaned: SocialLink[] = [];
     for (const row of rows) {
-      const url = row.url.trim();
+      const url = withScheme(row.url);
       if (!url) continue; // silently drop empty rows
       if (!isValidUrl(url)) {
         setStatus("error");
-        setErrorMessage(`That link for "${row.platform}" doesn't look like a valid URL.`);
+        setErrorMessage(`The ${platformLabel(row.platform)} link doesn't look like a valid address.`);
         return;
       }
       if (row.platform === "other" && !row.label.trim()) {
@@ -81,12 +75,18 @@ export default function SocialLinksForm({
       });
     }
 
+    // What is on screen becomes what is about to be stored.
+    setRows((prev) => prev.map((row) => ({ ...row, url: withScheme(row.url) })));
     setStatus("loading");
     const supabase = createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    if (!user) return;
+    if (!user) {
+      setStatus("error");
+      setErrorMessage(SESSION_EXPIRED);
+      return;
+    }
 
     const { error } = await supabase
       .from("profiles")
@@ -108,15 +108,19 @@ export default function SocialLinksForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="mt-3 flex flex-col gap-3">
+    // noValidate: pressing Enter in the field submits before onBlur has added
+    // the scheme, and the browser would turn "github.com/someone" away as not a
+    // URL. onSubmit completes it and does the checking itself.
+    <form onSubmit={onSubmit} noValidate className="mt-3 flex flex-col gap-3">
       {rows.map((row) => (
         <div key={row.key} className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <select
+            aria-label="Platform"
             value={row.platform}
             onChange={(e) => updateRow(row.key, { platform: e.target.value })}
-            className="rounded-lg border border-border bg-bg px-3 py-2 text-base sm:text-sm text-fg outline-none focus:border-accent"
+            className="field"
           >
-            {PLATFORMS.map((p) => (
+            {SOCIAL_PLATFORMS.map((p) => (
               <option key={p.value} value={p.value}>
                 {p.label}
               </option>
@@ -128,21 +132,27 @@ export default function SocialLinksForm({
               value={row.label}
               onChange={(e) => updateRow(row.key, { label: e.target.value })}
               placeholder="Name"
+              aria-label="Link name"
               maxLength={30}
-              className="rounded-lg border border-border bg-bg px-3 py-2 text-base sm:text-sm text-fg outline-none focus:border-accent sm:w-32"
+              className="field sm:w-32"
             />
           )}
           <input
             type="url"
             value={row.url}
             onChange={(e) => updateRow(row.key, { url: e.target.value })}
+            onBlur={() => {
+              const url = withScheme(row.url);
+              if (url !== row.url) updateRow(row.key, { url });
+            }}
             placeholder="https://…"
-            className="flex-1 rounded-lg border border-border bg-bg px-3 py-2 text-base sm:text-sm text-fg outline-none focus:border-accent"
+            aria-label={`${platformLabel(row.platform)} address`}
+            className="field flex-1"
           />
           <button
             type="button"
             onClick={() => removeRow(row.key)}
-            aria-label="Remove link"
+            aria-label={`Remove the ${platformLabel(row.platform)} link`}
             className="btn-ghost shrink-0"
           >
             Remove
@@ -160,10 +170,10 @@ export default function SocialLinksForm({
 
       <div className="flex items-center gap-3">
         <button type="submit" disabled={status === "loading"} className="btn-primary">
-          {status === "loading" ? "Saving..." : "Save links"}
+          {status === "loading" ? "Saving…" : "Save links"}
         </button>
-        {status === "error" && <p className="text-sm text-red-400">{errorMessage}</p>}
-        {status === "saved" && <p className="text-sm text-accent">Saved.</p>}
+        {status === "error" && <p role="alert" className="text-sm text-danger">{errorMessage}</p>}
+        {status === "saved" && <p role="status" className="text-sm text-accent">Saved.</p>}
       </div>
     </form>
   );

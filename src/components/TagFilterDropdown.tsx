@@ -91,7 +91,7 @@ export default function TagFilterDropdown({
             )}
           </div>
 
-          <div className="mt-1 flex max-h-72 flex-col overflow-y-auto">
+          <div className="thin-scroll mt-1 flex max-h-72 flex-col overflow-y-auto">
             {tags.map((tg) => (
               <label
                 key={tg}

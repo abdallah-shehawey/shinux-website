@@ -31,7 +31,7 @@ export const site = {
    */
   description:
     "Embedded Linux, RTOS internals, and everything else on the way from firmware to the kernel — write-ups, hands-on tutorials, and a Q&A archive.",
-  /** Production URL (env-overridable elsewhere via NEXT_PUBLIC_SITE_URL). */
+  /** Production URL. Read `siteUrl` below instead — it honours the override. */
   url: "https://shinux.vercel.app",
   repoUrl: "https://github.com/abdallah-shehawey/shinux-website",
   /** My portfolio — cross-linked from the header nav and the About page CTA. */
@@ -39,7 +39,8 @@ export const site = {
   author: {
     name: "Abdallah Shehawey",
     username: "abdallah-shehawey",
-  } satisfies Author,
+    jobTitle: "Embedded Software Engineer & PCB Designer",
+  } satisfies Author & { jobTitle: string },
   // Kept in sync with linkora-rouge.vercel.app/abdallahshehawey (his
   // link-in-bio page) and abdallahshehawey.vercel.app (his portfolio) —
   // update both places by hand if a link there changes.
@@ -63,6 +64,14 @@ export const site = {
 } as const;
 
 export const siteAuthor: Author = site.author;
+
+/**
+ * The origin this deployment answers on, without a trailing slash.
+ *
+ * `||` rather than `??`: the container build hands an unset variable through as
+ * an empty string, and `new URL("")` would take the whole build down with it.
+ */
+export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || site.url).replace(/\/+$/, "");
 
 /**
  * The site's link-preview card (src/app/opengraph-image.png).

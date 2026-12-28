@@ -1,10 +1,16 @@
 import type { MetadataRoute } from "next";
-import { site } from "@/lib/site";
+import { siteUrl } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? site.url;
   return {
-    rules: { userAgent: "*", allow: "/" },
+    rules: {
+      userAgent: "*",
+      allow: "/",
+      // Endpoints and staff screens: nothing here is a page to read. The sign-in
+      // and account pages are NOT listed — they carry a noindex tag, and a
+      // crawler has to be allowed in to see it.
+      disallow: ["/api/", "/auth/", "/admin/"],
+    },
     sitemap: `${siteUrl}/sitemap.xml`,
   };
 }

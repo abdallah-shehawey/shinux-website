@@ -65,7 +65,7 @@ export default function ThreadMenu({
                 item.onSelect();
               }}
               className={`block w-full rounded-lg px-3 py-2 text-start text-sm font-medium transition hover:bg-bg ${
-                item.tone === "danger" ? "text-red-400" : "text-fg"
+                item.tone === "danger" ? "text-danger" : "text-fg"
               }`}
             >
               {item.label}

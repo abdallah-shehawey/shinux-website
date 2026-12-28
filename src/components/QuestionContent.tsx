@@ -6,8 +6,8 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { revalidateQuestionCaches } from "@/lib/revalidate-questions";
 import { detectDirection } from "@/lib/bidi";
-import { relativeTime, fullTimestamp } from "@/lib/time";
 import Avatar from "@/components/Avatar";
+import TimeAgo from "@/components/TimeAgo";
 import ThreadMenu, { type ThreadMenuItem } from "@/components/ThreadMenu";
 import MentionTextarea from "@/components/MentionTextarea";
 import QuestionImages from "@/components/QuestionImages";
@@ -134,9 +134,7 @@ export default function QuestionContent({
             </span>
           )}
           <p className="flex items-center gap-2 font-mono text-xs text-muted">
-            <time dateTime={createdAt} title={fullTimestamp(createdAt)}>
-              {relativeTime(createdAt)}
-            </time>
+            <TimeAgo iso={createdAt} />
             {isRtl && (
               <span className="rounded-full border border-border px-1.5 py-px text-[0.65rem]">
                 AR
@@ -148,7 +146,7 @@ export default function QuestionContent({
       </header>
 
       {!editing && status === "error" && (
-        <p className="mt-3 text-sm text-red-400">{errorMessage}</p>
+        <p role="alert" className="mt-3 text-sm text-danger">{errorMessage}</p>
       )}
 
       {editing ? (
@@ -171,11 +169,12 @@ export default function QuestionContent({
             value={bodyValue}
             onChange={setBodyValue}
             dir="auto"
+            aria-label="Question details"
             rows={8}
             placeholder="Body (Markdown, optional)"
             textareaClassName="w-full rounded-lg border border-border bg-bg px-3 py-2 font-mono text-base sm:text-sm text-fg outline-none focus:border-accent"
           />
-          {status === "error" && <p className="text-sm text-red-400">{errorMessage}</p>}
+          {status === "error" && <p role="alert" className="text-sm text-danger">{errorMessage}</p>}
           <div className="flex gap-2">
             <button type="submit" disabled={status === "loading"} className="btn-primary">
               {status === "loading" ? "Saving…" : "Save"}

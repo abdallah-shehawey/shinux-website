@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
 
 type TerminalStep = {
   command: string;
@@ -19,8 +20,8 @@ function holdMsFor(step: TerminalStep) {
   return 1300 + step.output.length * 12;
 }
 
-export default function TerminalHero({ authorName }: { authorName: string }) {
-  const steps: TerminalStep[] = [
+function terminalSteps(authorName: string): TerminalStep[] {
+  return [
     {
       command: "whoami",
       output: `${authorName} — Embedded Software Engineer & PCB Designer\nLinux enthusiast · Open-source tinkerer · Always building something`,
@@ -58,12 +59,23 @@ export default function TerminalHero({ authorName }: { authorName: string }) {
       output: "GCC · GDB · Git · STM32CubeIDE · MPLAB X · KiCad\nLinux · QEMU · Docker · Proteus · MATLAB",
     },
   ];
+}
 
-  const [command, setCommand] = useState("");
-  const [output, setOutput] = useState("");
-  const [currentStepIndex, setCurrentStepIndex] = useState(0);
+export default function TerminalHero({ authorName }: { authorName: string }) {
+  const steps = terminalSteps(authorName);
+
+  // Opens on the first step already answered, not on an empty prompt. That is
+  // what the server sends, so the first paint has something to read in it.
+  const [stepIndex, setStepIndex] = useState(0);
+  const [command, setCommand] = useState(steps[0].command);
+  const [showOutput, setShowOutput] = useState(true);
 
   useEffect(() => {
+    // It never stops moving on its own, so for anyone who asked their system
+    // for less motion the answered first step simply stays.
+    if (prefersReducedMotion()) return;
+
+    const script = terminalSteps(authorName);
     let cancelled = false;
     const wait = (ms: number) =>
       new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -71,23 +83,10 @@ export default function TerminalHero({ authorName }: { authorName: string }) {
     async function run() {
       let i = 0;
       while (!cancelled) {
-        const step = steps[i % steps.length];
-        setCurrentStepIndex(i % steps.length);
-
-        for (let c = 1; c <= step.command.length; c++) {
-          if (cancelled) return;
-          setCommand(step.command.slice(0, c));
-          await wait(TYPE_SPEED_MS);
-        }
-        if (cancelled) return;
-
-        await wait(PAUSE_BEFORE_OUTPUT_MS);
-        if (cancelled) return;
-        setOutput(step.output);
-
+        const step = script[i];
         await wait(holdMsFor(step));
         if (cancelled) return;
-        setOutput("");
+        setShowOutput(false);
 
         await wait(PAUSE_BEFORE_ERASE_MS);
         for (let c = step.command.length - 1; c >= 0; c--) {
@@ -95,10 +94,20 @@ export default function TerminalHero({ authorName }: { authorName: string }) {
           setCommand(step.command.slice(0, c));
           await wait(ERASE_SPEED_MS);
         }
+        await wait(PAUSE_BEFORE_NEXT_MS);
         if (cancelled) return;
 
-        await wait(PAUSE_BEFORE_NEXT_MS);
-        i++;
+        i = (i + 1) % script.length;
+        setStepIndex(i);
+        const next = script[i].command;
+        for (let c = 1; c <= next.length; c++) {
+          if (cancelled) return;
+          setCommand(next.slice(0, c));
+          await wait(TYPE_SPEED_MS);
+        }
+        await wait(PAUSE_BEFORE_OUTPUT_MS);
+        if (cancelled) return;
+        setShowOutput(true);
       }
     }
 
@@ -106,11 +115,17 @@ export default function TerminalHero({ authorName }: { authorName: string }) {
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authorName]);
 
+  const text = (step: TerminalStep) => (step.render ? step.render() : step.output);
+
   return (
-    <div className="w-full max-w-2xl overflow-hidden rounded-xl border border-border bg-card font-mono text-xs sm:text-sm shadow-lg">
+    // Hidden from screen readers: read aloud it is half-typed commands, and the
+    // whoami card right below says the same thing in sentences.
+    <div
+      aria-hidden="true"
+      className="w-full max-w-2xl overflow-hidden rounded-xl border border-border bg-card font-mono text-xs sm:text-sm shadow-lg"
+    >
       <div className="flex items-center gap-1.5 border-b border-border px-3.5 py-2.5">
         <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f56]" />
         <span className="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]" />
@@ -121,32 +136,25 @@ export default function TerminalHero({ authorName }: { authorName: string }) {
         <p className="min-h-[1.25rem] text-start" dir="ltr">
           <span className="text-muted">$</span>{" "}
           <span className="text-accent">{command}</span>
-          <span className="animate-pulse text-accent">█</span>
+          <span className="animate-pulse text-accent motion-reduce:animate-none">█</span>
         </p>
         {/* Grid overlay: all outputs share one cell so the tallest reserves
             the height — the box never jumps while the animation types. */}
         <div className="mt-2 grid">
-          {steps.map((step, idx) => (
+          {steps.map((step) => (
             <div
-              key={idx}
+              key={step.command}
               className="col-start-1 row-start-1 invisible pointer-events-none select-none text-start whitespace-pre-wrap"
               dir="ltr"
-              aria-hidden="true"
             >
-              {step.render ? step.render() : step.output}
+              {text(step)}
             </div>
           ))}
           <div
             className="col-start-1 row-start-1 text-muted text-start whitespace-pre-wrap"
             dir="ltr"
           >
-            {output ? (
-              steps[currentStepIndex]?.render ? (
-                steps[currentStepIndex].render!()
-              ) : (
-                output
-              )
-            ) : null}
+            {showOutput && text(steps[stepIndex])}
           </div>
         </div>
       </div>

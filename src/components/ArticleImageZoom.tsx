@@ -1,92 +1,72 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
+import Modal from "@/components/Modal";
 
+/** Opens an article's pictures full size, by click or from the keyboard. */
 export default function ArticleImageZoom({ containerId }: { containerId: string }) {
-  const [activeImg, setActiveImg] = useState<{ src: string; alt: string } | null>(null);
+  const [image, setImage] = useState<{ src: string; alt: string } | null>(null);
 
   useEffect(() => {
     const container = document.getElementById(containerId);
     if (!container) return;
 
-    const images = container.querySelectorAll<HTMLImageElement>("img");
-    const cleanups: Array<() => void> = [];
+    // A picture inside a link already goes somewhere when it is clicked.
+    const images = Array.from(container.querySelectorAll<HTMLImageElement>("img")).filter(
+      (img) => !img.closest("a"),
+    );
 
-    images.forEach((img) => {
-      img.style.cursor = "zoom-in";
-      const onClick = () => {
-        setActiveImg({
-          src: img.src,
-          alt: img.alt || img.title || "",
-        });
-      };
-      img.addEventListener("click", onClick);
-      cleanups.push(() => img.removeEventListener("click", onClick));
-    });
+    const open = (event: MouseEvent | KeyboardEvent) => {
+      if (event instanceof KeyboardEvent) {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+      }
+      const img = event.currentTarget as HTMLImageElement;
+      setImage({ src: img.src, alt: img.alt });
+    };
 
-    return () => cleanups.forEach((fn) => fn());
-  }, [containerId]);
-
-  useEffect(() => {
-    if (!activeImg) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setActiveImg(null);
+    for (const img of images) {
+      img.tabIndex = 0;
+      img.setAttribute("role", "button");
+      img.setAttribute("aria-label", img.alt ? `Enlarge image: ${img.alt}` : "Enlarge image");
+      img.addEventListener("click", open);
+      img.addEventListener("keydown", open);
+    }
+    return () => {
+      for (const img of images) {
+        img.removeEventListener("click", open);
+        img.removeEventListener("keydown", open);
       }
     };
+  }, [containerId]);
 
-    document.addEventListener("keydown", handleKeyDown);
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+  if (!image) return null;
 
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = originalOverflow;
-    };
-  }, [activeImg]);
+  const close = () => setImage(null);
 
-  if (!activeImg) return null;
-
-  return createPortal(
-    <div
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/85 p-4 backdrop-blur-md transition-all duration-200"
-      onClick={() => setActiveImg(null)}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Enlarged image view"
-    >
-      <div className="relative max-h-[92vh] max-w-[92vw] overflow-hidden rounded-xl bg-card/40 p-2 border border-border/50 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-        <button
-          type="button"
-          onClick={() => setActiveImg(null)}
-          className="absolute top-3 right-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/70 text-white hover:bg-black/90 focus:outline-none transition-colors border border-white/20"
-          aria-label="Close zoomed image"
-        >
-          ✕
-        </button>
-        {/*
-          Deliberately a plain <img>, not next/image. The src is copied from an
+  return (
+    <Modal label="Enlarged image" onClose={close} className="modal modal-image">
+      <button
+        type="button"
+        onClick={close}
+        aria-label="Close enlarged image"
+        className="absolute end-3 top-3 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/70 text-white transition-colors hover:bg-black"
+      >
+        <span aria-hidden>&#10005;</span>
+      </button>
+      {/* Deliberately a plain <img>, not next/image. The src is copied from an
           arbitrary <img> inside rendered markdown, so its host is unknown at
           build time and next/image would throw for any host missing from
           images.remotePatterns (none are configured). The browser has already
           downloaded and decoded this exact image for the in-article copy, so
-          the optimizer would add a round trip rather than save one.
-        */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={activeImg.src}
-          alt={activeImg.alt}
-          className="max-h-[85vh] max-w-[90vw] rounded-lg object-contain"
-        />
-        {activeImg.alt && (
-          <p className="mt-3 text-center text-sm font-medium text-muted px-4 py-1">
-            {activeImg.alt}
-          </p>
-        )}
-      </div>
-    </div>,
-    document.body
+          the optimizer would add a round trip rather than save one. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={image.src} alt={image.alt} />
+      {image.alt && (
+        <p className="mt-3 px-4 text-center text-sm text-muted" dir="auto">
+          {image.alt}
+        </p>
+      )}
+    </Modal>
   );
 }

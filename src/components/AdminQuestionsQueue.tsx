@@ -4,30 +4,9 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { revalidateQuestionCaches } from "@/lib/revalidate-questions";
 import { slugify } from "@/lib/slug";
-
-export interface PendingQuestion {
-  id: string;
-  title: string;
-  body: string;
-  locale: string;
-  is_anonymous: boolean;
-  tags: string[];
-  created_at: string;
-  author_id: string;
-  profiles: {
-    username: string;
-    display_name: string | null;
-    avatar_url: string | null;
-  } | null;
-}
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
+import type { PendingQuestion } from "@/lib/questions";
+import QuestionImages from "@/components/QuestionImages";
+import TimeAgo from "@/components/TimeAgo";
 
 async function uniqueSlugFor(title: string): Promise<string> {
   const supabase = createClient();
@@ -102,7 +81,7 @@ export default function AdminQuestionsQueue({ initial }: { initial: PendingQuest
 
   return (
     <div className="flex flex-col gap-4">
-      {errorMessage && <p className="text-sm text-red-400">{errorMessage}</p>}
+      {errorMessage && <p role="alert" className="text-sm text-danger">{errorMessage}</p>}
       {queue.map((q) => {
         const authorName = q.profiles?.display_name || q.profiles?.username || "Unknown user";
         return (
@@ -115,12 +94,12 @@ export default function AdminQuestionsQueue({ initial }: { initial: PendingQuest
                 </span>
               )}
               <span>&middot;</span>
-              <span>{formatDate(q.created_at)}</span>
+              <TimeAgo iso={q.created_at} />
               {q.locale === "ar" && <span className="tag-chip">AR</span>}
             </div>
-            <h3 className="mb-1 text-lg font-semibold text-fg" dir="auto" lang={q.locale}>
+            <h2 className="mb-1 text-lg font-semibold text-fg" dir="auto" lang={q.locale}>
               {q.title}
-            </h3>
+            </h2>
             <p
               className="mb-3 whitespace-pre-wrap break-words text-sm text-muted"
               dir="auto"
@@ -128,6 +107,11 @@ export default function AdminQuestionsQueue({ initial }: { initial: PendingQuest
             >
               {q.body}
             </p>
+            {q.images.length > 0 && (
+              <div className="mb-4 max-w-md">
+                <QuestionImages images={q.images} />
+              </div>
+            )}
             {q.tags.length > 0 && (
               <div className="mb-3 flex flex-wrap gap-1.5">
                 {q.tags.map((tag) => (

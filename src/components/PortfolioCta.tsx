@@ -29,7 +29,7 @@ export default function PortfolioCta() {
           rel="noopener noreferrer"
           className="btn-primary inline-flex shrink-0 items-center gap-1.5"
         >
-          View My Portfolio
+          View my portfolio
           <FaArrowRight className="h-3.5 w-3.5" aria-hidden />
         </Link>
       </div>

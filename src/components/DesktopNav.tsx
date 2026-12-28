@@ -3,11 +3,7 @@
 import Link from "next/link";
 import AdminNavLink from "./AdminNavLink";
 import { useNavigationTarget } from "./NavigationPending";
-
-export type NavLinkItem = {
-  href: string;
-  label: string;
-};
+import { currentSection, type NavLinkItem } from "@/lib/nav-links";
 
 export default function DesktopNav({
   links,
@@ -19,25 +15,19 @@ export default function DesktopNav({
   // skeleton.
   const pathname = useNavigationTarget();
 
-  const isLinkActive = (href: string) => {
-    if (href === "/") {
-      return pathname === "/";
-    }
-    return pathname === href || pathname.startsWith(href + "/");
-  };
-
   return (
-    <nav className="ms-2 hidden h-14 items-center gap-1 text-sm sm:flex">
+    <nav aria-label="Main" className="ms-2 hidden h-14 items-center gap-1 text-sm sm:flex">
       {links.map((l) => {
-        const active = isLinkActive(l.href);
+        const current = currentSection(l.href, pathname);
         return (
           <Link
             key={l.href}
             href={l.href}
             prefetch={true}
             scroll={false}
+            aria-current={current}
             className={`flex h-full items-center px-3 font-medium transition-colors ${
-              active ? "text-accent" : "text-muted hover:text-accent"
+              current ? "text-accent" : "text-muted hover:text-accent"
             }`}
           >
             {l.label}

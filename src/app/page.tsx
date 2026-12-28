@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { FaGlobe } from "react-icons/fa";
 import { getArticles } from "@/lib/articles";
@@ -9,10 +10,21 @@ import { getQuestionOrder } from "@/lib/question-order";
 import { getTracks } from "@/lib/tutorials";
 import { getTutorialTrackOrder } from "@/lib/tutorial-order";
 import { site, siteAuthor } from "@/lib/site";
+import { pageMetadata } from "@/lib/metadata";
+import { websiteSchema } from "@/lib/structured-data";
+import JsonLd from "@/components/JsonLd";
 import ArticleCard from "@/components/ArticleCard";
 import QuestionCard from "@/components/QuestionCard";
 import TrackCard from "@/components/TrackCard";
 import TerminalHero from "@/components/TerminalHero";
+
+const homeTitle = `${site.name} — ${site.tagline}`;
+
+export const metadata: Metadata = {
+  ...pageMetadata({ title: homeTitle, description: site.description, path: "/" }),
+  // The name is already in it, so the " · shinux" template must not add it again.
+  title: { absolute: homeTitle },
+};
 
 function readingLabel(minutes: number) {
   return `${minutes} min read`;
@@ -22,7 +34,7 @@ function readingLabel(minutes: number) {
 // so the home page says who's behind the writing at a glance.
 const authorHighlights = [
   { value: "20+", label: "Embedded projects" },
-  { value: "650+", label: "Training Hours" },
+  { value: "650+", label: "Training hours" },
   { value: "5★", label: "HackerRank C" },
 ];
 
@@ -61,6 +73,7 @@ export default async function HomePage() {
 
   return (
     <div className="mx-auto w-full px-4 pt-6 pb-12 sm:px-8 lg:px-12">
+      <JsonLd data={websiteSchema(author ?? siteAuthor)} />
       <div className="space-y-12">
         <section>
           {/* Terminal box — sized to content, not full width */}
@@ -123,7 +136,7 @@ export default async function HomePage() {
                 Embedded Linux — kernel fundamentals, Yocto, and Buildroot — and
                 this blog is where I write that part down.
               </p>
-              <ul className="mt-5 flex flex-row flex-wrap gap-x-6 gap-y-3">
+              <ul className="mt-5 grid grid-cols-3 gap-4 sm:flex sm:gap-6">
                 {authorHighlights.map((h) => (
                   <li key={h.label}>
                     <div className="font-mono text-lg font-bold text-accent">
@@ -141,7 +154,7 @@ export default async function HomePage() {
                   className="btn-primary inline-flex items-center gap-1.5"
                 >
                   <FaGlobe className="h-4 w-4" aria-hidden />
-                  View My Portfolio
+                  View my portfolio
                 </a>
                 <Link href="/about" className="btn-ghost">
                   More about me
@@ -164,7 +177,7 @@ export default async function HomePage() {
           {latestArticles.length === 0 ? (
             <p className="text-sm text-muted">Coming soon&hellip;</p>
           ) : (
-            <div className="grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 sm:auto-rows-fr sm:grid-cols-2 lg:grid-cols-3">
               {latestArticles.map((article) => (
                 <ArticleCard
                   key={article.slug}
@@ -190,7 +203,7 @@ export default async function HomePage() {
           {latestTutorials.length === 0 ? (
             <p className="text-sm text-muted">Coming soon&hellip;</p>
           ) : (
-            <div className="grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 sm:auto-rows-fr sm:grid-cols-2 lg:grid-cols-3">
               {latestTutorials.map((track) => (
                 <TrackCard
                   key={track.slug}
@@ -223,7 +236,7 @@ export default async function HomePage() {
               </p>
             </div>
           ) : (
-            <div className="grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 sm:auto-rows-fr sm:grid-cols-2 lg:grid-cols-3">
               {latestQuestions.map((question) => (
                 <QuestionCard key={question.id} question={question} />
               ))}

@@ -9,13 +9,20 @@ import {
   type ArticleMeta,
 } from "@/lib/articles";
 import { renderMarkdown } from "@/lib/markdown";
-import { site, siteAuthor, ogCard } from "@/lib/site";
+import { siteAuthor } from "@/lib/site";
 import { getAuthorProfiles } from "@/lib/authors";
+import { pageMetadata } from "@/lib/metadata";
+import { articleSchema, breadcrumbSchema } from "@/lib/structured-data";
 import AuthorCard from "@/components/AuthorCard";
 import ArticleCard from "@/components/ArticleCard";
 import ArticleReader, { type RenderedLocale } from "@/components/ArticleReader";
 import CommentsSection from "@/components/CommentsSection";
-import { serializeJsonLd } from "@/lib/json-ld";
+import JsonLd from "@/components/JsonLd";
+
+// Articles are files in the repo, so the list below is every one there is. An
+// unknown slug is refused by the router with a real 404 instead of streaming a
+// "not found" page under a 200.
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return getArticles().map((a) => ({ slug: a.slug }));
@@ -28,25 +35,17 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const article = getArticle(slug);
-  if (!article) return {};
+  if (!article) notFound();
 
-  return {
+  return pageMetadata({
     title: article.title,
     description: article.description,
-    openGraph: {
-      title: article.title,
-      description: article.description,
-      type: "article",
-      publishedTime: article.date,
-      tags: article.tags,
-      images: [ogCard],
-    },
-    twitter: {
-      title: article.title,
-      description: article.description,
-      images: [ogCard],
-    },
-  };
+    path: `/articles/${slug}`,
+    type: "article",
+    locale: article.locale,
+    publishedTime: article.date,
+    tags: article.tags,
+  });
 }
 
 function readingLabel(minutes: number) {
@@ -122,18 +121,7 @@ export default async function ArticlePage({
   // frontmatter at all.
   const author = (article.author && authors[article.author]) || siteAuthor;
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? site.url;
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: article.title,
-    description: article.description,
-    datePublished: article.date,
-    inLanguage: article.locale,
-    keywords: article.tags.join(", "),
-    author: { "@type": "Person", name: author.name },
-    mainEntityOfPage: `${siteUrl}/articles/${slug}`,
-  };
+  const path = `/articles/${slug}`;
 
   return (
     <>
@@ -146,9 +134,24 @@ export default async function ArticlePage({
       </div>
 
       <div className="mx-auto w-full px-4 pt-4 pb-12 sm:px-8 lg:px-12">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+        <JsonLd
+          data={articleSchema({
+            type: "Article",
+            title: article.title,
+            description: article.description,
+            path,
+            locale: article.locale,
+            tags: article.tags,
+            author,
+            date: article.date,
+            readingMinutes: article.readingMinutes,
+          })}
+        />
+        <JsonLd
+          data={breadcrumbSchema([
+            { name: "Articles", path: "/articles" },
+            { name: article.title, path },
+          ])}
         />
 
         <ArticleReader
@@ -163,7 +166,7 @@ export default async function ArticlePage({
           </div>
 
           {(prev || next) && (
-            <nav className="mt-8 grid gap-3 sm:grid-cols-2">
+            <nav aria-label="Previous and next article" className="mt-8 grid gap-3 sm:grid-cols-2">
               {prev && <AdjacentCard article={prev} label="Previous" align="start" />}
               {next && <AdjacentCard article={next} label="Next" align="end" />}
             </nav>
@@ -174,7 +177,7 @@ export default async function ArticlePage({
           {related.length > 0 && (
             <div className="mt-10">
               <h2 className="mb-4 text-lg font-semibold">Related articles</h2>
-              <div className="grid auto-rows-fr gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 sm:auto-rows-fr sm:grid-cols-2">
                 {related.map((a) => (
                   <ArticleCard
                     key={a.slug}

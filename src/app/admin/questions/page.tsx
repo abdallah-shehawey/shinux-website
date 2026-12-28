@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { notFound } from "next/navigation";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { getPendingQuestions } from "@/lib/questions";
 import AdminQuestionsQueue from "@/components/AdminQuestionsQueue";
 import AdminTabs from "@/components/AdminTabs";
 
-export const metadata: Metadata = { title: "Admin · Questions" };
+export const metadata: Metadata = pageMetadata({
+  title: "Admin · Questions",
+  path: "/admin/questions",
+  noindex: true,
+});
 
 export default async function AdminQuestionsPage() {
   const user = await getCurrentUser();

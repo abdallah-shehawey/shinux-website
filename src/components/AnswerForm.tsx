@@ -101,13 +101,13 @@ export default function AnswerForm({
           />
         </div>
 
-        {status === "error" && <p className="mt-2 text-sm text-red-400">{errorMessage}</p>}
+        {status === "error" && <p role="alert" className="mt-2 text-sm text-danger">{errorMessage}</p>}
 
         <div className="mt-2 flex justify-end">
           <button
             type="submit"
             disabled={status === "loading" || !body.trim()}
-            className="btn-primary disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn-primary"
           >
             {status === "loading" ? "Posting…" : "Post answer"}
           </button>
