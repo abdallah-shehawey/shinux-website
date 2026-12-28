@@ -1,9 +1,9 @@
 ---
 title: The Ultimate Git Handbook
 description: >-
-  Welcome! This guide is a complete reference for Git, the distributed version
-  control system. It covers everything from the absolute basics to advanced
-  recovery techniques, designed for beginners,…
+  A complete reference for Git, the distributed version control system: from
+  the absolute basics to advanced recovery techniques, for beginners,
+  students, and professionals.
 order: 5
 tags:
   - git
@@ -16,9 +16,9 @@ Welcome! This guide is a complete reference for **Git**, the distributed version
 
 ## What is Git?
 
-Git is a **Distributed Version Control System (VCS)**. It is often humorously described by its creator as:
+Git is a **Distributed Version Control System (VCS)**, created by **Linus Torvalds** (creator of Linux) in 2005.
 
-> **"A cranky old man"** — created by **Linus Torvalds** (creator of Linux) in 2005.
+> "Git" is British slang for an unpleasant person. Linus joked that he names all his projects after himself: first Linux, now Git.
 
 It tracks changes, saves history (Time Machine), and enables teamwork without overwriting code.
 
@@ -32,7 +32,7 @@ git config --global user.email "your@email.com"
 git config --list
 ```
 
-## The Core Concept (critical)
+## The Core Concept (Critical)
 
 Understanding these three areas is the key to mastering Git.
 
@@ -67,7 +67,7 @@ git add .               # Add ALL changed/new files
 git commit -m "Message" # Save snapshot
 ```
 
-### Deleting Files (two Methods)
+### Deleting Files (Two Methods)
 
 How to remove a file from the project properly:
 
@@ -108,7 +108,7 @@ _Note:_ If a file is already tracked, adding it to `.gitignore` won't stop Git f
 
 ## Viewing History & Diffs
 
-### Log (history)
+### Log (History)
 
 ```bash
 git log                         # Full history
@@ -116,7 +116,7 @@ git log --oneline --graph --all # Visual tree (Best for overview)
 git show <commit-id>            # See exactly what changed in a specific commit
 ```
 
-### Diff (comparing Changes)
+### Diff (Comparing Changes)
 
 |Command|What it compares|
 |---|---|
@@ -126,7 +126,7 @@ git show <commit-id>            # See exactly what changed in a specific commit
 
 ## Undoing Changes & Cleaning Up
 
-### Discard Changes (working Directory)
+### Discard Changes (Working Directory)
 
 _I edited a file but want to cancel changes._
 
@@ -139,7 +139,7 @@ git restore .            # Discard all local changes
 git checkout filename.txt
 ```
 
-### Unstage Files (staging Area)
+### Unstage Files (Staging Area)
 
 _I added a file to staging but want to remove it from staging._
 
@@ -160,7 +160,7 @@ git clean -dn    # Dry run (Show what will be deleted)
 git clean -df    # Force delete untracked files/folders
 ```
 
-### Resetting Commits (time Travel)
+### Resetting Commits (Time Travel)
 
 _Undo commits. Assuming `HEAD~1` is the previous commit._
 
@@ -198,7 +198,7 @@ git branch -d <name>       # Delete branch (Safe)
 git branch -D <name>       # Force delete branch
 ```
 
-### Switching & Checkout (the Nuance)
+### Switching & Checkout (The Nuance)
 
 - **`git checkout <id>`**: Moves to specific commit -> **"Detached HEAD"**.
 
@@ -223,7 +223,7 @@ git merge dev
 
 2. **Non-Fast-Forward (ORT/Recursive):** Creates a **Merge Commit**.
 
-## Stashing (the "pause" Button)
+## Stashing (The "Pause" Button)
 
 Save uncommitted work to a stack so you can switch branches.
 
@@ -248,7 +248,7 @@ git stash drop 2            # Delete specific stash
 git stash clear             # Delete ALL stashes
 ```
 
-## Working with Remotes (online)
+## Working with Remotes (Online)
 
 Connecting your local repo to GitHub/GitLab.
 
@@ -266,7 +266,7 @@ git pull                    # Download AND merge changes (fetch + merge)
 git push origin main        # Upload your commits to the server
 ```
 
-## Tags (releases)
+## Tags (Releases)
 
 Mark specific points in history as important (e.g., v1.0).
 
@@ -286,7 +286,7 @@ Take a specific commit from another branch and apply it to your current branch.
 git cherry-pick <commit-id>
 ```
 
-### Rebase (linear History)
+### Rebase (Linear History)
 
 **Scenario:** Re-align `dev` on top of `main` to keep history straight.
 
@@ -301,7 +301,7 @@ git rebase main
 
 `git reflog` records **every** move you make. It is your safety net.
 
-### Scenario 1: Recovering a Deleted Commit (hard Reset)
+### Scenario 1: Recovering a Deleted Commit (Hard Reset)
 
 You did `git reset --hard` and lost code.
 

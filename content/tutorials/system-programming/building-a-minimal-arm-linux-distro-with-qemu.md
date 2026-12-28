@@ -1,9 +1,9 @@
 ---
-title: Building a Minimal Arm Linux Distro with Qemu
+title: Building a Minimal ARM Linux Distro with QEMU
 description: >-
-  Building a Linux distribution from scratch — kernel, root filesystem, init
-  process — makes the pieces that normally hide behind a distro installer
-  completely visible. This walks through doing it for…
+  Build a Linux distribution by hand for an emulated ARM board: a
+  cross-compiled kernel, a hand-built initrd, BusyBox for a shell, and finally
+  a persistent disk image.
 order: 6
 tags:
   - systems
@@ -14,13 +14,13 @@ Building a Linux distribution from scratch — kernel, root filesystem, init pro
 
 *(Adapted from [lukaszgemborowski's minimalistic-linux-system-on-qemu-arm](https://lukaszgemborowski.github.io/articles/minimalistic-linux-system-on-qemu-arm.html) and the [QEMU Versatile PB docs](https://www.qemu.org/docs/master/system/arm/versatile.html).)*
 
-## Qemu, Emulation, and Virtualization
+## QEMU, Emulation, and Virtualization
 
 QEMU ("Quick Emulator") runs a guest built for one architecture on a host with a different one, by translating guest instructions into ones the host CPU understands. That's **emulation** — mimicking hardware that's fundamentally unlike the host (ARM code running on an x86 machine), which is inherently slower since every instruction gets translated. **Virtualization** is a different thing: multiple guests that share the host's own architecture, managed by a hypervisor that hands out real hardware resources directly — closer to native speed. The common flavors: full virtualization (guest OS is unmodified and unaware), hardware-assisted (via Intel VT-x/AMD-V, which is what QEMU uses through KVM on Linux), paravirtualization (guest kernel is modified to talk to the hypervisor directly), and Type-1/bare-metal hypervisors (VMware ESXi, Hyper-V) that run straight on the hardware.
 
 This lesson is squarely in emulation territory: ARM guest code, translated for an x86 host, via `qemu-system-arm`.
 
-## Install Qemu and the Kernel Build Toolchain
+## Install QEMU and the Kernel Build Toolchain
 
 ```bash
 sudo apt update
@@ -49,7 +49,7 @@ int main(void)
 }
 ```
 
-```text
+```bash
 gcc hello.c -o hello_x86.out                              # native build
 file hello_x86.out                                          # reports x86-64
 
@@ -67,17 +67,18 @@ qemu-arm ./hello_arm.out
 Statically linking sidesteps needing ARM shared libraries at all. Without `--static`, the dynamic linker path has to be pointed at manually — `arm-linux-gnueabi-gcc -print-sysroot` shows where the cross-toolchain's own minimal filesystem lives, and:
 
 ```bash
+arm-linux-gnueabi-gcc hello.c -o hello_arm_dynamic.out
 arm-linux-gnueabi-gcc -print-search-dirs | tr ':' '\n' | xargs -I _ find _ -iname ld-linux.so.3
-qemu-arm -L /usr/arm-linux-gnueabi ./test
+qemu-arm -L /usr/arm-linux-gnueabi ./hello_arm_dynamic.out
 ```
 
 `-L` tells `qemu-arm` where to resolve the guest's dynamic linker and shared libraries from.
 
-## Build the Kernel for Versatile Pb
+## Build the Kernel for Versatile PB
 
 Download a kernel source tree from [kernel.org](https://www.kernel.org/), extract it, then configure and build for the emulated board:
 
-```ini
+```bash
 tar -xvf linux-X.Y.Z.tar.xz
 cd linux-X.Y.Z
 
@@ -91,24 +92,26 @@ time make -j$(nproc) O=./build/ ARCH=arm CROSS_COMPILE=arm-linux-gnueabi-
 
 Install the compiled modules into what will become the root filesystem:
 
-```ini
+```bash
 mkdir ../rootfs
-time make -j$(nproc) modules_install O=./build/ ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- INSTALL_MOD_PATH=../rootfs
+time make -j$(nproc) modules_install O=./build/ ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- INSTALL_MOD_PATH=../../rootfs
 ```
+
+`INSTALL_MOD_PATH` is relative to the build output folder, not to the source tree, which is why it needs one more `../` than the `mkdir` above it.
 
 ## First Boot and the Expected Panic
 
-```ini
+```bash
 qemu-system-arm -M versatilepb -kernel build/arch/arm/boot/zImage \
   -dtb build/arch/arm/boot/dts/arm/versatile-pb.dtb \
-  -serial stdio -append "serial=ttyAMA0"
+  -serial stdio -append "console=ttyAMA0"
 ```
 
 The kernel boots and immediately panics — there's no root filesystem and no `init` process yet. That's expected; the next steps fix exactly that.
 
-## A Trivial Initrd
+## A Trivial initrd
 
-Reuse `hello_arm.out` from step 2 as the entire `init` process, then package the rootfs directory as a `cpio` archive (the format the kernel expects for an initrd):
+Reuse the `hello_arm.out` compiled above as the entire `init` process, then package the rootfs directory as a `cpio` archive (the format the kernel expects for an initrd):
 
 ```bash
 cp hello_arm.out rootfs/init
@@ -119,22 +122,24 @@ cd ..
 
 (`-print0` null-terminates filenames instead of newline-terminating them, so filenames containing spaces or odd characters survive the pipe to `cpio` intact.)
 
-```ini
+```bash
 qemu-system-arm -M versatilepb \
   -kernel ./linux-X.Y.Z/build/arch/arm/boot/zImage \
   -dtb ./linux-X.Y.Z/build/arch/arm/boot/dts/arm/versatile-pb.dtb \
   -initrd ./rootfs.cpio.gz \
   -serial stdio \
-  -append "root=/dev/mem serial=ttyAMA0"
+  -append "console=ttyAMA0"
 ```
+
+There is no `root=` here on purpose: the kernel unpacks the archive into a filesystem in RAM and runs the `/init` it finds there.
 
 This boots and runs the "Hello" loop forever — progress, but not yet a usable system.
 
-## Add a Real Shell with Busybox
+## Add a Real Shell with BusyBox
 
 BusyBox bundles dozens of standard Unix utilities into one small, statically-linkable binary — exactly what a minimal rootfs needs instead of a real `init` loop.
 
-```ini
+```bash
 tar xvf busybox-1.36.1.tar.bz2
 cd busybox-1.36.1
 
@@ -167,7 +172,6 @@ echo -e "\nHello from the init process\n"
 
 mount -tproc none /proc
 mount -tsysfs none /sys
-mknod -m660 /dev/mem c 1 1
 
 exec /bin/sh
 ```
@@ -178,13 +182,13 @@ find . -print0 | cpio --null -ov --format=newc | gzip -9 > ../rootfs.cpio.gz
 cd ..
 ```
 
-Booting with the same QEMU command as step 5 now drops into an actual `/bin/sh` prompt (`/ #`) — a working, if minimal, Linux system.
+Booting with the same `-initrd` command as above now drops into an actual `/bin/sh` prompt (`/ #`) — a working, if minimal, Linux system.
 
-## Swapping the Initrd for a Persistent Disk Image
+## Swapping the initrd for a Persistent Disk Image
 
 An initrd is RAM-only and disappears on reboot. To simulate a real storage device (an SD card, say), build an `ext2` image instead and boot it as a SCSI disk:
 
-```ini
+```bash
 dd if=/dev/zero of=rootfs.ext2 bs=1M count=256
 mkfs.ext2 rootfs.ext2
 
@@ -196,7 +200,7 @@ sudo umount temp_mount
 
 The kernel needs block-device and SCSI support enabled that a minimal `versatile_defconfig` doesn't include by default — via `menuconfig`, under **Device Drivers**: devtmpfs auto-mounting, the ARM Versatile PB PCI controller, and SCSI disk + `SYM53C8XX`/LSI Logic driver support. Re-run the kernel build after enabling them.
 
-```ini
+```bash
 qemu-system-arm -M versatilepb -m 256M -serial stdio \
   -kernel linux-X.Y.Z/build/arch/arm/boot/zImage \
   -dtb linux-X.Y.Z/build/arch/arm/boot/dts/arm/versatile-pb.dtb \

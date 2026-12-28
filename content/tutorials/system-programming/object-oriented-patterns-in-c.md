@@ -1,9 +1,9 @@
 ---
-title: Object-oriented Patterns in C
+title: Object-Oriented Patterns in C
 description: >-
-  C has no class keyword, no inheritance, no virtual dispatch — and yet embedded
-  C codebases reimplement all three constantly, because the underlying need
-  (model a peripheral once, reuse the model…
+  Encapsulation, inheritance, and polymorphism in plain C: the same small ADC
+  and sensor example built three ways, with structs, composition, and function
+  pointers.
 order: 12
 tags:
   - systems
@@ -12,7 +12,7 @@ author: abdallah-shehawey
 ---
 C has no `class` keyword, no inheritance, no virtual dispatch — and yet embedded C codebases reimplement all three constantly, because the underlying need (model a peripheral once, reuse the model across several sensors, swap behavior without an if/else ladder everywhere) doesn't go away just because the language is C. This walks through the same small ADC/sensor example built three ways: plain encapsulation, composition-based "inheritance," and function-pointer-based polymorphism.
 
-## Abstraction & Encapsulation: a Struct as an Object, an `_construct()` as a Constructor
+## Abstraction & Encapsulation: A Struct as an Object, an `_construct()` as a Constructor
 
 The `Adc_t` type models an ADC peripheral as a struct whose fields are mostly **function pointers**, populated once at construction:
 
@@ -33,7 +33,7 @@ void adc_destruct(Adc_t* obj);
 
 The constructor allocates the object and its private register-address struct, then wires up every method pointer to the real implementation:
 
-```ini
+```c
 Adc_t* adc_construct(unsigned int* ctrlRegAddr, unsigned int* statusRegAddr, unsigned int* dataRegAddr)
 {
     Adc_t* obj = (Adc_t*) malloc(sizeof(Adc_t));
@@ -50,7 +50,7 @@ Adc_t* adc_construct(unsigned int* ctrlRegAddr, unsigned int* statusRegAddr, uns
 
 The call site never calls `adc_init(obj)` directly — it calls **through the object**:
 
-```ini
+```c
 Adc_t* adcObjs[NUMBER_OF_ADCS];
 adcObjs[0] = adc_construct(ADC0_CTRL_REG, ADC0_STATUS_REG, ADC0_DATA_REG);
 adcObjs[0]->init(adcObjs[0]);
@@ -84,7 +84,7 @@ struct temperatureSensor {
 };
 ```
 
-```ini
+```c
 static float readConvertedTemperatureValue(TemperatureSensor_t* obj)
 {
     return (obj->adcParentObj->readValue(obj->adcParentObj) * 9/5) + 32;
@@ -105,7 +105,7 @@ TemperatureSensor_t* temperatureSensor_construct(unsigned int* ctrlRegAddr, unsi
 
 The composition approach above still requires the caller to know it's holding a `TemperatureSensor_t*` versus a `VoltageSensor_t*` to call the right conversion function. The polymorphism variant collapses that: it adds a **generic function-pointer field directly onto the base `Adc_t` struct** and lets each derived constructor decide what that field points to:
 
-```text
+```c
 typedef float (*readConvertedValueType)(Adc_t* obj);
 
 struct adc {
@@ -121,7 +121,7 @@ Adc_t* adc_construct(unsigned int* ctrlRegAddr, unsigned int* statusRegAddr,
 
 Each sensor type supplies its own implementation of that one slot at construction time:
 
-```ini
+```c
 // temperatureSensor.c
 static float readConvertedTemperatureValue(Adc_t* obj) {
     return (obj->readValue(obj) * 9/5) + 32;
@@ -130,7 +130,7 @@ obj->adcParentObj = adc_construct(ctrlRegAddr, statusRegAddr, dataRegAddr,
                                     readConvertedTemperatureValue);
 ```
 
-```ini
+```c
 // voltageSensor.c
 static float readConvertedVoltageValue(Adc_t* obj) {
     return (obj->readValue(obj) / 1000.0);
@@ -141,7 +141,7 @@ obj->adcParentObj = adc_construct(ctrlRegAddr, statusRegAddr, dataRegAddr,
 
 Now the call site can treat every sensor as "just an `Adc_t*`" and call the **same field name** without caring which concrete sensor it actually is:
 
-```ini
+```c
 Adc_t* adcObjs[NUMBER_OF_ADCS];
 adcObjs[0] = tempObjs[0]->adcParentObj;    // was built with the temperature conversion
 adcObjs[5] = voltObjs[0]->adcParentObj;    // was built with the voltage conversion
@@ -152,4 +152,4 @@ for (int i = 0; i < NUMBER_OF_ADCS; i++) {
 }
 ```
 
-`adcObjs[i]->readConvertedValue(adcObjs[i])` is exactly what a C++ vtable call compiles down to under the hood: an indirect call through a per-object function pointer, chosen at construction time rather than resolved by the compiler at the call site. This is the whole trick — the loop above has no `if (isTemperature) ... else if (isVoltage) ...` anywhere; the correct behavior is already baked into the pointer each object was constructed with.
+`adcObjs[i]->readConvertedValue(adcObjs[i])` is very close to what a C++ virtual call compiles down to: an indirect call through a function pointer, chosen when the object was constructed rather than resolved by the compiler at the call site. (C++ keeps those pointers in one table per class, the vtable, and stores a pointer to that table in each object.) This is the whole trick — the loop above has no `if (isTemperature) ... else if (isVoltage) ...` anywhere; the correct behavior is already baked into the pointer each object was constructed with.

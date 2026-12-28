@@ -1,5 +1,5 @@
 ---
-title: Linux File Permissions and Ownership Complete Practical Guide
+title: 'Linux File Permissions and Ownership: Complete Practical Guide'
 description: >-
   Linux is a multi-user system, and file permissions are the backbone of its
   security model. Every file and directory is protected by ownership rules that
@@ -68,17 +68,17 @@ Linux permissions are based on **three subjects** and **three actions**.
 
 Example:
 
-```text
+```bash
 chmod 755 script.sh
 ```
 
 ---
 
-## Chmod Change Permissions
+## chmod: Change Permissions
 
 ### Symbolic Mode
 
-```text
+```bash
 chmod u+x script.sh
 chmod g-w file.txt
 chmod o-r secret.txt
@@ -86,13 +86,13 @@ chmod o-r secret.txt
 
 ### Numeric Mode
 
-```text
+```bash
 chmod 640 file.txt
 ```
 
 ---
 
-## Chown Change Ownership
+## chown: Change Ownership
 
 ```bash
 sudo chown alice file.txt
@@ -102,7 +102,7 @@ sudo chown -R alice /projects
 
 ---
 
-## Chgrp Change Group
+## chgrp: Change Group
 
 ```bash
 sudo chgrp developers project.txt
@@ -111,7 +111,7 @@ sudo chgrp -R admins /srv
 
 ---
 
-## Directory Permissions (critical)
+## Directory Permissions (Critical)
 
 |Permission|Effect on Directory|
 |---|---|
@@ -123,19 +123,19 @@ sudo chgrp -R admins /srv
 
 ---
 
-## Setuid, Setgid, Sticky Bit
+## setuid, setgid, Sticky Bit
 
-### Setuid
+### setuid
 
-```text
+```bash
 chmod u+s program
 ```
 
 Program runs as file owner (e.g. passwd).
 
-### Setgid
+### setgid
 
-```text
+```bash
 chmod g+s directory
 ```
 
@@ -143,7 +143,7 @@ New files inherit group.
 
 ### Sticky Bit
 
-```text
+```bash
 chmod +t /tmp
 ```
 
@@ -151,11 +151,11 @@ Prevents deleting others’ files.
 
 ---
 
-## Umask
+## umask
 
 Controls default permissions.
 
-```text
+```bash
 umask
 umask 022
 ```

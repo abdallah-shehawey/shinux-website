@@ -1,9 +1,8 @@
 ---
 title: Ubuntu Boot Process Guide
 description: >-
-  Welcome to the Ubuntu Boot Process Guide! This document provides a
-  comprehensive overview of the Ubuntu booting process, including detailed
-  explanations of each step, diagram descriptions, practical…
+  The Ubuntu boot process step by step, from the BIOS or UEFI to systemd, with
+  diagrams, practical exercises, and a look at virtualization and hypervisors.
 order: 2
 tags:
   - linux
@@ -42,7 +41,7 @@ The boot process is the sequence of steps that occur when a computer powers on a
 
 ## Detailed Steps of the Boot Process
 
-### A. Bios/uefi Initialization
+### A. BIOS/UEFI Initialization
 
 **BIOS vs UEFI**
 
@@ -69,7 +68,7 @@ The boot process is the sequence of steps that occur when a computer powers on a
 
 **Diagram Description**
 
-```json
+```text
 [Power On]
    |
 [BIOS/UEFI Initialization]
@@ -119,7 +118,7 @@ Once the boot device is selected, BIOS/UEFI loads the bootloader.
 
 **Diagram Description**
 
-```json
+```text
 [MBR/ESP] → [GRUB] → [Kernel]
 ```
 
@@ -147,7 +146,7 @@ The bootloader loads the Linux kernel into memory.
 
 **Diagram Description**
 
-```json
+```text
 [Bootloader] → [Kernel + initramfs]
 ```
 
@@ -155,9 +154,9 @@ The bootloader loads the Linux kernel into memory.
 
 ### D. System Initialization
 
-#### I. the Init Process
+#### I. The Init Process
 
-- First kernel process (PID = 1)
+- First user-space process, started by the kernel (PID = 1)
 
 - Initializes userspace and manages services
 
@@ -182,7 +181,7 @@ The bootloader loads the Linux kernel into memory.
 
 ---
 
-#### Ii. Introduction to Systemd
+#### II. Introduction to systemd
 
 **systemd Overview**
 
@@ -215,7 +214,7 @@ The bootloader loads the Linux kernel into memory.
 
 ---
 
-#### Iii. Differences Between Systemd and Traditional Init Systems
+#### III. Differences Between systemd and Traditional Init Systems
 
 |Feature|SysVinit|systemd|
 |---|---|---|
@@ -265,7 +264,7 @@ Login / Desktop
 
 ### Component Interaction Diagram
 
-```json
+```text
 [BIOS/UEFI]
      |
 [Bootloader]
@@ -288,7 +287,7 @@ dmesg | less
 dmesg | grep -i network
 ```
 
-### Exploring Grub
+### Exploring GRUB
 
 ```bash
 cat /boot/grub/grub.cfg
@@ -296,16 +295,16 @@ cat /boot/grub/grub.cfg
 
 > **Note:** Edit `/etc/default/grub` and run `sudo update-grub`.
 
-### Modifying Grub Timeout
+### Modifying GRUB Timeout
 
 ```bash
 sudo nano /etc/default/grub
 sudo update-grub
 ```
 
-### Inspecting Systemd
+### Inspecting systemd
 
-```ini
+```bash
 systemctl status
 systemctl list-units --type=service
 ```
@@ -324,19 +323,19 @@ sudo nano /etc/default/grub
 sudo update-grub
 ```
 
-### Systemd Units and Targets
+### systemd Units and Targets
 
-```ini
+```bash
 systemctl list-units --type=target
 sudo systemctl set-default multi-user.target
 ```
 
-### Viewing Init Pid
+### Viewing Init PID
 
 ```bash
 ps -p 1 -o pid,comm
-systemctl show --property=MainPID
-pstree -p | grep init
+ls -l /sbin/init          # a link to systemd
+pstree -p | head -n 5
 ```
 
 ---
@@ -381,7 +380,7 @@ Virtualization enables multiple OS instances to run on one physical machine.
 - VMware Workstation Player
 
 
-### Practical Exercise: Kvm Setup
+### Practical Exercise: KVM Setup
 
 ```bash
 sudo apt update
@@ -402,7 +401,7 @@ sudo usermod -aG kvm $(whoami)
 
 - KVM: [https://www.linux-kvm.org/page/Main_Page](https://www.linux-kvm.org/page/Main_Page)
 
-- DigitalOcean systemd Guide
+- DigitalOcean: [Understanding Systemd Units and Unit Files](https://www.digitalocean.com/community/tutorials/understanding-systemd-units-and-unit-files)
 
 
 ---

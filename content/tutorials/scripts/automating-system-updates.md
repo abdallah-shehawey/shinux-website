@@ -13,6 +13,7 @@ tags:
   - automation
 draft: false
 author: abdallah-shehawey
+canonical: /articles/linux-update-scripts
 ---
 
 `update-every-thing` is one command that updates your whole machine: system
@@ -25,7 +26,7 @@ itself. One script, both distribution families — it works out whether you have
 The easy way is the package:
 
 ```bash
-curl -fsSL https://abdallah-shehawey.github.io/shinux/install.sh | sudo sh
+curl -fsSL https://abdallah-shehawey.github.io/shinux-repo/install.sh | sudo sh
 sudo dnf install update-every-thing    # or: sudo apt install update-every-thing
 ```
 
@@ -61,7 +62,8 @@ update-every-thing --no-color      # plain output, for logs
 - **Retries, but not forever.** Each step gets 5 attempts by default (`-c N` to
   change it). A dropped connection recovers on its own; a step that is
   genuinely broken burns its attempts and the run **moves on** instead of
-  hanging there.
+  hanging there. A system update whose dependencies don't resolve would fail
+  the same way five times, so that one is reported once and not repeated.
 - **One honest report at the end**, listing what succeeded, what was skipped and
   why, and what failed.
 
@@ -69,11 +71,11 @@ update-every-thing --no-color      # plain output, for logs
 
 | # | Step | Notes |
 |---|---|---|
-| 1 | Antigravity IDE | Only if it is actually installed — see below |
+| 1 | Antigravity IDE | Only if the IDE and its updater are installed — see below |
 | 2 | System packages | `dnf upgrade --refresh`, or `apt update` + `apt full-upgrade` |
-| 3 | Firmware | `fwupdmgr refresh` then `fwupdmgr update` |
-| 4 | Flatpak | Skipped where flatpak is not installed |
-| 5 | Snap | Skipped where snap is not installed |
+| 3 | Firmware | `fwupdmgr refresh` then `fwupdmgr update`, where fwupd is installed |
+| 4 | Flatpak | Only where flatpak is installed |
+| 5 | Snap | Only where snap is installed |
 | 6 | Ubuntu Pro | Reported only, on deb systems that have `pro` |
 | 7 | Drivers | `ubuntu-drivers`, only with `--with-nvidia` |
 | 8 | GNOME extensions | Listed only |
@@ -95,9 +97,12 @@ acts on them.
 
 **Holding NVIDIA back.** Replacing a graphics driver under a running session can
 break it, so NVIDIA and CUDA packages are left alone unless you ask for them.
-dnf has `--exclude` and that is the end of it. apt has no equivalent, so the
-script does the next best thing: it puts those packages on hold for the length
-of the run and releases them afterwards.
+dnf has `--exclude`, and the script passes it the name of every driver package
+you have installed. A `*nvidia*` glob would be shorter, but it also catches the
+module built for one specific kernel: when that kernel is due to be removed, its
+module may not go with it, and the whole update fails to resolve. apt has no
+equivalent, so the script does the next best thing: it puts the driver packages
+on hold for the length of the run and releases them afterwards.
 
 That is a stateful change to your system, so it is done carefully. Packages that
 were *already* held before the run stay held — they are not ours to release —
@@ -122,7 +127,8 @@ trap cleanup EXIT     # cleanup calls restore_holds
 ## Antigravity is only mentioned if you have it
 
 The first step updates [Antigravity IDE](/tutorials/scripts/antigravity-ide-auto-updater),
-but only on a machine that has it. The check is cheap and comes first:
+but only on a machine that has both the IDE and its updater. The check is cheap
+and comes first:
 
 ```bash
 "$AG_UPDATER" --check >/dev/null 2>&1
@@ -136,7 +142,7 @@ esac
 Exit 4 means the IDE is not installed, and `antigravity-update --check` answers
 that *before* touching the network. So on a machine without the IDE the step
 costs nothing and does not appear in the summary at all — not even as a skipped
-one. A step you never wanted is noise, not information.
+one. Firmware, Flatpak and Snap follow the same rule. A step you never wanted is noise, not information.
 
 ## Why the output looks the way it does
 
@@ -155,14 +161,13 @@ The fix is unglamorous: a fixed-width ASCII marker, coloured instead of drawn.
 ============================================================
   Summary
 ============================================================
+  [ skip ]  Antigravity IDE            already up to date
   [  ok  ]  System Update (dnf)        attempt 1/5
   [  ok  ]  Firmware Metadata Refresh  attempt 2/5
   [ FAIL ]  Firmware Update            gave up after 5 attempt(s), exit 1
-  [ skip ]  Flatpak Update             flatpak not installed
-  [ skip ]  Snap Update                snap not installed
   [  ok  ]  Cleanup (autoremove)       attempt 1/1
 ------------------------------------------------------------
-  3 ok, 1 failed, 2 skipped   (retry limit 5, took 2m 13s)
+  3 ok, 1 failed, 1 skipped   (retry limit 5, took 2m 13s)
 ============================================================
 ```
 
@@ -226,7 +231,9 @@ something actually went wrong.
 #
 # A step that fails is retried a bounded number of times and then given up on,
 # so the run always reaches the end and you get one summary instead of
-# discovering a failure three commands later.
+# discovering a failure three commands later. Only failures that could go away
+# on their own are repeated: a transaction the package manager cannot resolve is
+# reported once, not five times.
 
 set -uo pipefail
 
@@ -234,7 +241,7 @@ set -uo pipefail
 # for the shell to expand against the current directory.
 set -f
 
-VERSION="2.2.0"
+VERSION="2.2.4"
 PROGRAM="${0##*/}"
 
 # ==============================================================================
@@ -385,12 +392,25 @@ record() {
 # runs exactly as if you had typed it yourself, and the summary at the end
 # records which step failed and with what exit code - its error text is already
 # on screen, right above.
+#
+# [probe] is a command asked, after a failed attempt, whether another one is
+# worth making. Repeating a step only makes sense when the failure could go away
+# by itself - a mirror that timed out, a connection that dropped. A transaction
+# the package manager cannot even resolve fails identically every time, and
+# repeating it just scrolls the real error off the screen, so the probe says so,
+# the loop stops there, and the reason goes into the summary. A probe returns 0
+# to allow another attempt and non-zero to stop, setting GIVE_UP_REASON.
+GIVE_UP_REASON=""
+
 retry_command() {
     local cmd="$1"
     local name="$2"
     local max="${3:-$RETRIES}"
+    local probe="${4:-}"
     local attempt=1
     local status=0
+
+    GIVE_UP_REASON=""
 
     while (( attempt <= max )); do
         echo
@@ -411,19 +431,31 @@ retry_command() {
             return 0
         fi
 
-        printf '%s[%s]%s %s (attempt %d/%d, exit %d)\n' \
-            "$C_FAIL" "$MARK_FAIL" "$C_RESET" "$name" "$attempt" "$max" "$status"
-        attempt=$(( attempt + 1 ))
+        if (( attempt < max )); then
+            printf '%s[%s]%s %s (attempt %d/%d, exit %d)\n' \
+                "$C_FAIL" "$MARK_FAIL" "$C_RESET" "$name" "$attempt" "$max" "$status"
 
-        if (( attempt <= max )); then
+            if [[ -n "$probe" ]] && ! eval "$probe"; then
+                break
+            fi
+
             printf '%s   retrying in %ds...%s\n' "$C_DIM" "$RETRY_DELAY" "$C_RESET"
             sleep "$RETRY_DELAY"
+            attempt=$(( attempt + 1 ))
+        else
+            break
         fi
     done
 
-    printf '%s[%s]%s %s - gave up after %d attempt(s)\n' \
-        "$C_FAIL" "$MARK_FAIL" "$C_RESET" "$name" "$max"
-    record FAIL "$name" "gave up after $max attempt(s), exit $status"
+    if [[ -n "$GIVE_UP_REASON" ]]; then
+        printf '%s[%s]%s %s - %s\n' \
+            "$C_FAIL" "$MARK_FAIL" "$C_RESET" "$name" "$GIVE_UP_REASON"
+        record FAIL "$name" "$GIVE_UP_REASON (exit $status)"
+    else
+        printf '%s[%s]%s %s - gave up after %d attempt(s)\n' \
+            "$C_FAIL" "$MARK_FAIL" "$C_RESET" "$name" "$max"
+        record FAIL "$name" "gave up after $max attempt(s), exit $status"
+    fi
     FAILED=$(( FAILED + 1 ))
     return 1
 }
@@ -556,9 +588,9 @@ for candidate in antigravity-update antigravity-update.sh; do
     fi
 done
 
-# Nothing about Antigravity is reported unless the IDE is actually installed.
-# Someone who does not use it should not see a step for it at all, whether or
-# not the updater happens to be on their PATH.
+# The step exists only when both the updater and the IDE are here. Without the
+# updater there is nothing this run can do about the IDE, so it says nothing -
+# the same as for Snap, Flatpak or firmware on a machine without them.
 if [[ -n "$AG_UPDATER" ]]; then
     # --check exits 4 before touching the network when nothing is installed.
     "$AG_UPDATER" --check >/dev/null 2>&1
@@ -578,14 +610,131 @@ fi
 
 if [[ "$FAMILY" == rpm ]]; then
 
+    # NVIDIA is held back by naming the installed driver packages, never with a
+    # *nvidia* glob. The glob also caught kmod-nvidia-<kernel-version>, the
+    # module built for one specific kernel - and a package the solver may not
+    # touch is one it may not erase either. So the first time the oldest kernel
+    # was due to be retired, the module built for it had to go with it, could
+    # not, and the entire transaction died on "requires kernel-uname-r = ...,
+    # but none of the providers can be installed" - with every other update in
+    # it. The per-kernel modules follow their kernel; only the driver is held.
     EXCLUDE_NVIDIA=""
-    if [[ "$WITH_NVIDIA" == false ]]; then
-        EXCLUDE_NVIDIA="--exclude=*nvidia* --exclude=*cuda*"
+    if [[ "$WITH_NVIDIA" == false ]] && command -v rpm &> /dev/null; then
+        held_count=0
+        while read -r pkg; do
+            [[ -z "$pkg" ]] && continue
+            EXCLUDE_NVIDIA+=" --exclude=$pkg"
+            held_count=$(( held_count + 1 ))
+        done < <(rpm -qa --queryformat '%{NAME}\n' 2>/dev/null \
+                   | grep -iE 'nvidia|cuda' \
+                   | grep -v '^kmod-' \
+                   | sort -u)
+        if (( held_count > 0 )); then
+            printf '%s>>%s holding back %d NVIDIA/CUDA package(s) %s(their per-kernel modules still follow the kernel)%s\n' \
+                "$C_HEAD" "$C_RESET" "$held_count" "$C_DIM" "$C_RESET"
+        fi
     fi
 
+    # The metadata download keeps its live progress, as if you had typed the
+    # command yourself - and since the cleanup at the end of every run empties
+    # the cache, it is the longest download of the step.
+    #
+    # The catch is the shape of that progress. dnf5 starts every enabled
+    # repository at once, whatever max_parallel_downloads says, draws a line
+    # for each one still in flight and moves the cursor back up over them to
+    # redraw. A block taller than the window cannot be climbed back over, so
+    # every redraw pushes its top lines into scrollback - "Fedora 44 - x86_64 -
+    # Updates  100% [=====] | 0.0 B/s" twenty times over. Measured on a pty:
+    # 27 repositories leave 17 stray lines at 20 rows and none at 28.
+    #
+    # So the step looks at the window first. When every repository fits, it
+    # runs the one command you would have typed. When they do not, the metadata
+    # is fetched in batches of as many repositories as the window holds, each
+    # batch with its own live progress, and the upgrade then finds the cache
+    # fresh and keeps its live progress for the package downloads, which run
+    # three at a time by default and fit any window.
+    #
+    # --refresh re-checks every repository. A retry does not need a second
+    # check: the metadata is already as fresh as this run is going to make it,
+    # and on a slow line fetching it again is the most expensive part of the
+    # attempt. So only the first attempt refreshes; a later one fetches just
+    # what is missing, which is whatever failed to download the first time.
+    RPM_REFRESHED=false
+
+    # Rows of the window dnf is about to draw in.
+    terminal_rows() {
+        local size
+        size="$(stty size 2>/dev/null </dev/tty)" || return 1
+        [[ "$size" =~ ^([1-9][0-9]*)\ [0-9]+$ ]] || return 1
+        echo "${BASH_REMATCH[1]}"
+    }
+
+    rpm_system_update() {
+        local refresh="" rows="" batch=0 i list repos=()
+        if [[ "$RPM_REFRESHED" == false ]]; then
+            refresh="--refresh"
+            RPM_REFRESHED=true
+        fi
+
+        # Two rows to spare: the line dnf leaves the cursor on, and one for
+        # luck. Output that is not a terminal gets no live progress from dnf
+        # at all, and yum and dnf4 have no `repo list` and draw a single
+        # progress line anyway, so all of those take the plain path.
+        if [[ -t 1 ]] && rows="$(terminal_rows)" \
+                && list="$("$PM" repo list --enabled 2>/dev/null)"; then
+            batch=$(( rows - 2 ))
+            mapfile -t repos < <(awk 'NR > 1 { print $1 }' <<<"$list")
+        fi
+
+        if (( ${#repos[@]} == 0 || ${#repos[@]} <= batch )); then
+            sudo "$PM" upgrade -y $refresh $EXCLUDE_NVIDIA
+            return
+        fi
+
+        if (( batch < 3 )); then
+            # Too small to hold even a few bars: one line per repository, when
+            # it is done.
+            sudo env DNF5_FORCE_INTERACTIVE=0 "$PM" makecache -y $refresh || return
+        else
+            printf '%s   %d repositories, %d rows: fetching metadata %d at a time so its progress fits the window%s\n' \
+                "$C_DIM" "${#repos[@]}" "$rows" "$batch" "$C_RESET"
+            # Not --refresh on each batch: it marks every repository expired,
+            # not just the ones in the batch, so the upgrade would fetch all
+            # the earlier batches a second time. Expiring the cache once up
+            # front is the same refresh, and each batch then fetches only its
+            # own repositories.
+            if [[ -n "$refresh" ]]; then
+                sudo "$PM" clean expire-cache >/dev/null || return
+            fi
+            for (( i = 0; i < ${#repos[@]}; i += batch )); do
+                sudo "$PM" makecache -y \
+                    "--repo=$(IFS=,; echo "${repos[*]:i:batch}")" || return
+            done
+        fi
+        sudo "$PM" upgrade -y $EXCLUDE_NVIDIA
+    }
+
+    # Asked after a failed attempt. It re-runs the solve alone: -C keeps it in
+    # the cache, so it costs no bandwidth, and --assumeno answers the
+    # confirmation, so nothing is installed. A solver that cannot resolve the
+    # transaction says so in the same words however many times you ask it.
+    rpm_update_worth_retrying() {
+        local log problem
+        log="$(mktemp -t update-every-thing.XXXXXX)" || return 0
+        sudo "$PM" -C --assumeno upgrade $EXCLUDE_NVIDIA > "$log" 2>&1
+        problem="$(grep -m1 -E '^[[:space:]]*Problem' "$log" | sed 's/^[[:space:]]*//')"
+        rm -f "$log"
+        [[ -z "$problem" ]] && return 0
+        printf '%s   %s%s\n' "$C_DIM" "$problem" "$C_RESET"
+        GIVE_UP_REASON="the transaction does not resolve - not retried"
+        return 1
+    }
+
     retry_command \
-        "sudo $PM upgrade -y --refresh $EXCLUDE_NVIDIA" \
-        "System Update (${PM##*/})"
+        "rpm_system_update" \
+        "System Update (${PM##*/})" \
+        "$RETRIES" \
+        "rpm_update_worth_retrying"
 
 else
 
@@ -594,12 +743,18 @@ else
     # apt has no --exclude, so the equivalent is a hold for the length of the
     # run. Packages that were already held stay held: they are not ours to
     # release.
+    #
+    # linux-* is left out on purpose: linux-modules-nvidia-*, linux-objects-* and
+    # linux-signatures-* are built against one kernel and have to be free to come
+    # and go with it. A hold on those is a hold on the kernel, and the upgrade
+    # stops resolving - the same trap the rpm path fell into with its glob.
     if [[ "$WITH_NVIDIA" == false ]]; then
         mapfile -t already_held < <(apt-mark showhold 2>/dev/null)
         mapfile -t nvidia_pkgs < <(
             apt list --upgradable 2>/dev/null \
               | awk -F/ 'NR > 1 { print $1 }' \
-              | grep -iE 'nvidia|cuda' || true
+              | grep -iE 'nvidia|cuda' \
+              | grep -v '^linux-' || true
         )
         for pkg in "${nvidia_pkgs[@]}"; do
             [[ -z "$pkg" ]] && continue
@@ -616,9 +771,26 @@ else
         fi
     fi
 
+    # Same question as on the rpm side, asked of apt: -s simulates the upgrade
+    # without downloading or installing anything, and apt names unmet
+    # dependencies plainly when they are what stopped it.
+    deb_update_worth_retrying() {
+        local log problem
+        log="$(mktemp -t update-every-thing.XXXXXX)" || return 0
+        apt-get -s full-upgrade > "$log" 2>&1
+        problem="$(grep -m1 -iE 'unmet dependencies|broken packages' "$log" | sed 's/^[[:space:]]*//')"
+        rm -f "$log"
+        [[ -z "$problem" ]] && return 0
+        printf '%s   %s%s\n' "$C_DIM" "$problem" "$C_RESET"
+        GIVE_UP_REASON="the transaction does not resolve - not retried"
+        return 1
+    }
+
     retry_command \
         "sudo DEBIAN_FRONTEND=noninteractive $PM full-upgrade -y" \
-        "System Update (apt)"
+        "System Update (apt)" \
+        "$RETRIES" \
+        "deb_update_worth_retrying"
 
     restore_holds
 fi
@@ -628,11 +800,12 @@ fi
 # 3. Firmware
 # ==============================================================================
 
+# A tool that is not installed gets no step at all - no line while the run goes
+# and no row in the summary. It is not something this run skipped, it is
+# something this machine does not have.
 if command -v fwupdmgr &> /dev/null; then
     retry_command "sudo fwupdmgr refresh --force" "Firmware Metadata Refresh"
     retry_command "sudo fwupdmgr update -y"       "Firmware Update"
-else
-    skip_step "Firmware Update" "fwupdmgr not installed"
 fi
 
 
@@ -642,8 +815,6 @@ fi
 
 if command -v flatpak &> /dev/null; then
     retry_command "flatpak update -y" "Flatpak Update"
-else
-    skip_step "Flatpak Update" "flatpak not installed"
 fi
 
 
@@ -653,8 +824,6 @@ fi
 
 if command -v snap &> /dev/null; then
     retry_command "sudo snap refresh" "Snap Update"
-else
-    skip_step "Snap Update" "snap not installed"
 fi
 
 
@@ -699,7 +868,7 @@ if [[ "$WITH_NVIDIA" == true ]]; then
     echo
     printf '%sInstalled NVIDIA packages:%s\n' "$C_BOLD" "$C_RESET"
     if [[ "$FAMILY" == rpm ]]; then
-        sudo "$PM" list installed '*nvidia*' || true
+        sudo "$PM" -C list --installed '*nvidia*' || true
     else
         apt list --installed 2>/dev/null | grep -i nvidia || true
     fi

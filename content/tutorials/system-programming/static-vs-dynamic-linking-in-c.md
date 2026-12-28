@@ -1,9 +1,9 @@
 ---
 title: Static vs Dynamic Linking in C
 description: >-
-  A small worked example makes the static-vs-shared distinction from the C build
-  process lesson in this track concrete: the exact same four-function math
-  library, built both ways, linked against the…
+  Static versus shared linking made concrete: the same four-function math
+  library, built both ways and linked against the same main.c, so the only
+  difference is the linking method.
 order: 11
 tags:
   - systems
@@ -16,12 +16,12 @@ A small worked example makes the static-vs-shared distinction from the C build p
 
 Four tiny functions, one per file, plus a shared header:
 
-```text
+```c
 // mylib/myadd.c
 double myadd(double a, double b) { return a + b; }
 ```
 
-```text
+```c
 // mylib/mylib.h
 double myadd(double, double);
 double mysub(double, double);
@@ -31,7 +31,7 @@ double mydiv(double, double);
 
 `mydiv` guards the one interesting edge case:
 
-```ini
+```c
 double mydiv(double a, double b) {
   if (b != 0) return a / b;
   return 0;
@@ -56,9 +56,9 @@ int main() {
 }
 ```
 
-## Building it as a Static Library
+## Building It as a Static Library
 
-```text
+```bash
 gcc -c mylib/myadd.c mylib/mysub.c mylib/mymul.c mylib/mydiv.c -Imylib
 ar rcs mylib/libmylib.a myadd.o mysub.o mymul.o mydiv.o
 
@@ -67,14 +67,15 @@ gcc main.c -o main_static -I./mylib -L./mylib -lmylib
 
 `main_static` now contains the four functions' actual machine code, copied in at link time. Confirm it:
 
-```text
+```bash
 ldd main_static
-# "not a dynamic executable" (or no libmylib.* listed at all)
+# libmylib isn't listed: its code is inside the program.
+# libc.so.6 still is, because only our own library was linked statically.
 ```
 
-## Building it as a Shared Library
+## Building It as a Shared Library
 
-```text
+```bash
 gcc -c -fPIC mylib/myadd.c mylib/mysub.c mylib/mymul.c mylib/mydiv.c -Imylib
 gcc -shared -o mylib/libfile.so myadd.o mysub.o mymul.o mydiv.o
 
@@ -97,7 +98,7 @@ For four tiny arithmetic functions the difference in executable size is trivial 
 
 ## Inspecting Either Binary
 
-```text
+```bash
 file main_static main_dynamic     # both report as ELF executables — file alone won't show the difference
 ldd main_dynamic                   # lists libfile.so and its resolved path (or "not found")
 nm mylib/libmylib.a                 # shows myadd/mysub/mymul/mydiv defined, ready to be copied in

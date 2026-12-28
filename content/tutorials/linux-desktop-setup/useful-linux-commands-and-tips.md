@@ -1,9 +1,9 @@
 ---
 title: Useful Linux Commands & Tips
 description: >-
-  A running collection of small, easy-to-forget commands that come up often
-  enough on a day-to-day Linux desktop to be worth keeping in one place —
-  Bluetooth resets, GPU switching, bulk…
+  Small, easy-to-forget commands worth keeping in one place on a day-to-day
+  Linux desktop: Bluetooth resets, GPU switching, bulk find-and-replace, and
+  disabling core dumps.
 order: 5
 tags:
   - linux
@@ -18,70 +18,72 @@ A running collection of small, easy-to-forget commands that come up often enough
 sudo systemctl restart bluetooth
 ```
 
-## Downloading a Playlist with Yt-dlp
+## Downloading a Playlist with yt-dlp
 
-```text
+```bash
 yt-dlp -f 137+140 "Playlist Link"
 # or, a more portable format selector:
 yt-dlp -f "bv*+ba/b" -o "%(title)s.%(ext)s" "Playlist Link"
 
-# keep yt-dlp itself up to date
+# keep yt-dlp itself up to date (standalone binary only)
 sudo yt-dlp -U
 ```
 
 ## Extracting a `.rar` Archive
 
-```text
+```bash
 unrar x -o+ "Folder.rar" "Folder/"
 ```
 
 ## Force-killing an Unresponsive Program
 
 ```bash
-sudo xkill
+xkill
 ```
 
-Click the offending window and it's gone — faster than hunting for the PID with `ps`/`kill` when a GUI app is frozen.
+Click the offending window and it's gone — faster than hunting for the PID with `ps`/`kill` when a GUI app is frozen. It works on X11 windows; on a Wayland session that means only the apps running through XWayland.
 
 ## Python Virtual Environments
 
-```text
+```bash
 python3 -m venv my_env
 source my_env/bin/activate
 ```
 
-## Hybrid Gpu (optimus) Laptops
+## Hybrid GPU (Optimus) Laptops
 
 Force a program onto the discrete NVIDIA GPU:
 
-```ini
+```bash
 __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia <program>
 ```
 
-Switch the system-wide default GPU:
+Switch the system-wide default GPU (Ubuntu):
 
 ```bash
 sudo prime-select intel
 sudo prime-select nvidia
 ```
 
-## Formatting C/c++ with Clang-format
+## Formatting C/C++ with clang-format
 
-```ini
+```bash
 clang-format -i -style="{BasedOnStyle: Microsoft, IndentWidth: 2, TabWidth: 2, UseTab: Never}" testing.c
 ```
 
-## Holding/unholding Nvidia Packages
+## Holding/Unholding NVIDIA Packages
 
-Useful when an update needs to skip NVIDIA temporarily (see the update-automation lesson, which does exactly this):
+Useful on Ubuntu and Debian when an update needs to skip NVIDIA temporarily (the [update-automation lesson](/tutorials/scripts/automating-system-updates) does this for you):
 
 ```bash
-sudo apt-mark hold nvidia-driver-* nvidia-dkms-* nvidia-kernel-* libnvidia-*
-sudo apt-mark unhold nvidia-driver-* nvidia-dkms-* nvidia-kernel-* libnvidia-*
+sudo apt-mark hold 'nvidia-driver-*' 'nvidia-dkms-*' 'nvidia-kernel-*' 'libnvidia-*'
 sudo apt upgrade
+sudo apt-mark unhold 'nvidia-driver-*' 'nvidia-dkms-*' 'nvidia-kernel-*' 'libnvidia-*'
 ```
 
 ## Changing the Default Terminal Emulator
+
+On Ubuntu and Debian:
 
 ```bash
 sudo update-alternatives --config x-terminal-emulator
@@ -111,13 +113,13 @@ done
 
 ## Forcing Dark Mode for a Single Program
 
-```ini
+```bash
 GTK_THEME=Adwaita:dark program
 ```
 
-## Laptop Battery Conservation Mode (lenovo/ideapad)
+## Laptop Battery Conservation Mode (Lenovo/IdeaPad)
 
-```text
+```bash
 # enable
 echo 1 | sudo tee /sys/bus/platform/drivers/ideapad_acpi/*/conservation_mode
 # disable

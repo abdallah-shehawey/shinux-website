@@ -1,9 +1,9 @@
 ---
-title: Comprehensive Guide to Ssh (secure Shell)
+title: Comprehensive Guide to SSH (Secure Shell)
 description: >-
-  This README provides an in-depth understanding of SSH (Secure Shell), its
-  underlying principles, and practical applications. It covers generating and
-  managing SSH keys, connecting to servers…
+  SSH (Secure Shell) in depth: how its keys work, generating and managing
+  them, the config file, connecting and transferring files, and hardening the
+  setup.
 order: 19
 tags:
   - linux
@@ -12,21 +12,21 @@ author: abdallah-shehawey
 ---
 ## Overview
 
-This README provides an in-depth understanding of SSH (Secure Shell), its underlying principles, and practical applications. It covers generating and managing SSH keys, connecting to servers securely, and setting up robust authentication methods. The guide explains public/private key concepts, details on different SSH key types, and advanced configuration options to harden your SSH connections. In addition, it discusses best practices and advanced topics such as two-factor authentication (2FA), SSH certificate-based authentication, and centralized key management.
+This guide provides an in-depth understanding of SSH (Secure Shell), its underlying principles, and practical applications. It covers generating and managing SSH keys, connecting to servers securely, and setting up robust authentication methods. The guide explains public/private key concepts, details on different SSH key types, and advanced configuration options to harden your SSH connections. In addition, it discusses best practices and advanced topics such as two-factor authentication (2FA), SSH certificate-based authentication, and centralized key management.
 
 ---
-## What is Ssh?
+## What is SSH?
 
 SSH (Secure Shell) is a protocol that securely connects to remote systems over an untrusted network. It uses cryptographic techniques to ensure data confidentiality, integrity, and secure user authentication. SSH is commonly used for remote server administration, secure file transfers, and tunneling other protocols through an encrypted connection.
 
 ---
-## The Science Behind Ssh
+## The Science Behind SSH
 
 SSH utilizes a client–server model. When you connect, a "handshake" occurs to establish trust.
 
 - **Encryption:** Data transmitted between the client and server is encrypted (symmetric encryption), preventing eavesdroppers from intercepting information.
 
-- **Authentication:** SSH supports multiple authentication methods including passwords, public key authentication (asymmetric encryption), and two-factor authentication (2FA).
+- **Authentication:** SSH supports multiple authentication methods including passwords, public key authentication (asymmetric cryptography), and two-factor authentication (2FA).
 
 - **Integrity:** Cryptographic checksums and Message Authentication Codes (MACs) ensure that data is not tampered with during transit.
 
@@ -38,7 +38,7 @@ SSH key pairs are the industry standard for secure access.
 
 - **Public Key:** Shared openly and placed on remote systems in the `authorized_keys` file. Think of this as the "lock."
 
-- **Private Key:** Kept secret on the client machine; it is used to decrypt data encrypted with the public key. Think of this as the "key."
+- **Private Key:** Kept secret on the client machine; it signs the login request, and the server checks that signature with the public key. Think of this as the "key."
 
 
 **How They Secure Connections:**
@@ -47,13 +47,13 @@ SSH key pairs are the industry standard for secure access.
 
 2. The public key is shared with the server.
 
-3. When connecting, the server issues a challenge that only the holder of the corresponding private key can solve.
+3. When connecting, the client signs data that is unique to this session with the private key. Only its holder can do that.
 
-4. Once verified, a secure session is established.
+4. Once the server verifies the signature with the public key, the login succeeds.
 
 
 ---
-## Types of Ssh Keys
+## Types of SSH Keys
 
 Different algorithms offer various trade-offs in security and performance:
 
@@ -67,19 +67,19 @@ Different algorithms offer various trade-offs in security and performance:
 
 
 ---
-## Generating Ssh Keys
+## Generating SSH Keys
 
 To generate a key pair, use `ssh-keygen`.
 
 **Option A: The Modern Standard (Ed25519)**
 
-```text
+```bash
 ssh-keygen -t ed25519 -C "your_email@example.com"
 ```
 
 **Option B: The Legacy Standard (RSA)**
 
-```text
+```bash
 ssh-keygen -t rsa -b 4096 -C "your_email@example.com"
 ```
 
@@ -95,7 +95,7 @@ ssh-keygen -t rsa -b 4096 -C "your_email@example.com"
 Follow the prompts to set the file location (default is `~/.ssh/id_...`) and optionally set a passphrase for extra security.
 
 ---
-## Installing Ssh
+## Installing SSH
 
 Most Linux distributions come with an SSH client installed, but you may need to install the server if you want to connect _to_ that machine.
 
@@ -124,17 +124,17 @@ sudo pacman -S openssh
 ```
 
 ---
-## Connecting to a Server Via Ssh
+## Connecting to a Server Via SSH
 
 To connect to a remote server:
 
-```text
+```bash
 ssh username@hostname_or_ip
 ```
 
 **Example:**
 
-```text
+```bash
 ssh root@192.168.1.50
 ```
 
@@ -144,10 +144,10 @@ ssh root@192.168.1.50
 
 - Use `-p <port>` if the server listens on a non-standard port (e.g., `ssh -p 2222 user@host`).
 
-**Note:** you make it with `telnetd` to see data with out encrypted
+**Note:** To see what unencrypted traffic looks like, try the same login over `telnet` in a lab (the server package is `telnetd`): everything, including the password, crosses the network as plain text.
 
 ---
-## The Ssh Config File (time Saver)
+## The SSH Config File (Time Saver)
 
 Instead of remembering IP addresses and usernames, you can configure aliases in your local SSH config file.
 
@@ -172,26 +172,26 @@ Instead of remembering IP addresses and usernames, you can configure aliases in 
         Port 2222
     ```
 
-3. **Secure the file (Important):** SSH is sensitive to permissions. If your config file is readable by others, SSH might ignore it.
+3. **Secure the file (Important):** SSH is sensitive to permissions. If other users can write to your config file, SSH refuses to use it.
 
-    ```
+    ```bash
     chmod 600 ~/.ssh/config
     ```
 
 4. **Connect using the alias:**
 
-    ```
+    ```bash
     ssh my-web-server
     ```
 
 ---
-## Sharing and Using Ssh Keys
+## Sharing and Using SSH Keys
 
 To log in without a password, you must place your **Public Key** on the server.
 
 **Method 1: The Easy Way (`ssh-copy-id`)** This command automatically copies your public key to the remote server's `authorized_keys` file.
 
-```text
+```bash
 ssh-copy-id username@server_ip
 # or specifying a key
 ssh-copy-id -i ~/.ssh/id_ed25519.pub username@server_ip
@@ -231,13 +231,13 @@ cat ~/.ssh/id_ed25519.pub | ssh username@server_ip "mkdir -p ~/.ssh && cat >> ~/
 
 **Important Permission Fix:** If authentication fails, ensure permissions are correct on the server:
 
-```text
+```bash
 chmod 700 ~/.ssh
 chmod 600 ~/.ssh/authorized_keys
 ```
 
 ---
-## Setting Up Ssh Key Authentication
+## Setting Up SSH Key Authentication
 
 Once your key is copied, test it:
 
@@ -256,41 +256,41 @@ Once your key is copied, test it:
     PasswordAuthentication no
     ```
 
-    Then restart SSH: `sudo systemctl restart ssh`
+    Then restart SSH: `sudo systemctl restart ssh` (the service is called `sshd` on Fedora, RHEL, and Arch)
 
 
 ---
-## Transferring Data & Browsing (scp, Rsync, Wget, Curl, Lynx, W3m)
+## Transferring Data & Browsing (scp, rsync, wget, curl, Lynx, w3m)
 
-### Option 1: `scp` (secure Copy)
+### Option 1: `scp` (Secure Copy)
 
 Best for simple, one-off file transfers.
 
 **One-line command to upload file:**
 
-```text
+```bash
 scp file.txt username@server_ip:/path/to/destination
 ```
 
 **Download file from remote:**
 
-```text
+```bash
 scp username@remote_ip:/var/www/html/file.txt /local/destination/
 ```
 
 **Copy directory recursively:**
 
-```text
+```bash
 scp -r /local/folder username@remote_ip:/remote/folder
 ```
 
-### Option 2: `rsync` (remote Sync)
+### Option 2: `rsync` (Remote Sync)
 
 `rsync` is superior to `scp` for large directories or unstable connections. It only transfers the **differences** between files (deltas), saving bandwidth, and can resume interrupted transfers.
 
 **Basic Syntax:**
 
-```text
+```bash
 rsync -avz /local/path username@server_ip:/remote/path
 ```
 
@@ -303,42 +303,42 @@ rsync -avz /local/path username@server_ip:/remote/path
 
 **Resume a failed transfer (Large Files):** If a 10GB transfer fails at 90%, `scp` starts over. `rsync` resumes where it left off.
 
-```text
+```bash
 rsync -avz --partial --progress big_file.iso username@server_ip:/remote/path/
 ```
 
-### Option 3: `wget` (web Get)
+### Option 3: `wget` (Web Get)
 
 While not an SSH tool itself, `wget` is essential when you are _already logged in_ to a remote server and need to download files directly from the internet.
 
 **Download a file:**
 
-```text
-wget [https://example.com/software.zip](https://example.com/software.zip)
+```bash
+wget https://example.com/software.zip
 ```
 
 **Download and rename:**
 
-```text
-wget -O installer.zip [https://example.com/software-v1.2.3.zip](https://example.com/software-v1.2.3.zip)
+```bash
+wget -O installer.zip https://example.com/software-v1.2.3.zip
 ```
 
-### Option 4: `curl` (client Url)
+### Option 4: `curl` (Client URL)
 
 Like `wget`, `curl` is used to download files from the internet while logged into a server. It is often installed by default on systems (like macOS or minimal containers) where `wget` might be missing.
 
 **Download and save with original filename:**
 
-```text
-curl -O [https://example.com/software.zip](https://example.com/software.zip)
+```bash
+curl -O https://example.com/software.zip
 ```
 
 _(Note the uppercase `O`)_
 
 **Download and rename:**
 
-```text
-curl -o installer.zip [https://example.com/software.zip](https://example.com/software.zip)
+```bash
+curl -o installer.zip https://example.com/software.zip
 ```
 
 _(Note the lowercase `o`)_
@@ -351,7 +351,7 @@ If you are stuck in a terminal but need to visit a webpage to find a download li
 
 ```bash
 sudo apt install lynx
-lynx [https://google.com](https://google.com)
+lynx https://google.com
 ```
 
 - Use `Up/Down` arrows to navigate links.
@@ -367,18 +367,18 @@ lynx [https://google.com](https://google.com)
 
 ```bash
 sudo apt install w3m
-w3m [https://duckduckgo.com](https://duckduckgo.com)
+w3m https://duckduckgo.com
 ```
 
 - Use mouse clicks (in compatible terminals) or arrow keys.
 
-- Press `Shift+U` to see the URL of a link.
+- Press `u` to see the URL of a link, or `Shift+U` to type a new one.
 
 - Press `B` to go back.
 
 - Press `q` to quit.
 ---
-## Advanced Ssh Configuration and Security Best Practices
+## Advanced SSH Configuration and Security Best Practices
 
 ### Key Hardening and Enhanced Security
 
@@ -401,7 +401,7 @@ w3m [https://duckduckgo.com](https://duckduckgo.com)
 4. **Implement Two-Factor Authentication (2FA):** Install `libpam-google-authenticator` and configure PAM to require a code from your phone in addition to your SSH key or password.
 
 ---
-## Centralized Ssh Key Management
+## Centralized SSH Key Management
 
 As environments scale, managing SSH keys manually becomes unfeasible. Consider these strategies:
 

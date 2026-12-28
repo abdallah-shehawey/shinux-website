@@ -1,9 +1,9 @@
 ---
 title: Linux Swap Files Explained
 description: >-
-  Swap space is what the kernel falls back to when RAM fills up: inactive memory
-  pages get moved out to disk instead of the system triggering an out-of-memory
-  kill. It's slower than RAM, but it's the…
+  What swap space is for, and how to create, secure, and enable a 16GB swap
+  file: the difference between a heavy workload slowing down and crashing
+  outright.
 order: 11
 tags:
   - linux
@@ -24,6 +24,15 @@ sudo swapoff -a
 
 ## Allocate the Swap File
 
+On Btrfs, Fedora's default filesystem, a swap file must not be copy-on-write. Create it empty and switch that off first; on ext4 or XFS, skip this step:
+
+```bash
+sudo truncate -s 0 /swapfile
+sudo chattr +C /swapfile
+```
+
+Then give it its size:
+
 ```bash
 sudo fallocate -l 16G /swapfile
 ```
@@ -40,7 +49,7 @@ sudo chmod 600 /swapfile
 
 `600` means read/write for the owner (root) only; no permissions for group or others.
 
-## Format it as Swap
+## Format It as Swap
 
 ```bash
 sudo mkswap /swapfile
@@ -48,13 +57,13 @@ sudo mkswap /swapfile
 
 This sets up the file as a Linux swap area so the kernel recognizes it as valid swap storage.
 
-## Enable it for the Current Session
+## Enable It for the Current Session
 
 ```bash
 sudo swapon /swapfile
 ```
 
-## Make it Persistent Across Reboots
+## Make It Persistent Across Reboots
 
 The steps above only take effect until the next reboot. To have it load automatically at boot, add it to `/etc/fstab`:
 
@@ -70,7 +79,7 @@ sudo swapon --show    # should list /swapfile with SIZE 16G
 free -h                # check the Swap: row for total/used
 ```
 
-## Removing it Later
+## Removing It Later
 
 ```bash
 sudo swapoff -v /swapfile

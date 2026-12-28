@@ -1,9 +1,9 @@
 ---
 title: Ansible Vault Guide
 description: >-
-  A comprehensive guide to Ansible Vault, the built-in feature for keeping
-  sensitive data (passwords, keys, tokens) secure. This document covers
-  everything from creating encrypted files to automating…
+  Ansible Vault is the built-in way to keep passwords, keys, and tokens
+  secure. This guide covers everything from creating encrypted files to
+  automating decryption.
 order: 9
 tags:
   - devops
@@ -20,13 +20,13 @@ Ansible Vault allows you to encrypt files or individual variables so that they a
 
 - **Solution:** Encrypt them with Vault, and Ansible decrypts them on the fly when running the playbook.
 
-## Part 1: Basic Commands (crud Operations)
+## Part 1: Basic Commands (CRUD Operations)
 
 ### Create a New Encrypted File
 
 Creates a new file and immediately prompts you for a password to encrypt it.
 
-```text
+```bash
 ansible-vault create secrets.yml
 ```
 
@@ -44,7 +44,7 @@ ansible-vault create secrets.yml
 
 If you try to `cat` the file, you will see garbage. Use this command to read it.
 
-```text
+```bash
 ansible-vault view secrets.yml
 ```
 
@@ -54,29 +54,29 @@ ansible-vault view secrets.yml
 
 Modifies an existing encrypted file.
 
-```text
+```bash
 ansible-vault edit secrets.yml
 ```
 
-- **Process:** Ansible decrypts the file in memory, opens the editor, and re-encrypts it immediately when you save.
+- **Process:** Ansible decrypts the file to a temporary file and opens it in your editor. When you save and close, it encrypts the result again and deletes the temporary file.
 
-## Part 2: File Management (encrypting & Decrypting)
+## Part 2: File Management (Encrypting & Decrypting)
 
 ### Encrypt an Existing Plaintext File
 
 If you already have a `vars.yml` file and want to secure it.
 
-```text
+```bash
 ansible-vault encrypt vars.yml
 ```
 
 - **Result:** The readable file is converted into an encrypted Vault file.
 
-### Decrypt a File (permanent)
+### Decrypt a File (Permanent)
 
 Removes encryption and saves the file as plain text (Dangerous! Use carefully).
 
-```text
+```bash
 ansible-vault decrypt secrets.yml
 ```
 
@@ -84,7 +84,7 @@ ansible-vault decrypt secrets.yml
 
 If you want to change the vault password without decrypting and re-encrypting manually.
 
-```text
+```bash
 ansible-vault rekey secrets.yml
 ```
 
@@ -98,7 +98,7 @@ You include the encrypted file in `vars_files` just like a normal file. Ansible 
 
 **File: `use-vault.yml`**
 
-```bash
+```yaml
 - name: Use encrypted variables
   hosts: all
   become: true
@@ -116,7 +116,7 @@ You must provide the password when running the playbook, otherwise, it will fail
 
 **Option A: Interactive Prompt**
 
-```text
+```bash
 ansible-playbook use-vault.yml --ask-vault-pass
 ```
 
@@ -128,7 +128,10 @@ ansible-playbook use-vault.yml --ask-vault-pass
 
     ```bash
     echo "SuperSecret123" > ~/.vault_pass.txt
+    chmod 600 ~/.vault_pass.txt  # Only you can read it
     ```
+
+    Keep this file out of your Git repository.
 
 2. Run the playbook pointing to that file:
 
@@ -136,21 +139,21 @@ ansible-playbook use-vault.yml --ask-vault-pass
     ansible-playbook use-vault.yml --vault-password-file ~/.vault_pass.txt
     ```
 
-## Part 4: Advanced Features (pro Tips)
+## Part 4: Advanced Features (Pro Tips)
 
-### Encrypting Single Variables (inline Vault)
+### Encrypting Single Variables (Inline Vault)
 
 Sometimes you don't want to encrypt the _whole_ file, just one specific password (like inside `group_vars/all.yml`).
 
 **Command:**
 
-```text
+```bash
 ansible-vault encrypt_string 'SuperSecret123' --name 'db_password'
 ```
 
 **Output:** It gives you a block of text you can paste directly into your YAML file:
 
-```text
+```yaml
 db_password: !vault |
           $ANSIBLE_VAULT;1.1;AES256
           36373832656...
@@ -162,7 +165,7 @@ db_password: !vault |
 
 Ansible supports using multiple passwords for different environments (e.g., Dev vs Prod).
 
-```text
+```bash
 ansible-playbook site.yml --vault-id dev@prompt --vault-id prod@~/.prod_pass
 ```
 

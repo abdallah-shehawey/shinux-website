@@ -1,9 +1,9 @@
 ---
-title: What is Github?
+title: What is GitHub?
 description: >-
-  GitHub is a cloud-based hosting service that helps developers store and manage
-  their code, as well as track and control changes to their code. While Git is
-  the tool used to manage versions, GitHub is…
+  GitHub is a cloud hosting service for storing, managing, and tracking
+  changes to code. Git is the tool that manages versions; GitHub is where
+  those versions live online.
 order: 2
 tags:
   - git
@@ -26,7 +26,7 @@ The primary power of GitHub is enabling teamwork:
 
 - **Visibility:** You can set projects to be **Public** (open to everyone) or **Private** (restricted to you and your team).
 
-## Git vs. Github: the Key Difference
+## Git vs. GitHub: The Key Difference
 
 It is important to understand that they are not the same thing:
 
@@ -34,7 +34,7 @@ It is important to understand that they are not the same thing:
 
 2. **GitHub:** The website/service where you upload your Git repositories to share them with others (The "Garage" or "Library").
 
-## Why Use Github?
+## Why Use GitHub?
 
 - **Remote Backup:** If your computer crashes, your code is safe on GitHub.
 

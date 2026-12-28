@@ -1,9 +1,9 @@
 ---
-title: Mastering Vim Deep & Practical Guide
+title: 'Mastering Vim: Deep & Practical Guide'
 description: >-
-  A complete, opinionated, and production-grade guide to Vim—from fundamentals
-  to elite workflows. This document fills in all missing mental models, advanced
-  mechanics, real-world patterns, and…
+  A complete, opinionated guide to Vim, from the fundamentals to elite
+  workflows: the mental models, advanced mechanics, and professional practices
+  that power users rely on.
 order: 5
 tags:
   - linux
@@ -32,7 +32,7 @@ Key ideas:
 
 ### Vim Grammar
 
-```ini
+```text
 [count] + operator + motion = edit
 ```
 
@@ -62,7 +62,7 @@ Mode switching is deliberate—**not accidental**.
 
 ## Motions, Operators & Text Objects
 
-### Motions (navigation)
+### Motions (Navigation)
 
 - `w`, `b`, `e` → Jump by words (forward, backward, end of word).
 
@@ -76,7 +76,7 @@ Mode switching is deliberate—**not accidental**.
 - `t<char>` **(Till):** Press `t` then type any letter. The cursor will jump and land **just before** the next matching letter. _(Example: Press `t` then `x` -> jumps right before the next 'x')._
 
 
-### Operators (actions)
+### Operators (Actions)
 
 - `d` → delete (cut)
 
@@ -87,7 +87,7 @@ Mode switching is deliberate—**not accidental**.
 - `>`, `<` → indent / un-indent
 
 
-### Text Objects (context)
+### Text Objects (Context)
 
 - `iw`, `aw` → inner word, around word
 
@@ -96,7 +96,7 @@ Mode switching is deliberate—**not accidental**.
 
 **Example Combos:**
 
-```text
+```vim
 ci"  " Change inside quotes
 di(  " Delete inside parentheses
 yap  " Yank (copy) around paragraph
@@ -106,10 +106,10 @@ yap  " Yank (copy) around paragraph
 
 Everything is repeatable by typing a number first:
 
-```text
+```vim
 10dd  " Delete 10 lines
 5>>   " Indent 5 lines
-3ciw  " Change the next 3 words
+3cw   " Change the next 3 words
 ```
 
 Vim scales with file size effortlessly.
@@ -129,14 +129,14 @@ Vim has a **non-linear undo tree**, meaning you never truly lose your edit histo
 
 Persist undo history across restarts (add to `.vimrc`):
 
-```ini
+```vim
 set undofile
 set undodir=~/.vim/undo
 ```
 
 ## Insert Mode Power
 
-- `ctrl` / `<C-p>` → Auto-completion (Next/Previous match) (Ctrl+n, Ctrl+p).
+- `<C-n>` / `<C-p>` → Auto-completion (Next/Previous match) (Ctrl+n, Ctrl+p).
 
 - `<C-r>0` → Paste from register `0` while in insert mode (Ctrl+r, then 0).
 
@@ -155,7 +155,7 @@ _Rule of thumb: Avoid staying in Insert mode unless you are actively typing new 
 
 **Block editing example (Comment out multiple lines):**
 
-```html
+```vim
 <C-v>jjI// <Esc>
 ```
 
@@ -176,7 +176,7 @@ _(Select block downwards with `jj`, press `I` to insert, type `//` , then hit `E
 
 **Global replace:**
 
-```text
+```vim
 :%s/foo/bar/gc
 ```
 
@@ -184,14 +184,14 @@ _(Search for 'foo', replace with 'bar', `g` = global on line, `c` = ask for conf
 
 **Regex groups:**
 
-```text
+```vim
 :%s/\(foo\)/[\1]/g
 ```
 
 **Very magic mode (Simplified Regex):**
 
-```text
-:%s\v(foo|bar)/baz/g
+```vim
+:%s/\v(foo|bar)/baz/g
 ```
 
 ## Buffers, Windows & Tabs
@@ -208,19 +208,19 @@ _(Search for 'foo', replace with 'bar', `g` = global on line, `c` = ask for conf
 
 **Navigation:**
 
-```ini
-<C-w> h j k l  " Move cursor Left, Down, Up, Right between splits(Ctrl+w) then any one of them.
+```vim
+<C-w> h j k l  " Move cursor Left, Down, Up, Right between splits (Ctrl+w, then one of them)
 <C-w> =        " Equalize all split sizes
 ```
 
 **Resize:**
 
-```html
+```vim
 <C-w> +        " Increase height
 <C-w> <        " Decrease width
 ```
 
-## Vimdiff (professional Use)
+## vimdiff (Professional Use)
 
 Great for:
 
@@ -233,12 +233,12 @@ Great for:
 
 **Diff modes commands:**
 
-```text
+```vim
 :diffget  " Pull changes from the other window
 :diffput  " Push changes to the other window
 ```
 
-## Registers (all of Them)
+## Registers (All of Them)
 
 Registers are like multiple clipboards.
 
@@ -254,13 +254,13 @@ Registers are like multiple clipboards.
 
 Never destroy your clipboard when deleting:
 
-```text
+```vim
 "_dd  " Deletes the line into the black hole register
 ```
 
 Recommended setting to sync Vim with OS clipboard:
 
-```ini
+```vim
 set clipboard=unnamedplus
 ```
 
@@ -279,7 +279,7 @@ Power commands:
 
 Record reusable logic to automate repetitive tasks:
 
-```text
+```vim
 qa     " Start recording macro into register 'a'
 ...    " (do your edits)
 q      " Stop recording
@@ -288,7 +288,7 @@ q      " Stop recording
 
 **Editable macros:**
 
-```ini
+```vim
 :let @a='ddj'
 ```
 
@@ -296,13 +296,13 @@ q      " Stop recording
 
 **Command History Window:**
 
-```yaml
+```vim
 q:
 ```
 
 **Shell access from inside Vim:**
 
-```text
+```vim
 :!gcc %     " Compile current file
 :r !date    " Read output of 'date' command and paste it into buffer
 ```
@@ -311,7 +311,7 @@ q:
 
 Basic structure:
 
-```ini
+```vim
 let g:var = 1
 if g:var == 1
   echo "Hello Vim"
@@ -320,7 +320,7 @@ endif
 
 ## Custom Commands & Functions
 
-```text
+```vim
 command! Build make
 function! Run()
   echo "Running..."
@@ -345,7 +345,7 @@ endfunction
 - `vim-surround` (Easily change quotes, brackets, tags)
 
 
-## Lsp & Ide Power
+## LSP & IDE Power
 
 With `coc.nvim` or `nvim-lsp` (Neovim), Vim becomes a full IDE:
 
@@ -358,7 +358,7 @@ With `coc.nvim` or `nvim-lsp` (Neovim), Vim becomes a full IDE:
 
 ## Git & Build Integration
 
-```text
+```vim
 :Git status  " Requires vim-fugitive
 :make        " Run your build tool
 :copen       " Open quickfix window to see errors

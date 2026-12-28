@@ -1,9 +1,9 @@
 ---
-title: Journaling in Linux Filesystems Deep Systems Guide
+title: 'Journaling in Linux Filesystems: A Deep Systems Guide'
 description: >-
-  A systems-level, production-grade guide to journaling in Linux filesystems.
-  This document goes far beyond the basics to explain why journaling exists, how
-  it works internally, what is (and is not)…
+  Journaling in Linux filesystems, in depth: why it exists, how it works
+  internally, what it does and does not protect, what it costs, and how the
+  filesystems differ.
 order: 9
 tags:
   - linux
@@ -17,7 +17,7 @@ This document goes far beyond the basics to explain **why journaling exists, how
 
 
 
-## the Filesystem Consistency Problem
+## The Filesystem Consistency Problem
 
 A filesystem update is **never a single operation**. Creating a file may require:
 
@@ -36,7 +36,7 @@ A crash between these steps leaves the disk **logically corrupted**.
 
 ---
 
-## What Journaling Guarantees (and What it Does Not)
+## What Journaling Guarantees (and What It Does Not)
 
 ✅ Guarantees:
 
@@ -121,7 +121,7 @@ nobarrier
 
 ---
 
-## Journaling Modes (deep Comparison)
+## Journaling Modes (Deep Comparison)
 
 ### Writeback
 
@@ -150,7 +150,7 @@ nobarrier
 
 ---
 
-## Ext4 Journaling Internals
+## ext4 Journaling Internals
 
 ext4 uses **JBD2 (Journaling Block Device)**.
 
@@ -171,7 +171,7 @@ dumpe2fs /dev/sdX | grep Journal
 
 ---
 
-## Xfs Journaling Model
+## XFS Journaling Model
 
 XFS:
 
@@ -223,16 +223,16 @@ Cost:
 
 ---
 
-## Jfs & Reiserfs (historical)
+## JFS & ReiserFS (Historical)
 
-### Jfs (ibm)
+### JFS (IBM)
 
 - Lightweight journal
 
 - Very low CPU usage
 
 
-### Reiserfs
+### ReiserFS
 
 - Excellent small-file handling
 
@@ -288,7 +288,7 @@ Longer commit interval = fewer disk flushes
 
 ---
 
-## Ssd, Nvme & Wear Considerations
+## SSD, NVMe & Wear Considerations
 
 - Journaling increases writes
 
@@ -306,7 +306,7 @@ Recommendations:
 
 ---
 
-## Journaling vs Fsck
+## Journaling vs fsck
 
 |Feature|fsck|Journal|
 |---|---|---|
@@ -347,7 +347,7 @@ dmesg | grep journal
 
 Intermediate:
 
-```text
+```bash
 tune2fs -l /dev/sdX
 ```
 
@@ -372,8 +372,10 @@ Advanced:
 
 Check journal health:
 
-```text
-e2fsck -f
+```bash
+# Never check a mounted filesystem: unmount it first
+sudo umount /dev/sdX1
+sudo e2fsck -f /dev/sdX1
 ```
 
 Detect replays:

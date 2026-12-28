@@ -1,9 +1,9 @@
 ---
-title: Understanding Fat32
+title: Understanding FAT32
 description: >-
-  FAT — the File Allocation Table — is one of the oldest file systems still in
-  everyday use. It shipped as the default for MS-DOS and the Windows 9x family,
-  dating back to 1977, originally designed for…
+  FAT dates back to 1977, and FAT32 is still the default on USB drives, SD
+  cards, and embedded storage. How a FAT volume is laid out, and how a file on
+  it gets read, end to end.
 order: 2
 tags:
   - systems
@@ -12,7 +12,7 @@ author: abdallah-shehawey
 ---
 FAT — the File Allocation Table — is one of the oldest file systems still in everyday use. It shipped as the default for MS-DOS and the Windows 9x family, dating back to 1977, originally designed for floppy disks and later stretched to hard disks as capacities grew. NTFS replaced it as Windows' default starting with Windows XP, but FAT32 (and its successor exFAT) is still the default choice for USB flash drives, SD cards, and embedded/eMMC storage — precisely because almost every OS and embedded system on Earth can read and write it with minimal effort.
 
-## The Four Regions of a Fat Volume
+## The Four Regions of a FAT Volume
 
 | Region | Size | Contents |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ Every file and folder has a 32-byte Directory Entry — its metadata card. The f
 
 ## The File Allocation Table
 
-The FAT is the filesystem's master index: one entry per cluster, where the entry's position *is* the cluster number. Each entry holds one of three things:
+The FAT is the filesystem's master index: one entry per cluster, where the entry's position *is* the cluster number. Each entry normally holds one of three things:
 
 - `Free` — the cluster is unused.
 - `EOC` (End of Chain) — this is the last cluster of the file.

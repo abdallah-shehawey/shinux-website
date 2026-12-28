@@ -1,9 +1,9 @@
 ---
-title: Getopt & Getoptlong Deep System-level Option Parsing Guide
+title: 'getopt & getopt_long: Deep System-Level Option Parsing Guide'
 description: >-
-  This guide is a second-level, professional deep dive into command-line option
-  parsing in C using getopt and getoptlong. It does not repeat basic
-  usage—instead it explains how these APIs work…
+  A deep dive into option parsing in C with getopt and getopt_long: how they
+  work internally, common traps, portability, and how to design clean,
+  scalable command-line tools.
 order: 10
 tags:
   - linux
@@ -41,7 +41,7 @@ Options should:
 
 ---
 
-## How Getopt Works Internally
+## How getopt Works Internally
 
 Conceptually, getopt performs:
 
@@ -60,7 +60,7 @@ It does _NOT_ rearrange arguments unless GNU extensions are enabled.
 
 ---
 
-## Getopt Global State Variables
+## getopt Global State Variables
 
 |Variable|Meaning|
 |---|---|
@@ -71,7 +71,7 @@ It does _NOT_ rearrange arguments unless GNU extensions are enabled.
 
 Reset parsing:
 
-```ini
+```c
 optind = 1;
 ```
 
@@ -79,17 +79,17 @@ optind = 1;
 
 ## Option Ordering Rules
 
-### Posix Mode (strict)
+### POSIX Mode (Strict)
 
-```dockerfile
+```bash
 cmd file1 -a file2
 ```
 
 Options stop at first non-option.
 
-### Gnu Mode (default)
+### GNU Mode (Default)
 
-```dockerfile
+```bash
 cmd file1 -a file2
 ```
 
@@ -125,7 +125,7 @@ Invalid short option behavior:
 
 Supported forms:
 
-```ini
+```text
 --option value
 --option=value
 --opt
@@ -143,7 +143,7 @@ Abbreviation:
 
 ## Optional Arguments Why They are Dangerous
 
-```json
+```c
 {"output", optional_argument, 0, 'o'}
 ```
 
@@ -166,19 +166,19 @@ Is `file.txt` value or non-option?
 
 ### Pattern 1: Short + Long Pair
 
-```json
+```c
 {"help", no_argument, 0, 'h'}
 ```
 
 ### Pattern 2: Long-only Config
 
-```json
+```c
 {"config", required_argument, 0, 0}
 ```
 
 ### Pattern 3: Flag Control
 
-```json
+```c
 {"verbose", no_argument, &verbose, 1}
 ```
 
@@ -216,7 +216,7 @@ Critical for filenames starting with `-`.
 
 After parsing:
 
-```text
+```c
 for (; optind < argc; optind++)
     process(argv[optind]);
 ```
@@ -225,17 +225,17 @@ Never assume order unless POSIX mode enforced.
 
 ---
 
-## Error Handling & Ux Best Practices
+## Error Handling & UX Best Practices
 
 Disable automatic errors:
 
-```ini
+```c
 opterr = 0;
 ```
 
 Custom errors:
 
-```text
+```c
 fprintf(stderr, "Unknown option: -%c\n", optopt);
 ```
 
@@ -258,7 +258,7 @@ Solutions:
 
 ---
 
-## Getopt vs Getopt_long vs Getopt_long_only
+## getopt vs getopt_long vs getopt_long_only
 
 |Function|Supports|Notes|
 |---|---|---|
@@ -280,7 +280,7 @@ Solutions:
 
 ---
 
-## Designing Professional Cli Interfaces
+## Designing Professional CLI Interfaces
 
 Golden Rules:
 
@@ -311,7 +311,7 @@ Good:
 
 Trace parsing:
 
-```ini
+```c
 printf("opt=%c optind=%d arg=%s\n", opt, optind, optarg);
 ```
 
@@ -355,7 +355,9 @@ Mitigations:
 
 ### `ip`
 
-- Deep sub-command parsing after getopt
+- Global options first, then a sub-command with its own arguments
+
+- Uses its own hand-written parser instead of getopt
 
 
 ---

@@ -1,9 +1,9 @@
 ---
-title: Guide to Raspberry Pi Gpio with Python (gpiozero)
+title: Guide to Raspberry Pi GPIO with Python (gpiozero)
 description: >-
-  This guide provides a complete introduction to using the General Purpose Input
-  Output (GPIO) pins on a Raspberry Pi using the gpiozero library. It covers
-  hardware basics, pin layouts, and code…
+  A complete introduction to the GPIO pins of a Raspberry Pi with the gpiozero
+  library: hardware basics, pin layouts, and code examples from simple LEDs to
+  interactive buttons.
 order: 3
 tags:
   - embedded linux
@@ -12,9 +12,9 @@ author: abdallah-shehawey
 ---
 This guide provides a complete introduction to using the **General Purpose Input Output (GPIO)** pins on a Raspberry Pi using the `gpiozero` library. It covers hardware basics, pin layouts, and code examples ranging from simple LEDs to interactive button controls.
 
-## What is Gpio?
+## What is GPIO?
 
-**GPIO** stands for **General Purpose Input Output**. It is the row of 40 metal pins found on the Raspberry Pi board. On the Raspberry Pi, these pins allow the CPU to talk to the outside world using simple electrical signals:
+**GPIO** stands for **General Purpose Input Output**. It is the block of 40 metal pins found on the Raspberry Pi board. On the Raspberry Pi, these pins allow the CPU to talk to the outside world using simple electrical signals:
 
 - **LOW (0) → 0V** (Off)
 
@@ -30,9 +30,9 @@ This guide provides a complete introduction to using the **General Purpose Input
 
 > **⚠ WARNING:** The Raspberry Pi operates at **3.3 Volts**. Connecting 5V directly to a GPIO pin can permanently damage your board.
 
-## Gpio Pinout Map (model 3b/4/5/zero)
+## GPIO Pinout Map (Model 3B/4/5/Zero)
 
-The table below follows **Physical Pin Numbering (1–40)** as printed on the board.
+The table below follows the **Physical Pin Numbering (1–40)**: odd pins on one side of the header, even pins on the other.
 
 > **Key Terms:**
 >
@@ -64,7 +64,7 @@ The table below follows **Physical Pin Numbering (1–40)** as printed on the bo
 |**29**|General I/O|GPIO 5|**30**|**GND**|Ground|
 |**31**|General I/O|GPIO 6|**32**|PWM / I/O|GPIO 12|
 |**33**|PWM / I/O|GPIO 13|**34**|**GND**|Ground|
-|**35**|SPI1 MISO|GPIO 19|**36**|SPI1 CS0|GPIO 16|
+|**35**|SPI1 MISO|GPIO 19|**36**|SPI1 CS2|GPIO 16|
 |**37**|General I/O|GPIO 26|**38**|SPI1 MOSI|GPIO 20|
 |**39**|**GND**|Ground|**40**|SPI1 SCLK|GPIO 21|
 
@@ -85,24 +85,24 @@ sudo apt install python3-gpiozero
 
 ### Importing Libraries Correctly
 
-You can import the whole library, or just the specific parts you need to save memory (recommended).
+You can import the whole library, or just the specific names you need, which keeps the code shorter (recommended).
 
-```text
-# Option 1: Import everything (Not recommended for large projects)
+```python
+# Option 1: Import the whole library, then write gpiozero.LED(17)
 import gpiozero
 
-# Option 2: Efficient Import (Recommended)
+# Option 2: Import only the names you need (Recommended)
 from gpiozero import LED, Button
 from time import sleep
 ```
 
-## Controlling Leds
+## Controlling LEDs
 
-### Basic On/off
+### Basic On/Off
 
 This script turns an LED connected to **GPIO 17** (Physical Pin 11) on for 1 second, then off.
 
-```dockerfile
+```python
 from gpiozero import LED
 from time import sleep
 
@@ -124,7 +124,7 @@ Let the user decide when to turn the light on or off via the keyboard.
 
 > **🧠 Note:** The `input()` function **blocks execution**. This means the program stops and does nothing else while waiting for the user to type. This is generally bad for real-time systems that need to monitor sensors constantly.
 
-```dockerfile
+```python
 from gpiozero import LED
 
 led = LED(17)
@@ -161,15 +161,15 @@ You will see `sleep()` used often in GPIO programming. It serves two very differ
     - **With `sleep(0.1)`:** CPU usage = ~1% (Good ✅)
 
 
-## Using Buttons (inputs)
+## Using Buttons (Inputs)
 
 There are two ways to handle buttons: **Polling** (checking repeatedly) and **Events** (waiting for an interrupt).
 
-### Method A: Polling (the Cpu Heavy Way)
+### Method A: Polling (The CPU Heavy Way)
 
 This constantly checks the button state. It uses a lot of processor power unless we add a `sleep`.
 
-```dockerfile
+```python
 from gpiozero import Button
 from time import sleep
 
@@ -185,11 +185,11 @@ while True:
     sleep(0.1)
 ```
 
-### Method B: Events / Interrupts (the Best Practice)
+### Method B: Events / Interrupts (The Best Practice)
 
 This is the **best practice** for embedded systems. The program pauses and only "wakes up" when the button is actually clicked. It uses almost 0% CPU while waiting.
 
-```bash
+```python
 from gpiozero import Button, LED
 from signal import pause # Required to keep the program running
 
@@ -229,8 +229,10 @@ This example cycles through 3 different LEDs (Red, Yellow, Green) using a single
 
 - Button: GPIO 26
 
+Each LED goes to GND through a resistor (330Ω works), and the other side of the button goes to GND.
 
-```bash
+
+```python
 from gpiozero import Button, LED
 from signal import pause
 
@@ -275,7 +277,7 @@ button.when_pressed = switch_led
 pause()
 ```
 
-### The "pro" Version (optimized Code)
+### The "Pro" Version (Optimized Code)
 
 We can make the code above much shorter and cleaner using Python Lists.
 

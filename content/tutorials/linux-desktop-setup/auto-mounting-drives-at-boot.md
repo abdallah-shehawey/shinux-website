@@ -1,16 +1,16 @@
 ---
 title: Auto-mounting Drives at Boot
 description: >-
-  Secondary drives — an NTFS Windows partition, a shared data disk — don't mount
-  themselves on every boot unless /etc/fstab tells the kernel to do it. This
-  walks through adding fstab entries safely,…
+  Make a secondary drive, such as an NTFS Windows partition or a shared data
+  disk, mount at every boot by adding /etc/fstab entries safely, with the
+  flags that matter for NTFS.
 order: 9
 tags:
   - linux
 draft: false
 author: abdallah-shehawey
 ---
-Secondary drives — an NTFS Windows partition, a shared data disk — don't mount themselves on every boot unless `/etc/fstab` tells the kernel to do it. This walks through adding fstab entries safely, with the flags that matter for NTFS specifically.
+Secondary drives — an NTFS Windows partition, a shared data disk — don't mount themselves on every boot unless `/etc/fstab` tells the system to do it. This walks through adding fstab entries safely, with the flags that matter for NTFS specifically.
 
 > **Warning:** editing `/etc/fstab` incorrectly can prevent the system from booting. Back it up first:
 >
@@ -18,7 +18,7 @@ Secondary drives — an NTFS Windows partition, a shared data disk — don't mou
 > sudo cp /etc/fstab /etc/fstab.bak
 > ```
 
-## Find the Partition's Uuid and Filesystem Type
+## Find the Partition's UUID and Filesystem Type
 
 ```bash
 sudo blkid
@@ -36,13 +36,13 @@ sudo nvim /etc/fstab
 
 General syntax:
 
-```ini
+```text
 UUID=<uuid> <mount_point> <filesystem_type> <options> <dump> <pass>
 ```
 
 For NTFS partitions specifically, these options avoid the usual permission headaches:
 
-```ini
+```text
 # Mount Local_Disk
 UUID=7C9EBC0D9EBBBE48 /media/abdallah-shehawey/Local_Disk ntfs-3g defaults,nofail,x-gvfs-show,uid=1000,gid=1000,umask=0022 0 0
 
@@ -53,7 +53,7 @@ UUID=01DC06CA66C0E3F0 /media/abdallah-shehawey/WinOS ntfs-3g defaults,nofail,x-g
 Make sure the mount point directories exist first:
 
 ```bash
-sudo mkdir -p /media/abdallah-shehawey/Local_Disk
+sudo mkdir -p /media/abdallah-shehawey/Local_Disk /media/abdallah-shehawey/WinOS
 ```
 
 **What each option does:**
@@ -62,13 +62,14 @@ sudo mkdir -p /media/abdallah-shehawey/Local_Disk
 - `nofail` — critical for external/secondary drives: if the drive is missing or unreadable, the system still boots instead of hanging waiting for it.
 - `x-gvfs-show` — makes the drive show up in a file manager's sidebar (Nautilus, etc.).
 - `uid=1000,gid=1000` — makes the primary user the owner of the files, so reads/writes don't need root.
-- `umask=0022` — the default permission mask for new files on the mount.
+- `umask=0022` — the permission mask for everything on the mount: everyone can read, only the owner can write.
 
 ## Verify Before Rebooting
 
 Don't reboot yet — a typo in `fstab` can otherwise leave the system stuck at boot. Instead, mount everything fstab defines and check for errors:
 
 ```bash
+sudo systemctl daemon-reload   # make systemd read the new fstab
 sudo mount -a
 ```
 

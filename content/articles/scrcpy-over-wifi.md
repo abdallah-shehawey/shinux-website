@@ -50,10 +50,10 @@ ln -sf ~/.local/scrcpy-linux-x86_64-v$v/scrcpy ~/.local/bin/scrcpy
 If you want to build scrcpy from source or ensure all required libraries are present:
 
 ```bash
-sudo apt install ffmpeg libsdl2-2.0-0 adb wget \
-                 gcc git pkg-config meson ninja-build libsdl2-dev \
+sudo apt install ffmpeg libsdl3-0 libusb-1.0-0 adb wget va-driver-all \
+                 gcc git pkg-config meson ninja-build libsdl3-dev \
                  libavcodec-dev libavdevice-dev libavformat-dev libavutil-dev \
-                 libswresample-dev libusb-1.0-0 libusb-1.0-0-dev
+                 libswresample-dev libusb-1.0-0-dev libv4l-dev libdrm-dev
 ```
 
 ## Phone setup (Android)
@@ -154,16 +154,16 @@ Expected output:
 
 ## Useful scrcpy options
 
-Front camera:
+Front camera instead of the screen (Android 12+):
 
 ```bash
-scrcpy --camera-facing=front
+scrcpy --video-source=camera --camera-facing=front
 ```
 
 Limit bitrate (better Wi-Fi stability):
 
 ```bash
-scrcpy -e --bit-rate=4M
+scrcpy -e --video-bit-rate=4M
 ```
 
 Limit FPS:

@@ -1,9 +1,9 @@
 ---
 title: Comprehensive Unix Shells Guide
 description: >-
-  A deep, professional, and complete reference for the most popular Unix/Linux
-  shells: csh, sh, ksh, tcsh, bash, zsh, and fish. This guide expands on
-  history, architecture, scripting models,…
+  A complete reference for the most popular Unix and Linux shells: csh, sh,
+  ksh, tcsh, bash, zsh, and fish. Their execution model, configuration files,
+  strengths, and pitfalls.
 order: 4
 tags:
   - linux
@@ -55,7 +55,7 @@ command → parsing → expansion → fork → exec → wait
 
 ---
 
-## Login vs Nonlogin Shells
+## Login vs Non-Login Shells
 
 |Type|Description|
 |---|---|
@@ -64,9 +64,9 @@ command → parsing → expansion → fork → exec → wait
 
 Determine shell type:
 
-```text
-echo $0
-echo $SHELL
+```bash
+echo $0                     # a leading dash (-bash) means a login shell
+shopt -q login_shell && echo login || echo non-login   # Bash only
 ```
 
 ---
@@ -81,7 +81,7 @@ echo $SHELL
 
 Check mode:
 
-```ini
+```bash
 [[ $- == *i* ]] && echo interactive
 ```
 
@@ -94,7 +94,7 @@ Check mode:
 - **Environment variables** – inherited by child processes
 
 
-```ini
+```bash
 VAR=local
 export VAR=env
 printenv VAR
@@ -139,13 +139,13 @@ Signals:
 - `SIGTERM`, `SIGKILL`
 
 
-```text
+```bash
 kill -SIGTERM 1234
 ```
 
 ---
 
-## Posix Compliance Explained
+## POSIX Compliance Explained
 
 **POSIX shell** ensures scripts run consistently across Unix systems.
 
@@ -229,9 +229,9 @@ kill -SIGTERM 1234
 
 ---
 
-## Tenex C Shell (tcsh)
+## TENEX C Shell (tcsh)
 
-### Improvements Over Csh
+### Improvements Over csh
 
 - Real completion
 
@@ -275,7 +275,7 @@ kill -SIGTERM 1234
 
 ---
 
-## Friendly Interactive Shell (fish)
+## Friendly Interactive Shell (Fish)
 
 ### Philosophy
 

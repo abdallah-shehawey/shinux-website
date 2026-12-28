@@ -41,10 +41,10 @@ sudo dnf install ffmpeg
 
 ## Installation
 
-Create the command in `/usr/bin`:
+Create the command in `/usr/local/bin`:
 
 ```bash
-sudo nano /usr/bin/vidtime
+sudo nano /usr/local/bin/vidtime
 ```
 
 Paste the following script:
@@ -98,7 +98,7 @@ fi
 Make it executable:
 
 ```bash
-sudo chmod +x /usr/bin/vidtime
+sudo chmod +x /usr/local/bin/vidtime
 ```
 
 ## Usage
@@ -149,7 +149,7 @@ Session 07 Linux File System Essentials.mkv: 01:35:04
 ## Safety notes
 
 - Filenames with spaces are fully supported
-- Non-existing files are silently skipped
+- Non-existing files are reported and skipped
 - No temporary files are created
 
 ## Possible extensions

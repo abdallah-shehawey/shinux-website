@@ -1,13 +1,16 @@
 ---
 title: Linux File System Essentials
-description: 'In this file, we will explain the essentials of the Linux file system.'
+description: >-
+  How the Linux file system works underneath: inodes, metadata, the
+  superblock, the VFS, fragmentation, and block sizes — with the commands to
+  inspect them and the steps to create a swap file.
 order: 15
 tags:
   - linux
 draft: false
 author: abdallah-shehawey
 ---
-In this file, we will explain the essentials of the Linux file system.
+This guide explains the essentials of the Linux file system.
 
 ---
 ## In Linux, Everything is a File.
@@ -23,13 +26,13 @@ A file system is:
 
 ### What are Storage Devices?
 
-- **Floppy Disk:** Magnetic disk, 32 MB
+- **Floppy disk:** Magnetic disk, 1.44 MB
 
 - **Flash memory:** Floating gate MOSFET
 
-- **Hard disk:** Magnetic disk, TB 2TB
+- **Hard disk:** Magnetic disk, measured in terabytes (e.g., 2 TB)
 
-- **CD ROM:** Laser Engravings
+- **CD-ROM:** Laser engravings, about 700 MB
 
 
 ---
@@ -94,7 +97,7 @@ At a technical level, the inode is represented by a C structure (`struct inode`)
 - `i_blocks`: The number of disk blocks allocated to the file.
 
 
-```text
+```c
 struct inode {
     umode_t			i_mode;         /* File mode (permissions) */
     unsigned short		i_opflags;      /* Internal flags */
@@ -130,7 +133,7 @@ struct inode {
 Metadata is simply "data about data." In the context of a file system, the actual content of a file (the text in a document, the pixels in an image) is the **data**. The **metadata** is all the other information that describes that file. Essentially, all the information stored in an inode is the file's metadata.
 
 ---
-## How Filenames and Inodes are Connected: the Dentry
+## How Filenames and Inodes are Connected: The Dentry
 
 While the inode stores _what_ the file is, it doesn't store the file's human-readable name. This is handled by directories.
 
@@ -209,13 +212,13 @@ The superblock typically includes the following fields:
 |Journal UUID|UUID of the journal (if journaling is enabled)|`abcdef01-2345-6789-abcd-ef0123456789`|
 
 ----
-## The Virtual File System (vfs)
+## The Virtual File System (VFS)
 
 The **Virtual File System** (also known as the Virtual Filesystem Switch or VFS) is a crucial abstraction layer inside the Linux kernel. Its primary purpose is to allow user applications to interact with different types of filesystems in a uniform way.
 
 Because of the VFS, a programmer can use standard system calls like `open()`, `read()`, `write()`, and `close()` on any file, and the application doesn't need to know or care whether the underlying filesystem is `ext4`, `fat32`, `NTFS`, or a network filesystem like `NFS`.
 
-### How it Works
+### How It Works
 
 The VFS provides a common interface for all filesystems. When a user application makes a file-related system call:
 
@@ -225,9 +228,9 @@ The VFS provides a common interface for all filesystems. When a user application
 
 3. The VFS **detects the needed filesystem** to perform the operation.
 
-4. It **loads this filesystem driver** into RAM if it's not already loaded.
+4. The **driver of that filesystem** is already in RAM: the kernel loaded it when the filesystem was mounted.
 
-5. It then **translates the generic system call** into the specific function that the underlying filesystem's driver can understand.
+5. The VFS then **translates the generic system call** into the specific function that the underlying filesystem's driver can understand.
 
 6. The filesystem driver **performs the operation** by interacting with the hardware.
 
@@ -285,7 +288,7 @@ This command will return the block size (e.g., `4096`) for the device `/dev/sda`
 ---
 ## Standard File Descriptors
 
-Every process in Linux starts with three standard file descriptors automatically opened by the kernel:
+Every process in Linux normally starts with three open file descriptors, inherited from the process that launched it (usually the shell):
 
 - **0 (stdin):** Standard input, typically connected to the keyboard or terminal for reading input.
 
@@ -331,7 +334,7 @@ When you move a file to a different partition or drive (a different filesystem),
 
 - **Changes:** The system first performs a full **copy** operation to the new filesystem, creating a new inode, new data blocks, and a new dentry.
 
-- Once the copy is successfully verified, the original dentry, inode, and data blocks on the source filesystem are **deleted**. This is a much slower process because all the file's data must be read from the source and written to the destination.
+- Once the copy succeeds, the original dentry, inode, and data blocks on the source filesystem are **deleted**. This is a much slower process because all the file's data must be read from the source and written to the destination.
 
 
 ### Renaming a File
@@ -349,7 +352,7 @@ When you delete a file (using `rm`), you are not immediately erasing the data fr
 
 - **The dentry is removed** from the directory file. This unlinks the filename from its inode.
 
-- The system checks the **link count** on the inode. If this was the only link (the link count is now zero), the inode and its associated data blocks are marked as free in the filesystem's bitmaps.
+- The system checks the **link count** on the inode. If this was the only link (the link count is now zero) and no process still has the file open, the inode and its associated data blocks are marked as free in the filesystem's bitmaps.
 
 - The data is not wiped. It remains on the disk until the system reallocates those data blocks for a new file and overwrites them. This is why deleted files can sometimes be recovered with special tools.
 
@@ -371,7 +374,7 @@ ls -i file.txt
 
 Use `df -ih` to see how many inodes are used and how many are free on each mounted filesystem. This is useful for diagnosing "no space left on device" errors that can occur even when disk space is available, if all inodes have been used.
 
-```text
+```bash
 df -ih
 ```
 
@@ -389,7 +392,7 @@ sudo dumpe2fs /dev/nvme1n1p5 | grep "Filesystem created:"
 
 A swap file allows Linux to use disk space as virtual memory when your RAM is full. Here are two common methods.
 
-### Method 1: Using `fallocate` (fastest & Recommended)
+### Method 1: Using `fallocate` (Fastest & Recommended)
 
 This method instantly creates the file.
 
@@ -438,7 +441,7 @@ sudo swapon /swapfile
 - Activates the new swap file.
 
 
-### Method 2: Using `dd` (alternative Method)
+### Method 2: Using `dd` (Alternative Method)
 
 Use this if `fallocate` isn't supported. This method is slower as it writes zeros to the file.
 
@@ -487,18 +490,18 @@ sudo swapon /swap.img
 - Activates the new swap file.
 
 
-### How to Make it Permanent (after Reboot)
+### How to Make It Permanent (After Reboot)
 
 To make the swap file active after every reboot, you must add it to `/etc/fstab`.
 
 **For Method 1 (`/swapfile`):**
 
-```text
+```bash
 echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 ```
 
 **For Method 2 (`/swap.img`):**
 
-```text
+```bash
 echo '/swap.img none swap sw 0 0' | sudo tee -a /etc/fstab
 ```

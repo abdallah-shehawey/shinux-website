@@ -1,18 +1,19 @@
 ---
 title: Git Workflow Cheat Sheet
 description: >-
-  This repository contains a quick reference guide for common, yet specific, Git
-  scenarios.
+  The exact commands for Git situations that keep coming up: updating a fork
+  from the original, resetting a branch to match the remote, and taking one
+  file from another branch without merging.
 order: 8
 tags:
   - git
 draft: false
 author: abdallah-shehawey
 ---
-This repository contains a quick reference guide for common, yet specific, Git scenarios.
+A quick reference for common, yet specific, Git scenarios.
 
 
-### Update a Forked Repository From the Original
+## Update a Forked Repository From the Original
 
 **Scenario:** You forked a repository, cloned it locally, and now you want to update your local version with the latest changes from the original (upstream) repository.
 
@@ -35,7 +36,7 @@ git merge upstream/main
 git push origin main
 ```
 
-### Reset a Local Branch to Match the Remote Version
+## Reset a Local Branch to Match the Remote Version
 
 **Scenario:** You made updates or changes to a local branch and want to discard them completely, reverting the branch to look exactly like the version on GitHub (remote).
 
@@ -52,7 +53,7 @@ git checkout <branch>
 git reset --hard origin/<branch>
 ```
 
-### Bring a Specific File From Another Branch Without Merging
+## Bring a Specific File From Another Branch Without Merging
 
 **Scenario:** You are on the `main` branch and you want to pull a specific file from another branch (e.g., `V2P`) without merging the entire branch.
 

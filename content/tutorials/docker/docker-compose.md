@@ -1,9 +1,9 @@
 ---
-title: 'Docker Compose: the Ultimate Master Guide'
+title: 'Docker Compose: The Ultimate Master Guide'
 description: >-
-  This guide covers Docker Compose from basic concepts to advanced networking
-  and versioning. It explains how to manage multi-container applications easily
-  using a YAML file instead of running complex…
+  Docker Compose from the basics to advanced networking and versioning: manage
+  multi-container applications from one YAML file instead of running complex
+  commands by hand.
 order: 7
 tags:
   - devops
@@ -12,26 +12,26 @@ author: abdallah-shehawey
 ---
 This guide covers Docker Compose from basic concepts to advanced networking and versioning. It explains how to manage multi-container applications easily using a YAML file instead of running complex commands manually.
 
-## The Problem: the "matrix From Hell"
+## The Problem: The "Matrix From Hell"
 
 Before Docker Compose, if you wanted to run a complex application (like the Voting App), you had to run many commands manually and link them together.
 
-### The Hard Way (manual `docker Run`)
+### The Hard Way (Manual `docker run`)
 
 Imagine you have an app with a Web Server, Database, Redis, and Ansible. You would have to type this every time:
 
-```text
+```bash
 # 1. Start the Web App
 docker run -d --name simple-webapp mmumshad/simple-webapp
 
 # 2. Start MongoDB
-docker run -d --name mongodb mongodb
+docker run -d --name mongodb mongo
 
 # 3. Start Redis
 docker run -d --name redis redis:alpine
 
-# 4. Start Ansible
-docker run -d --name ansible ansible
+# 4. Start Ansible (an image you built yourself)
+docker run -d --name ansible my-ansible
 ```
 
 **The Issues:**
@@ -44,16 +44,14 @@ docker run -d --name ansible ansible
 
 ## The Solution: `docker-compose.yml`
 
-Docker Compose allows you to write all these configurations into a single file named `docker-compose.yml`.
+Docker Compose allows you to write all these configurations into a single file named `docker-compose.yml` (newer projects often call it `compose.yaml`; both names work).
 
-### Example 1: Simple Webapp
+### Example 1: Simple Web App
 
 Here is how the commands above translate into a Compose file:
 
-```text
+```yaml
 # docker-compose.yml
-version: '3'  # Always specify the version
-
 services:     # Define your containers here
   web:
     image: mmumshad/simple-webapp
@@ -61,13 +59,13 @@ services:     # Define your containers here
       - "8080:80"
 
   database:
-    image: mongodb
+    image: mongo
 
   messaging:
     image: redis:alpine
 
   orchestration:
-    image: ansible
+    image: my-ansible
 ```
 
 ### How to Run It?
@@ -76,11 +74,13 @@ Instead of typing 4 commands, you simply type:
 
 **Command:**
 
-```text
-docker-compose up
+```bash
+docker compose up
 ```
 
-- **What it does:** It reads the file, pulls the images, creates the network, and starts all containers in the correct order.
+- **What it does:** It reads the file, pulls the images, creates the network, and starts all the containers.
+
+- **Older tutorials** write `docker-compose` with a hyphen. That was Compose v1, which is no longer supported. Compose is now part of the Docker command, so you type `docker compose` with a space.
 
 ## Essential Docker Compose Commands
 
@@ -88,7 +88,7 @@ These are the commands you will use daily.
 
 ### Start Everything (`up`)
 
-**Command:** `docker-compose up`
+**Command:** `docker compose up`
 
 - **Flags:**
 
@@ -98,15 +98,15 @@ These are the commands you will use daily.
 
 ### Stop Everything (`down`)
 
-**Command:** `docker-compose down`
+**Command:** `docker compose down`
 
 - **What it does:** Stops containers **AND** removes them. It also removes the created networks.
 
-- **Why use it?** It cleans up your environment completely.
+- **Why use it?** It leaves nothing running behind. Named volumes are kept, so your data is safe; add `-v` to delete them too.
 
 ### View Logs (`logs`)
 
-**Command:** `docker-compose logs -f`
+**Command:** `docker compose logs -f`
 
 - **Flags:**
 
@@ -114,13 +114,13 @@ These are the commands you will use daily.
 
 ### List Containers (`ps`)
 
-**Command:** `docker-compose ps`
+**Command:** `docker compose ps`
 
 - **What it does:** Lists only the containers related to the current `docker-compose.yml` file.
 
-## Real World Scenario: the Voting App
+## Real World Scenario: The Voting App
 
-Let's look at the complex example provided in your notes (The "Cats vs Dogs" voting app). This app has 5 components:
+Let's look at a more complex example: the "Cats vs Dogs" voting app. It has 5 components:
 
 1. **Voting-App** (Python): Front-end for users to vote (Cats or Dogs).
 
@@ -132,53 +132,59 @@ Let's look at the complex example provided in your notes (The "Cats vs Dogs" vot
 
 5. **Result-App** (NodeJS): Front-end to show results.
 
-### Configuration A: Using Images (the Basic Way)
+### Configuration A: Using Images (The Basic Way)
 
 If all images are already built and pushed to Docker Hub:
 
-```text
-redis:
-  image: redis
-db:
-  image: postgres:9.4
-vote:
-  image: voting-app
-  ports:
-    - "5000:80"
-  links:             # Deprecated (See Section 6)
-    - redis
-result:
-  image: result
-  ports:
-    - "5001:80"
-  links:
-    - db
-worker:
-  image: worker
-  links:
-    - redis
-    - db
+```yaml
+services:
+  redis:
+    image: redis
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+  vote:
+    image: voting-app
+    ports:
+      - "5000:80"
+    links:             # Deprecated (see "Deprecation Warning: Links")
+      - redis
+  result:
+    image: result
+    ports:
+      - "5001:80"
+    links:
+      - db
+  worker:
+    image: worker
+    links:
+      - redis
+      - db
 ```
 
-### Configuration B: Using `build` (the Developer Way)
+### Configuration B: Using `build` (The Developer Way)
 
 Usually, you have the source code on your laptop and want Docker to **build** the image for you.
 
-```text
-redis:
-  image: redis
-db:
-  image: postgres:9.4
-vote:
-  build: ./vote       # Path to the folder containing Dockerfile
-  ports:
-    - "5000:80"
-result:
-  build: ./result     # Path to Result App code
-  ports:
-    - "5001:80"
-worker:
-  build: ./worker     # Path to Worker App code
+```yaml
+services:
+  redis:
+    image: redis
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+  vote:
+    build: ./vote       # Path to the folder containing Dockerfile
+    ports:
+      - "5000:80"
+  result:
+    build: ./result     # Path to Result App code
+    ports:
+      - "5001:80"
+  worker:
+    build: ./worker     # Path to Worker App code
 ```
 
 **Key Difference:**
@@ -187,11 +193,11 @@ worker:
 
 - `build: ./xxx`: Docker runs `docker build -t ...` using the Dockerfile in that folder.
 
-## Evolution of Versions (v1 vs V2 vs V3)
+## Evolution of Versions (v1 vs v2 vs v3)
 
-Docker Compose has changed over time.
+Docker Compose has changed over time. You will meet all of these formats in older projects, but new files need none of them: see [Today](#today-compose-specification) below.
 
-### Version 1 (legacy)
+### Version 1 (Legacy)
 
 - **Structure:** No `version` line. Just lists containers directly.
 
@@ -199,15 +205,15 @@ Docker Compose has changed over time.
 
 - **Status:** **Deprecated**. Do not use.
 
-### Version 2 (major Change)
+### Version 2 (Major Change)
 
-- **Structure:** Must start with `version: "2"` and put containers under `services:`.
+- **Structure:** Files started with `version: "2"` and put containers under `services:`.
 
 - **Networking:** Creates a dedicated Bridge Network for the project. **All containers can talk to each other automatically** using their service name (e.g., `ping redis`).
 
 - **Feature (`depends_on`):** Introduced to specify startup order. For example, ensuring Redis starts before the Voting App.
 
-```text
+```yaml
 version: "2"
 services:
   redis:
@@ -220,7 +226,7 @@ services:
       - redis
 ```
 
-### Version 3 (swarm Compatible)
+### Version 3 (Swarm Compatible)
 
 - **Structure:** Similar to v2 (`version: "3"`).
 
@@ -228,7 +234,13 @@ services:
 
 - **Changes:** Some options like `mem_limit` moved under `deploy` key.
 
-## Advanced Networking (front-end vs Back-end)
+### Today (Compose Specification)
+
+- **Structure:** Start with `services:` and leave the `version` line out. Compose ignores that line now, and warns you that it is obsolete.
+
+- **Features:** Versions 2 and 3 were merged, so the project network, `depends_on`, and `deploy` all work in the same file.
+
+## Advanced Networking (Front-end vs Back-end)
 
 In a professional setup, you don't want everyone talking to everyone.
 
@@ -250,9 +262,7 @@ In a professional setup, you don't want everyone talking to everyone.
 
 ### The Docker Compose File
 
-```text
-version: "2"
-
+```yaml
 services:
   vote:
     image: voting-app
@@ -273,7 +283,9 @@ services:
       - back-end
 
   db:
-    image: postgres:9.4
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
     networks:
       - back-end
 
@@ -293,7 +305,7 @@ networks:
 
 **Why is this important?**
 
-- **Security:** If a hacker hacks the `vote` app, they cannot easily attack the Database because they are segmented.
+- **Security:** The database is only on the `back-end` network and publishes no port, so neither the internet nor a container that is only on `front-end` can reach it directly.
 
 - **Organization:** Keeps traffic clean.
 
@@ -309,4 +321,4 @@ You might see `--link` in old tutorials.
 
 ## Practice
 
-To master this, try deploying the full Voting App yourself. The code is available here: **Link:** [https://github.com/dockersamples/example-voting-app](https://github.com/dockersamples/example-voting-app "null")
+To master this, try deploying the full Voting App yourself. The code is available here: **Link:** [https://github.com/dockersamples/example-voting-app](https://github.com/dockersamples/example-voting-app)

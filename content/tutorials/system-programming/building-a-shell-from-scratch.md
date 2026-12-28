@@ -1,9 +1,9 @@
 ---
-title: Building a Shell From Scratch
+title: Building a Shell from Scratch
 description: >-
-  A shell is just a loop: read a line, figure out what it means, run it, repeat.
-  The interesting part is everything "run it" hides — process creation, the exec
-  family, PATH searching, environment…
+  A shell is a loop: read a line, work out what it means, run it, repeat.
+  Build one in stages, adding process creation, exec, PATH search, variables,
+  and I/O redirection in turn.
 order: 8
 tags:
   - systems
@@ -12,7 +12,7 @@ author: abdallah-shehawey
 ---
 A shell is just a loop: read a line, figure out what it means, run it, repeat. The interesting part is everything "run it" hides — process creation, the exec family, `PATH` searching, environment variables, I/O redirection. Building one in stages, each adding exactly one of those pieces, makes each concept land on its own instead of all at once.
 
-## `executer.c` Exec in Isolation, No Fork at All
+## `executer.c`: exec in Isolation, No fork at All
 
 Before touching shells, it's worth seeing `execve()` completely on its own:
 
@@ -31,11 +31,11 @@ int main(int argc, char *argv[])
 
 Run as `./executer /usr/bin/ls`, this program **replaces itself** with `ls` — same PID, brand new code and memory image. There's no `fork()`, so there's no "after exec" for the original program; if `execve()` succeeds, the line after it never runs at all. That's the core distinction to hold onto: `fork()` duplicates a process, `exec*()` replaces one. A real shell needs both — fork to keep the shell itself alive, exec to actually run the command.
 
-## `femtoshell.c` a Loop with No Fork at All
+## `femtoshell.c`: A Loop with No fork at All
 
 The absolute minimum shell doesn't run external programs at all — just two builtins, string-matched directly:
 
-```ini
+```c
 if (strcmp(line, "exit") == 0) { printf("Good Bye\n"); return 0; }
 
 if (strncmp(line, "echo", 4) == 0 && (line[4] == ' ' || line[4] == '\0')) {
@@ -48,11 +48,11 @@ printf("Invalid command\n");   // anything else is simply rejected
 
 No `fork`, no `exec` — this is as far as a shell can get by only interpreting its own input.
 
-## `simple_shell.c` Fork, Execve, and Wait, the Whole Loop Closed
+## `simple_shell.c`: fork, execve, and wait, the Whole Loop Closed
 
 Add the fork/exec pair, plus actually waiting for the child and reading its exit status:
 
-```ini
+```c
 pid_t pid = fork();
 
 if (pid > 0) {
@@ -70,11 +70,11 @@ if (pid > 0) {
 
 This is functional, but `execve()` needs a **full path** — typing `ls` fails; only `/usr/bin/ls` works, because `execve()` never searches `PATH`. Note also `wait()` is called unconditionally right after forking, blocking the shell until that one child finishes — a real shell mostly does the same for foreground jobs, and this is also exactly what avoids turning the child into a zombie.
 
-## `pico_shell.c` Path Search, Real Builtins, Robust Status Handling
+## `pico_shell.c`: PATH Search, Real Builtins, Robust Status Handling
 
 Swapping `execve()` for `execvp()` fixes the full-path requirement — `execvp` searches `PATH` for the command name:
 
-```ini
+```c
 pid_t pid = fork();
 if (pid == 0) {
   execvp(cmd_argv[0], cmd_argv);
@@ -89,11 +89,11 @@ if (pid == 0) {
 
 `Pico_Shell` also promotes `cd`, `pwd`, and `echo` to real builtins handled *without* forking at all — `cd` in particular **has to** be a builtin, since `chdir()` only changes the calling process's own working directory; running it in a forked child would change that child's directory and then throw the change away the instant the child exits. `WIFEXITED`/`WEXITSTATUS` replace the earlier shell's blind `WEXITSTATUS` call, which would report garbage if the child had instead been killed by a signal.
 
-## `nano_shell.c` Shell Variables and `export`
+## `nano_shell.c`: Shell Variables and `export`
 
 Adds `NAME=value` assignment parsing and `$NAME` expansion inside arguments:
 
-```ini
+```c
 char *eq = strchr(line, '=');
 // ...detect "name=value" with no spaces around '=', store it in a vars[] table
 
@@ -104,11 +104,11 @@ char *expanded = expand_variable(token, vars, var_count);   // walks the token,
 
 Variables set this way are **shell-local** by default — invisible to child processes — until `export` is used. `export` flips a variable's `exported` flag, and only then does the fork branch build a `new_envp` array (starting from the inherited `environ`, then appending/overwriting the exported names) and hand it to `execvp`'s underlying `execve()` via `environ = new_envp;`. This is the same mechanism real shells use to decide what a child process can see of the parent shell's variables.
 
-## `micro_shell.c` I/o Redirection
+## `micro_shell.c`: I/O Redirection
 
 The final layer adds `<`, `>`, and `2>`, implemented with `dup2()`:
 
-```bash
+```c
 int fd = open(res, O_WRONLY | O_CREAT | O_TRUNC, 0644);
 dup2(fd, STDOUT_FILENO);   // fd 1 now points at the opened file instead of the terminal
 close(fd);                  // the original fd can be closed — dup2 already aliased it onto fd 1

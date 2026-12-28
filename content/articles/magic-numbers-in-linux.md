@@ -33,7 +33,7 @@ Key properties:
 | Ambiguous       | `.dat`, `.bin` mean nothing |
 | Spoofable       | `evil.exe → photo.jpg`  |
 
-Linux always trusts content over name.
+Linux tools such as `file` trust content over name.
 
 ## Magic numbers vs MIME types
 
@@ -49,9 +49,8 @@ Linux always trusts content over name.
 
 **Kernel:**
 
-- Does not rely on file magic
-- Executes ELF only if loaders exist
-- Uses shebang (`#!`) interception
+- Does not use libmagic, but compares the first bytes itself when a program is started
+- Has a loader for each format it can run: ELF, shebang scripts (`#!`), and whatever is registered with `binfmt_misc`
 
 **User space:**
 
@@ -90,8 +89,8 @@ Magic numbers rarely act alone — they validate structure presence, not full co
 | ELF    | 7F 45 4C 46             | 0x00   |
 | PDF    | 25 50 44 46             | 0x00   |
 | PE     | 4D 5A                   | 0x00   |
-| Mach-O | FE ED FA CE             | 0x00   |
-| GPT    | 45 46 49 20 50 41 52 54 | 0x200  |
+| Mach-O (64-bit) | CF FA ED FE    | 0x00   |
+| GPT    | 45 46 49 20 50 41 52 54 | 0x200 (512-byte sectors) |
 
 Notice: not all magic appears at offset 0.
 
@@ -111,11 +110,11 @@ readelf -h file
 #! /usr/bin/python3
 ```
 
-Kernel steps: reads the first 2 bytes, parses the interpreter path, re-execs.
+Kernel steps: recognizes `#!` in the first 2 bytes, parses the interpreter path, then runs that interpreter with the script as its argument.
 
 ## Disk structures as magic numbers
 
-**MBR:** offset 510 → `0x55AA`.
+**MBR:** offset 510 → bytes `55 AA`.
 
 **GPT:** primary header at LBA 1, magic = `EFI PART`.
 
@@ -140,7 +139,7 @@ magic = f.read(4)
 C:
 
 ```c
-memcmp(buf, "\x7FELF", 4)
+memcmp(buf, "\x7F" "ELF", 4)   // split, or the E would be read as a hex digit
 ```
 
 Avoid trusting magic alone.
@@ -150,8 +149,8 @@ Avoid trusting magic alone.
 Features: indirect offsets, numeric comparisons, strength modifiers.
 
 ```text
-0  string  ELF
->4 byte =2 64-bit ELF
+0   string  \177ELF  ELF
+>4  byte    2        64-bit
 ```
 
 ## Security implications

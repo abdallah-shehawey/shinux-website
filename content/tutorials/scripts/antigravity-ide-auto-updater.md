@@ -35,7 +35,7 @@ It is published in my package repository, so on Fedora or Ubuntu you can skip
 the manual setup entirely:
 
 ```bash
-curl -fsSL https://abdallah-shehawey.github.io/shinux/install.sh | sudo sh
+curl -fsSL https://abdallah-shehawey.github.io/shinux-repo/install.sh | sudo sh
 sudo dnf install antigravity-update    # or: sudo apt install antigravity-update
 ```
 
@@ -101,7 +101,8 @@ instead.
 The `--check` exit codes are what make it usable from another script:
 
 ```bash
-antigravity-update --check || antigravity-update
+antigravity-update --check
+[ $? -eq 3 ] && antigravity-update
 ```
 
 That runs the update only when there is one, and does nothing at all on a

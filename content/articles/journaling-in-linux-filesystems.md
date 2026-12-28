@@ -84,7 +84,7 @@ Benefits: built-in snapshots, strong consistency. Cost: write amplification, met
 
 **JFS (IBM):** lightweight journal, very low CPU usage.
 
-**ReiserFS:** excellent small-file handling, deprecated due to maintenance issues.
+**ReiserFS:** excellent small-file handling, deprecated due to maintenance issues and removed from the kernel in 6.13.
 
 ## Crash scenarios explained
 
@@ -146,10 +146,10 @@ Journal does not mean your data is automatically safe, journaling does not repla
 
 ## Troubleshooting
 
-Check journal health:
+Check journal health, on an unmounted filesystem only:
 
 ```bash
-e2fsck -f
+sudo e2fsck -f /dev/sdX1
 ```
 
 Detect replays:

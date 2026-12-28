@@ -1,95 +1,100 @@
 ---
 title: Auto-Starting WhatsApp and Telegram (Minimized or Tray)
 description: >-
-  Many daily applications don't natively support starting minimized to the
-  system tray on Linux desktop startup. This guide shows how to set up autostart
-  for the Flatpak versions of WhatsApp and…
+  Start WhatsApp and Telegram hidden in the system tray when your Linux desktop
+  loads, using the options they offer, plus a wmctrl script for applications
+  that have none.
 order: 19
 tags:
   - linux
 draft: false
 author: abdallah-shehawey
 ---
-Many daily applications don't natively support starting minimized to the system tray on Linux desktop startup. This guide shows how to set up autostart for the Flatpak versions of WhatsApp and Telegram, detailing how to script window closing with `wmctrl` and utilize native start-hidden flags.
+Many daily applications don't start minimized to the system tray on Linux desktop startup by themselves. This guide shows how to set it up for WhatsApp and Telegram with the start-hidden options they offer, and how to script window closing with `wmctrl` for an application that has none.
 
 ---
 
 ## 🟢 WhatsApp
 
-Since WhatsApp's Flatpak does not have a native `--start-in-tray` or `--minimized` flag, we can work around this by launching it normally and using `wmctrl` to programmatically close the window immediately after launch. In most desktop environments, closing the main window of a messaging app keeps it running in the background/system tray.
+WhatsApp ships no Linux client of its own, so this depends on the client you use. The Flatpak this guide was first written for, `io.github.mimbrero.WhatsAppDesktop`, has been removed from Flathub. The two below are maintained, and both can start hidden without a helper script.
+
+### Option 1: `whatsapp-desktop`
+
+[`whatsapp-desktop`](/articles/shinux-package-repository#whatsapp-desktop--whatsapp-with-calls-and-screen-sharing), from the shinux repository, needs no setup at all: the package installs its own autostart entry, and the client starts in the tray when you log in. To turn that off or on again, open Settings (`Ctrl+,`) and use **Start hidden at login**.
+
+### Option 2: ZapZap
+
+[ZapZap](https://flathub.org/apps/com.rtosta.zapzap) is available on Flathub:
+```bash
+flatpak install flathub com.rtosta.zapzap
+```
+
+In its settings, under **System and startup**, turn on **Start with the system** and **Start in the background**.
+
+---
+
+## 🪟 Any Other App: Close the Window with `wmctrl`
+
+Some applications stay in the system tray when their window is closed but have no option to start that way. The workaround is to launch the application normally and have `wmctrl` close the window right after it appears.
 
 ### Step 1: Install `wmctrl`
-`wmctrl` is a CLI tool that interacts with an EWMH/NetWM compatible X Window Manager. Install it using your package manager:
+`wmctrl` is a CLI tool that interacts with an EWMH/NetWM compatible X Window Manager. On a Wayland session it only sees applications that run through XWayland. Install it using your package manager:
 ```bash
+# Ubuntu / Debian
 sudo apt update && sudo apt install -y wmctrl
+
+# Fedora
+sudo dnf install wmctrl
 ```
 
 ### Step 2: Create a Launch Script
-Create a simple shell script to launch WhatsApp, wait for it to start, and then tell the window manager to close its window.
+Create a simple shell script to launch the application, wait for it to start, and then tell the window manager to close its window.
 ```bash
-nvim ~/.local/bin/whatsapp-hidden.sh
+mkdir -p ~/.local/bin ~/.config/autostart
+nvim ~/.local/bin/app-hidden.sh
 ```
 
-Add the following content:
+Add the following content, with the application's own command and window title:
 ```bash
 #!/bin/bash
 
-# Launch WhatsApp Desktop via Flatpak in the background
-flatpak run io.github.mimbrero.WhatsAppDesktop &
+# Launch the application in the background
+flatpak run <APP_ID> &
 
-# Wait a couple of seconds for the window to render
-sleep 2
+# Wait a few seconds for the window to appear
+sleep 5
 
-# Close the window gracefully (keeps it in the tray)
-wmctrl -c "WhatsApp"
+# Close the window gracefully (keeps the application in the tray)
+wmctrl -c "<WINDOW_TITLE>"
 ```
 
 Make the script executable:
 ```bash
-chmod +x ~/.local/bin/whatsapp-hidden.sh
+chmod +x ~/.local/bin/app-hidden.sh
 ```
 
 ### Step 3: Create an Autostart Entry
 To run this script automatically when you log in, create a `.desktop` file in your user's autostart directory:
 ```bash
-nvim ~/.config/autostart/whatsapp.desktop
+nvim ~/.config/autostart/app-hidden.desktop
 ```
 
-Add the following configuration:
+Add the following configuration. `Exec=` needs the full path, since `~` and `$HOME` are not expanded there:
 ```ini
 [Desktop Entry]
 Type=Application
-Name=WhatsApp (Hidden)
-Exec=/home/abdallah-shehawey/.local/bin/whatsapp-hidden.sh
+Name=My App (Hidden)
+Exec=/home/YOUR_USERNAME/.local/bin/app-hidden.sh
 X-GNOME-Autostart-enabled=true
 Hidden=false
 NoDisplay=false
-X-GNOME-Autostart-Delay=2
-```
-
-Make the desktop entry executable:
-```bash
-chmod +x ~/.config/autostart/whatsapp.desktop
-```
-
-### Alternative: Using Native Flags (if supported)
-If the Flatpak wrapper or electron client updates to support hidden startup, you can skip the helper script entirely and edit your `whatsapp.desktop` directly:
-```ini
-[Desktop Entry]
-Type=Application
-Name=WhatsApp (Hidden)
-Exec=flatpak run io.github.mimbrero.WhatsAppDesktop --start-hidden
-X-GNOME-Autostart-enabled=true
-Hidden=false
-NoDisplay=false
-X-GNOME-Autostart-Delay=2
 ```
 
 ---
 
 ## 🔵 Telegram
 
-Unlike WhatsApp, Telegram has built-in support for starting minimized in the system tray, making it much easier to configure.
+Telegram has built-in support for starting minimized in the system tray, so one autostart entry is all it takes.
 
 ### Step 1: Create the Telegram Autostart Entry
 Create a desktop entry directly in the autostart folder:

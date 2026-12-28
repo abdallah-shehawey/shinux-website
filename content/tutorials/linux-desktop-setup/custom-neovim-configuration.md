@@ -1,9 +1,9 @@
 ---
 title: Custom Neovim Configuration Guide
 description: >-
-  Setting up a modern, custom IDE environment with Neovim on Linux doesn't
-  require starting completely from scratch. This guide details installing build
-  and search dependencies on Fedora, leveraging…
+  Set up a modern Neovim IDE on Fedora: install the build and search
+  dependencies, pull one configuration directory with Git sparse-checkout, and
+  deploy a Lazy.nvim setup.
 order: 20
 tags:
   - linux
@@ -43,15 +43,12 @@ git clone https://github.com/nvim-lua/kickstart.nvim.git "${XDG_CONFIG_HOME:-$HO
 This custom Neovim configuration is structured to be modular and is managed inside a shared dotfiles repository. We can use a Git feature called **sparse checkout** to download only this directory, avoiding downloading unrelated dotfiles.
 
 ### Step 1: Initialize Sparse Checkout
-Clone the dotfiles repository without downloading the file contents immediately (`--no-checkout`), then configure Git to only download the Neovim configuration directory:
+Clone the dotfiles repository without its file contents (`--filter=blob:none`) and without checking anything out yet (`--no-checkout`), then configure Git to only download the Neovim configuration directory:
 
 ```bash
 # Clone the repository structure
-git clone --no-checkout git@github.com:abdallah-shehawey/dotfiles-linux.git
+git clone --filter=blob:none --no-checkout https://github.com/abdallah-shehawey/dotfiles-linux.git
 cd dotfiles-linux
-
-# Enable sparse checkout in cone mode
-git sparse-checkout init --cone
 
 # Specify the target directory to checkout
 git sparse-checkout set configs/nvim/nvim-config

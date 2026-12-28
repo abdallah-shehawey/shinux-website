@@ -1,9 +1,9 @@
 ---
 title: Linux File Systems & Partitions Cheatsheet
 description: >-
-  Everything from raw disk layout down to how a single file's data gets located
-  on disk, as a working reference: partition tables (MBR and GPT), the Unix
-  filesystem's internal structure, inodes and…
+  A working reference from raw disk layout to a single file's data: MBR and
+  GPT partition tables, the Unix filesystem's structure, inodes, device files,
+  and hard and symbolic links.
 order: 1
 tags:
   - systems
@@ -12,7 +12,7 @@ author: abdallah-shehawey
 ---
 Everything from raw disk layout down to how a single file's data gets located on disk, as a working reference: partition tables (MBR and GPT), the Unix filesystem's internal structure, inodes and their pointer system, device files, and hard vs. symbolic links.
 
-## Mbr Partition Table Layout
+## MBR Partition Table Layout
 
 The classic Master Boot Record, read with `dd`:
 
@@ -35,7 +35,7 @@ Each of the (up to four) partition table entries is 16 bytes:
 
 ## Working with Disks and Partitions
 
-```text
+```bash
 lsblk                          # simple view
 sudo fdisk -l                  # detailed view
 sudo fdisk -l /dev/sda         # a specific disk
@@ -63,9 +63,9 @@ sudo partprobe            # reload the partition table
 sudo kpartx -a /dev/sdX    # map partitions to device nodes
 ```
 
-## Disk Usage & Uuids
+## Disk Usage & UUIDs
 
-```text
+```bash
 df -h                          # mounted disk usage, human-readable
 df -i                          # inode usage
 du -sh /path/to/dir            # usage of a specific directory
@@ -84,11 +84,11 @@ sudo mount UUID=<uuid> /mnt/point
 
 Permanently, via `/etc/fstab`:
 
-```ini
+```text
 UUID=<uuid> /mnt/point ext4 defaults 0 2
 ```
 
-## Gpt (guid Partition Table)
+## GPT (GUID Partition Table)
 
 GPT replaces the MBR scheme on modern disks. Each LBA (Logical Block Address) is normally 512 bytes:
 
@@ -150,7 +150,7 @@ lsblk                  # block devices specifically, tree view
 
 ## Mounting
 
-```text
+```bash
 findmnt                # cleaner, tree-like view of everything currently mounted
 man 8 mount             # the command-line utility
 man 2 mount             # the underlying system call
@@ -158,7 +158,7 @@ man 2 mount             # the underlying system call
 
 ## File Metadata: `stat` and `touch`
 
-```text
+```bash
 stat <filename>    # inode number, link count, atime/mtime/ctime, size, permissions
 man 2 stat
 touch newfile.txt   # create if missing, or bump atime/mtime if it exists
@@ -173,7 +173,7 @@ The first character of `ls -l`'s permission string encodes the file type: `-` re
 
 **Symbolic links** (`ln -s target_path symlink_name`) are a separate file with their own inode that just stores a text path. They can point anywhere, including across filesystems and at directories, but go "dangling" if the target is ever moved or deleted.
 
-```text
+```bash
 readlink linkfile     # show what a symlink points to
 man ln || man link
 ```

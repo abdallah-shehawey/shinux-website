@@ -1,9 +1,9 @@
 ---
-title: 'Linux Package Managers: a Detailed Guide'
+title: 'Linux Package Managers: A Detailed Guide'
 description: >-
-  In the Linux ecosystem, software management is distinct from the manual
-  "download installer and run" method often seen in other operating systems.
-  Linux uses Package Managers, which are centralized…
+  How Linux package managers automate installing, upgrading, and removing
+  software: the Red Hat, Debian, SUSE, and Alpine families, their formats, and
+  the commands for each.
 order: 901
 tags:
   - linux
@@ -17,7 +17,7 @@ In the Linux ecosystem, software management is distinct from the manual "downloa
 
 Before diving into specific tools, it is crucial to distinguish between the _software file_ and the _tool_ that manages it.
 
-### The Package (the "box")
+### The Package (The "Box")
 
 A **Package** is an archive file containing everything needed to install a piece of software. You can think of it like a **sealed shipping box**.
 
@@ -28,7 +28,7 @@ A **Package** is an archive file containing everything needed to install a piece
 - **Formats:** Just as boxes come in different shapes, packages come in different file formats depending on the distribution (e.g., `.deb`, `.rpm`, `.apk`).
 
 
-### The Package Manager (the "logistics Team")
+### The Package Manager (The "Logistics Team")
 
 The **Package Manager** is the **smart software tool** that handles these boxes. It acts like an **automated logistics team** or a sophisticated **App Store**.
 
@@ -46,7 +46,7 @@ The **Package Manager** is the **smart software tool** that handles these boxes.
 
 To understand how package managers function effectively, two fundamental concepts are essential:
 
-### Fhs (filesystem Hierarchy Standard)
+### FHS (Filesystem Hierarchy Standard)
 
 Linux follows a strict directory structure known as the **Filesystem Hierarchy Standard (FHS)**. This standard dictates exactly where files should live (e.g., binaries in `/bin` or `/usr/bin`, configuration files in `/etc`, and libraries in `/lib`).
 
@@ -61,7 +61,7 @@ Most modern software relies on shared libraries and other programs to function. 
 - **High-Level Managers:** Automatically resolve dependency chains. If you try to install a program, the high-level manager calculates all the necessary supporting libraries, downloads them, and installs them in the correct order.
 
 ---
-## The Red Hat Family (rpm)
+## The Red Hat Family (RPM)
 
 **Distributions:** Red Hat Enterprise Linux (RHEL), Fedora, Oracle Linux, CentOS, AlmaLinux, Rocky Linux.
 
@@ -82,7 +82,7 @@ This family utilizes the **RPM (Red Hat Package Manager)** format.
     - **YUM (Yellowdog Updater, Modified):** The legacy manager found in RHEL 7 and older systems.
 
 
-### Rpm Package Naming Format
+### RPM Package Naming Format
 
 Structure: `<package_name>-<version_num>-<release_num>.<distribution>.<arch>.rpm`
 
@@ -104,26 +104,26 @@ Structure: `<package_name>-<version_num>-<release_num>.<distribution>.<arch>.rpm
 ### Common Commands (dnf/yum)
 
 ```bash
-sudo dnf check-update        # Update local repository cache
+sudo dnf check-update        # Refresh the metadata and list available updates
 sudo dnf install [pkg_name]  # Install a specific package
 sudo dnf remove [pkg_name]   # Remove a package
 sudo dnf search [term]       # Search for a package
 sudo dnf update              # Update all packages
-sudo dnf info                # to see information about packages
+sudo dnf info [pkg_name]     # Show information about a package
 ```
 
-### Useful Rpm Commands
+### Useful RPM Commands
 
-```ini
+```bash
 rpm -ivh file.rpm            # Install local rpm (v=verbose, h=hash progress)
 rpm -e package               # Remove package
 rpm -qa                      # List all installed packages
-rpm -qi package_name         # to see all informatino about installed package
-rpm -qip                     # to see all information about uninstalled package
+rpm -qi package              # Show information about an installed package
+rpm -qip file.rpm            # Show information about a package file
 rpm -ql package              # List files installed by a package
 rpm -qf /path/to/file        # Identify which package owns a specific file
-rpm -qR                      # show dependencies for installed package
-rpm -qRp package_name        # show dependencies for package file
+rpm -qR package              # Show the dependencies of an installed package
+rpm -qRp file.rpm            # Show the dependencies of a package file
 ```
 
 ### Fedora Repository Configuration Directory
@@ -134,7 +134,7 @@ rpm -qRp package_name        # show dependencies for package file
 ```
 
 ---
-## The Debian Family (deb)
+## The Debian Family (DEB)
 
 **Distributions:** Debian, Ubuntu, Linux Mint, Kali Linux, Pop!_OS.
 
@@ -153,7 +153,7 @@ This family is built around the **DEB** packaging format, known for its vast sof
     - The user-facing tool that interacts with online repositories. It handles the complex logic of finding dependencies and passes the actual installation work down to `dpkg`.
 
 
-### Deb Package Naming Format
+### DEB Package Naming Format
 
 Structure: `<package_name>_<version>_<arch>.deb`
 
@@ -187,13 +187,13 @@ sudo apt search [term]       # Search packages
 sudo apt full-upgrade        # Smart upgrade (handles removals if needed)
 ```
 
-### Useful Dpkg Commands
+### Useful dpkg Commands
 
 ```bash
 dpkg -i file.deb             # Install local deb
 sudo apt --fix-broken install # Fix dependency issues if dpkg fails
-dpkg -p package              # Shows package information
-dpkg -I package.deb          # show all inforamation about package file
+dpkg -s package              # Show the status and details of an installed package
+dpkg -I file.deb             # Show information about a package file
 dpkg -l                      # List installed packages
 dpkg -L package              # List files installed by a package
 dpkg -S /path/file           # Identify which package owns a specific file
@@ -202,10 +202,13 @@ dpkg -S /path/file           # Identify which package owns a specific file
 ### Ubuntu Repository Configuration File
 ```text
 /etc/apt/sources.list
+
+# Ubuntu 24.04 and later
+/etc/apt/sources.list.d/ubuntu.sources
 ```
 
 ---
-## The Suse Family (rpm W/ Zypp)
+## The SUSE Family (RPM w/ Zypp)
 
 **Distributions:** openSUSE (Leap & Tumbleweed), SUSE Linux Enterprise (SLE).
 
@@ -232,7 +235,7 @@ sudo zypper dup              # Full system upgrade (distribution upgrade)
 ```
 
 ---
-## Alpine Linux (apk)
+## Alpine Linux (APK)
 
 **Distributions:** Alpine Linux.
 
@@ -249,9 +252,9 @@ Alpine is widely used in containerization (Docker) due to its minimal footprint.
     - **Simplicity:** It is designed to do exactly what is asked without the complex "recommends" or "suggests" logic found in `apt`.
 
 
-### Common Commands (apk)
+### Common Commands (APK)
 
-```text
+```bash
 apk update                   # Update repository index
 apk add [package_name]       # Add/Install a package
 apk del [package_name]       # Remove a package
@@ -262,7 +265,7 @@ apk search [term]            # Search
 
 To truly master Linux package management, it helps to understand the infrastructure behind these commands.
 
-### Repository (repo)
+### Repository (Repo)
 
 A **repository** is a server (or collection of servers) hosting packages that your package manager pulls from.
 
@@ -279,10 +282,10 @@ Package managers maintain local metadata caches to track available packages with
 
 - `apt update` downloads metadata to `/var/lib/apt/lists/`
 
-- `dnf` stores metadata in `/var/cache/dnf/`
+- `dnf` stores metadata in `/var/cache/dnf/` (`/var/cache/libdnf5/` since DNF5, the default from Fedora 41)
 
 
-### Gpg Keys
+### GPG Keys
 
 Packages are digitally signed using **GPG keys** to prevent tampering and ensure authenticity.
 
@@ -296,7 +299,7 @@ When installations fail or you need to audit what was changed, check the logs:
 
 - **APT:** `/var/log/apt/history.log` and `/var/log/apt/term.log`
 
-- **DNF:** `/var/log/dnf.log`
+- **DNF:** `/var/log/dnf.log` (`/var/log/dnf5.log` for DNF5)
 
 - **Zypper:** `/var/log/zypper.log`
 

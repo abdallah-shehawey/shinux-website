@@ -13,7 +13,7 @@ A simplified guide to understanding how Git works, how to install it, and how to
 
 ## Core Concepts
 
-When working with Git, your files go through a specific journey. Here is an explanation of the terms you mentioned in a structured technical way:
+When working with Git, your files go through a specific journey. These are the terms you will meet along the way:
 
 ### Working Directory
 
@@ -25,7 +25,7 @@ In Git, we don't just save random full copies of the folder. Instead, we take **
 
 - **The Snapshot:** This is a record of the state of all project files at a specific point in time.
 
-- Instead of saving the entire file every time, Git is smart enough to save only the **new changes** in every snapshot. This makes Git fast and space-efficient.
+- Every snapshot covers the whole project, but Git never stores the same file content twice: a file that did not change is just a link to the copy Git already has. This makes Git fast and space-efficient.
 
 ### Commit
 
@@ -37,7 +37,7 @@ A **Commit** is the actual process of saving a snapshot into your project's hist
 
 ### Step 1: Download
 
-You can download Git for any Operating System (Windows, macOS, Linux) from the official website: 🔗 [Click here to download Git](https://git-scm.com/install/ "null")
+You can download Git for any Operating System (Windows, macOS, Linux) from the official website: 🔗 [Click here to download Git](https://git-scm.com/install/)
 
 ### Step 2: Verify Installation
 

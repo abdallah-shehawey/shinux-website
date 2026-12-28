@@ -1,9 +1,9 @@
 ---
-title: Sending Emails From Raspberry Pi Using Python (yagmail)
+title: Sending Emails from a Raspberry Pi Using Python (yagmail)
 description: >-
-  In this guide, we will learn how to send emails from a Raspberry Pi using a
-  Gmail account and the Python library yagmail. This is incredibly useful for
-  IoT projects, such as sending alerts when a…
+  Send emails from a Raspberry Pi with a Gmail account and the Python library
+  yagmail. Useful for IoT projects that send an alert when a sensor triggers,
+  or daily logs.
 order: 5
 tags:
   - embedded linux
@@ -18,11 +18,11 @@ Before writing any code, we need to prepare the Gmail account that the Raspberry
 
 **Security Note:** Google no longer allows "Less Secure Apps" to sign in using just your normal password. You must use an **App Password**.
 
-### Steps to Generate an App Password:
+### Steps to Generate an App Password
 
 1. **Log in** to the Google Account you want to use on your Raspberry Pi.
 
-2. Go to [**Google Account Security Settings**](https://myaccount.google.com/security "null").
+2. Go to [**Google Account Security Settings**](https://myaccount.google.com/security).
 
 3. Under the "Signing in to Google" section, ensure **2-Step Verification** is turned **ON**. (App Passwords will not appear unless 2FA is enabled).
 
@@ -37,23 +37,24 @@ Before writing any code, we need to prepare the Gmail account that the Raspberry
 6. Google will generate a 16-character code (e.g., `abcd efgh ijkl mnop`). **Copy this code immediately.** You will not see it again. This is the "password" you will use in your Python script.
 
 
-## Install Yagmail
+## Install yagmail
 
 `yagmail` (Yet Another GMAIL/SMTP client) makes sending emails much simpler than using Python's built-in `smtplib`.
 
 Open your Raspberry Pi’s terminal and run:
 
 ```bash
-sudo pip3 install yagmail
+# Raspberry Pi OS blocks system-wide pip installs, so use a virtual environment
+python3 -m venv ~/email-env
+source ~/email-env/bin/activate
+pip3 install yagmail
 ```
 
-> **Note on OAuth2:** If you plan to use the more complex OAuth2 authentication method instead of App Passwords, install the extra requirements:
-> ```bash
-> pip3 install yagmail[oauth]
-> ```
-> _For this tutorial, we will stick to the simpler App Password method._
+Keep the environment active while you run the scripts below. In a new terminal, run the `source` line again.
 
-## Step 1: the Simplest Possible Script
+> **Note on OAuth2:** yagmail also supports the more complex OAuth2 method, with nothing extra to install. This tutorial sticks to the simpler App Password method and covers [OAuth2](#using-oauth2-instead-of-an-app-password) near the end.
+
+## Step 1: The Simplest Possible Script
 
 Now we will write a basic script to test if the connection works.
 
@@ -61,7 +62,7 @@ Now we will write a basic script to test if the connection works.
 
 Create a file named `send_email_simple.py`:
 
-```text
+```bash
 nano send_email_simple.py
 ```
 
@@ -103,7 +104,7 @@ except Exception as e:
 
 Save the file (if using nano, press `CTRL+X`, then `Y`, then `Enter`) and run it:
 
-```text
+```bash
 python3 send_email_simple.py
 ```
 
@@ -115,7 +116,7 @@ Now that we have confirmed the basics work, let's make it secure. We shouldn't l
 
 ### Option A: Using a Local File
 
-1. Create a hidden file for the password so it's not visible in directory listings:
+1. Create a hidden file for the password so it's not visible in directory listings (replace `pi` with your username):
 
     ```bash
     echo "my_app_password_or_secret" > /home/pi/.local/share/.email_password
@@ -196,7 +197,7 @@ Now that we have confirmed the basics work, let's make it secure. We shouldn't l
     ```
 
 
-## Adding Attachments and Html (yagmail)
+## Adding Attachments and HTML (yagmail)
 
 One of the best features of `yagmail` is how easy it makes sending attachments (like log files or photos) and HTML content.
 
@@ -247,47 +248,41 @@ if __name__ == "__main__":
 
 Under the hood, Yagmail automatically constructs a **MIME** email with multiple parts (text, HTML, attachments), saving you from writing dozens of lines of complex boilerplate code.
 
-## Using Oauth2 Instead of an App Password
+## Using OAuth2 Instead of an App Password
 
 While App Passwords are easy, OAuth2 is the industry standard for secure authentication.
 
-### 6.1 Why Oauth2?
+### Why OAuth2?
 
 - **No password stored**: OAuth2 tokens replace your password in the code.
 
-- **Granular permissions**: You grant access only for sending email, without exposing your full account password.
+- **Granular permissions**: You grant access to Gmail only, without exposing your full account password.
 
 - **Revocable**: You can revoke OAuth2 credentials at any time without changing your real password.
 
 
-### 6.2 Setting Up Oauth2 with Yagmail
+### Setting Up OAuth2 with yagmail
 
-Yagmail supports OAuth2 flows via the **`yagmail[oauth]`** extras:
+1. **Create the credentials** in the [Google Cloud Console](https://console.cloud.google.com/apis/credentials): an OAuth client ID of type **Desktop app**. It gives you a client ID and a client secret.
 
-1. **Install** with OAuth2 extras:
+2. **Publish the app** on the OAuth consent screen (status "In production"). While it is in testing, the authorization expires after 7 days.
 
-    ```bash
-    pip3 install yagmail[oauth]
-    ```
-
-2. **Register** your email with Yagmail to generate an OAuth2 token:
+3. **Authorize yagmail** by running it once with an `oauth2_file` that doesn't exist yet:
 
     ```python
     import yagmail
 
-    # The first time, you may need to authorize via a browser window
-    # You will typically need a 'client_secret.json' from Google Cloud Console
-    yagmail.register('your_gmail@gmail.com', oauth2_file='~/oauth2_creds.json')
+    yag = yagmail.SMTP("your_gmail@gmail.com", oauth2_file="~/oauth2_creds.json")
     ```
 
-    This command-line or script process may prompt you to visit a link in your browser to grant permission. Once complete, your token is saved locally (in `oauth2_creds.json`).
+    It asks for the client ID and the client secret, then prints a link. Open the link, grant permission, and paste the `localhost` address you are redirected to. Your token is then saved locally (in `oauth2_creds.json`).
 
 
-> **Alternatively**: If you have a Google Cloud project with OAuth2 credentials (Client ID & Secret), you can specify them. See [Yagmail docs](https://github.com/kootenpv/yagmail#oauth2 "null") or [google-auth-oauthlib docs](https://google-auth.readthedocs.io/en/stable/ "null") for advanced details.
+> See the [Yagmail docs](https://github.com/kootenpv/yagmail#oauth2) for more details.
 
-### 6.3 Example Code
+### Example Code
 
-After registering, you can use OAuth2 automatically:
+After that, yagmail uses the saved token automatically:
 
 ```python
 #!/usr/bin/env python3
@@ -315,23 +310,23 @@ if __name__ == "__main__":
 
 - Once `oauth2_creds.json` is set up, Yagmail uses it to generate a valid OAuth2 token for sending Gmail.
 
-- If the token expires or is invalid, Yagmail will help you refresh or reauthorize.
+- Yagmail refreshes the token on its own. If you revoke the access, delete the file and authorize again.
 
 
-## What is Mime?
+## What is MIME?
 
 **MIME** stands for **Multipurpose Internet Mail Extensions**. It is an internet standard that extends the format of email to support:
 
 - **Multiple parts**: text, HTML, images, audio, video, and other application programs.
 
-- **Non-ASCII text**: Using characters sets other than ASCII.
+- **Non-ASCII text**: Using character sets other than ASCII.
 
 - **Headers**: describing content type and encoding.
 
 
 When you use `yagmail`, it automatically handles all the complex MIME structuring for you. It detects if you are sending a file or a string, and packages it into the correct MIME type. However, sometimes you might want full control or need to avoid external libraries like Yagmail. In those cases, you must build the MIME structure manually.
 
-## Optional: Manual Mime with `smtplib`
+## Optional: Manual MIME with `smtplib`
 
 For advanced usage, debugging, or if you simply prefer using Python's standard library without installing `yagmail`, you can manually create MIME messages. This requires more code but gives you total control.
 
@@ -407,31 +402,31 @@ This script demonstrates how to send a "multipart/alternative" email, which incl
 
 5. **Other SMTP Providers**
 
-    - Adjust server and port accordingly. For example, `smtp.office365.com` for Outlook with `port 587`.
+    - Adjust server and port accordingly. For example, `smtp.mail.yahoo.com` with port `465` for Yahoo Mail, which also needs an app password.
 
 6. **Revoking OAuth2**
 
-    - If necessary, revoke access in your [Google Account Security settings](https://myaccount.google.com/permissions "null").
+    - If necessary, revoke access in your [Google Account Security settings](https://myaccount.google.com/permissions).
 
 
 ## References
 
 - **Yagmail** GitHub:
 
-    [https://github.com/kootenpv/yagmail](https://github.com/kootenpv/yagmail "null")
+    [https://github.com/kootenpv/yagmail](https://github.com/kootenpv/yagmail)
 
 - **Gmail SMTP Settings**:
 
-    [https://support.google.com/mail/answer/7126229](https://support.google.com/mail/answer/7126229 "null")
+    [https://support.google.com/mail/answer/7126229](https://support.google.com/mail/answer/7126229)
 
 - **App Passwords & 2FA**:
 
-    [https://support.google.com/accounts/answer/185833](https://support.google.com/accounts/answer/185833 "null")
+    [https://support.google.com/accounts/answer/185833](https://support.google.com/accounts/answer/185833)
 
 - **Google OAuth2 with Python**:
 
-    [https://google-auth.readthedocs.io/en/stable/](https://google-auth.readthedocs.io/en/stable/ "null")
+    [https://google-auth.readthedocs.io/en/stable/](https://google-auth.readthedocs.io/en/stable/)
 
 - **Python `smtplib` Docs**:
 
-    [https://docs.python.org/3/library/smtplib.html](https://docs.python.org/3/library/smtplib.html "null")
+    [https://docs.python.org/3/library/smtplib.html](https://docs.python.org/3/library/smtplib.html)

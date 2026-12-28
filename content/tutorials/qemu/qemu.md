@@ -1,9 +1,9 @@
 ---
-title: Building a Minimal Linux Distribution From Scratch
+title: Building a Minimal Linux Distribution from Scratch
 description: >-
-  This guide walks you through creating a basic, custom Linux distribution from
-  the ground up. You can test the final product on a real machine, such as a
-  Raspberry Pi, or use a virtual environment.…
+  Build a basic, custom Linux distribution from the ground up, and test it on
+  a real machine such as a Raspberry Pi, or in QEMU emulating an ARM Versatile
+  PB board.
 order: 2
 tags:
   - embedded linux
@@ -14,7 +14,7 @@ This guide walks you through creating a basic, custom Linux distribution from th
 
 ---
 
-## What is Qemu?
+## What is QEMU?
 
 **QEMU**, which stands for "Quick Emulator," is a versatile and open-source machine emulator and virtualizer. Its primary function is to run an operating system designed for one hardware architecture (the "guest") on a machine with a completely different architecture (the "host"). QEMU achieves this by translating the guest's machine code into instructions that the host's processor can execute.
 
@@ -42,10 +42,10 @@ Virtualization technologies are primarily categorized into the following types:
 
 _This guide is adapted from the following excellent resources:_
 
-- [_Minimalistic Linux system on QEMU ARM_](https://lukaszgemborowski.github.io/articles/minimalistic-linux-system-on-qemu-arm.html "null")
-- [_QEMU documentation for ARM Versatile PB board_](https://www.qemu.org/docs/master/system/arm/versatile.html "null")
+- [_Minimalistic Linux system on QEMU ARM_](https://lukaszgemborowski.github.io/articles/minimalistic-linux-system-on-qemu-arm.html)
+- [_QEMU documentation for ARM Versatile PB board_](https://www.qemu.org/docs/master/system/arm/versatile.html)
 
-### Install Qemu for Arm
+### Install QEMU for ARM
 
 First, install the QEMU system emulator for the ARM architecture.
 
@@ -56,7 +56,7 @@ sudo apt install qemu-system-arm
 
 _**Note:** To explore all available options for the ARM system emulator, you can consult its manual page:_
 
-```text
+```bash
 man qemu-system-arm
 ```
 
@@ -68,7 +68,7 @@ Next, install the tools and libraries required to compile the Linux kernel from 
 sudo apt-get install git fakeroot build-essential ncurses-dev xz-utils libssl-dev bc flex libelf-dev bison
 ```
 
-### Install the Arm Cross-compiler
+### Install the ARM Cross-compiler
 
 To compile a kernel for the ARM architecture on a non-ARM machine (like an x86 PC), you need a cross-compiler.
 
@@ -83,7 +83,7 @@ Let's verify that the cross-compiler is installed correctly by compiling a simpl
 
 **a. Create a C source file:**
 
-```text
+```bash
 nvim hello.c
 ```
 
@@ -106,7 +106,7 @@ int main(void)
 
 **b. Compile natively (for your host machine):**
 
-```text
+```bash
 gcc hello.c -o hello_x86.out
 file hello_x86.out
 ```
@@ -115,12 +115,12 @@ The output of the `file` command will show an executable for `x86-64`. You can r
 
 **c. Cross-compile for ARM:**
 
-```text
+```bash
 arm-linux-gnueabi-gcc --static hello.c -o hello_arm.out
 file hello_arm.out
 ```
 
-`EABIS` --> Embedded Application binary interface
+`EABI5` in that output stands for version 5 of the Embedded Application Binary Interface.
 
 Now, the `file` command will show an executable for the `ARM` architecture.
 
@@ -136,31 +136,32 @@ sudo dpkg -L qemu-user
 
 Now, run the ARM binary using the QEMU user-mode emulator:
 
-```text
+```bash
 qemu-arm ./hello_arm.out
 ```
 
-other solution without static compile
+Another solution, without compiling statically:
 
 ```bash
 arm-linux-gnueabi-gcc --help
-#list all library that install with this installed package
-#when it installed, it installed minimal source source root which mean minimal file system that cross compiler nedded to compile and run user application
-sudo dpkg -L arm-linux-gnueabi-gcc
-#after --hlep you will find argument which -print-sysroot to print all library dir
+# List everything the package installed. It brings a minimal root with it: the
+# file system the cross-compiler needs to compile and run user applications.
+sudo dpkg -L gcc-arm-linux-gnueabi
+# --help shows the -print-sysroot option, which prints the library directory
 arm-linux-gnueabi-gcc -print-sysroot
-# it will print one of paths that use to search in it
-# to print all pathes
+# That is only one of the paths it searches. To print all of them:
 arm-linux-gnueabi-gcc -print-search-dirs
-#it will print all dir
-# to search in it
+# To search inside them for the dynamic loader, which compiled ARM code needs
+# to run when it is not statically linked:
 arm-linux-gnueabi-gcc -print-search-dirs | tr ':' '\n' | xargs -I _ find _ -iname ld-linux.so.3
-#this command search the dynamically library which needed to run arm compiled code with out statically linked
-# the output will be like this --> /usr/lib/gcc-cross/arm-linux-gnueabi/13/../../../../arm-linux-gnueabi/lib/ld-linux.so.3
- qemu-arm -L /usr/arm-linux-gnueabi ./test
+# The output looks like this:
+# /usr/lib/gcc-cross/arm-linux-gnueabi/13/../../../../arm-linux-gnueabi/lib/ld-linux.so.3
+# Compile without --static, then point qemu-arm at that root with -L:
+arm-linux-gnueabi-gcc hello.c -o hello_arm_dynamic.out
+qemu-arm -L /usr/arm-linux-gnueabi ./hello_arm_dynamic.out
 ```
 
-`tr` -> transalt this into onother thing. `xargs` save output in the input which name is _ and search in this _
+Here `tr` turns every `:` into a new line, so each directory stands on its own, and `xargs` runs `find` once per directory, putting it in place of `_`.
 
 You should see the "Hello from QEMU..." message printed to your terminal.
 
@@ -168,13 +169,13 @@ You should see the "Hello from QEMU..." message printed to your terminal.
 
 Download the latest stable version of the Linux kernel source code from the official website.
 
-- **Official Website:** [https://www.kernel.org/](https://www.kernel.org/ "null")
+- **Official Website:** [https://www.kernel.org/](https://www.kernel.org/)
 
 ### Extract the Kernel Source
 
 Once downloaded, extract the archive. Replace `linux-X.Y.Z` with the version number you downloaded.
 
-```text
+```bash
 # For .tar.xz files, use the following command:
 tar -xvf linux-X.Y.Z.tar.xz
 cd linux-X.Y.Z
@@ -186,7 +187,7 @@ _Note: The `tar` flags `x` (e**x**tract), `v` (**v**erbose), and `f` (**f**ile) 
 
 Before building the kernel, you need to configure it for our target hardware. This step ensures we build a minimal kernel to consume less memory.
 
-```ini
+```bash
 # This command generates a default configuration for the Versatile PB board.
 make O=./build/ ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- versatile_defconfig
 ```
@@ -198,7 +199,7 @@ make O=./build/ ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- versatile_defconfig
 
 You can also customize the kernel configuration using a menu-based interface:
 
-```ini
+```bash
 make O=./build/ ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- menuconfig
 ```
 
@@ -206,7 +207,7 @@ make O=./build/ ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- menuconfig
 
 Now, compile the kernel using the configuration you just created.
 
-```ini
+```bash
 time make -j$(nproc) O=./build/ ARCH=arm CROSS_COMPILE=arm-linux-gnueabi-
 ```
 
@@ -217,36 +218,36 @@ time make -j$(nproc) O=./build/ ARCH=arm CROSS_COMPILE=arm-linux-gnueabi-
 
 Install the compiled kernel modules into a new directory that will serve as our root filesystem.
 
-```ini
+```bash
 # Create a rootfs directory one level up from the kernel source
 mkdir ../rootfs
 # Install modules into the new rootfs directory
-time make -j$(nproc) modules_install O=./build/ ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- INSTALL_MOD_PATH=../rootfs
+time make -j$(nproc) modules_install O=./build/ ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- INSTALL_MOD_PATH=../../rootfs
 ```
 
-- `INSTALL_MOD_PATH`: Specifies the destination directory for the kernel modules. The path is relative to the output build folder (`./build/`).
+- `INSTALL_MOD_PATH`: Specifies the destination directory for the kernel modules. The path is relative to the output build folder (`./build/`), so `../../rootfs` is the folder created above, next to the kernel source.
 
-### Boot the Kernel in Qemu
+### Boot the Kernel in QEMU
 
 With the kernel compiled, you can now boot it in QEMU. A successful compilation produces the **Kernel Core** (`zImage`), **Kernel Modules**, and a **Device Tree Blob** (`.dtb`). The device tree is a data structure that describes the system's hardware to the kernel.
 
-```ini
-qemu-system-arm -M versatilepb -kernel build/arch/arm/boot/zImage -dtb build/arch/arm/boot/dts/arm/versatile-pb.dtb -serial stdio -append "serial=ttyAMA0"
+```bash
+qemu-system-arm -M versatilepb -kernel build/arch/arm/boot/zImage -dtb build/arch/arm/boot/dts/arm/versatile-pb.dtb -serial stdio -append "console=ttyAMA0"
 ```
 
 - `-M versatilepb`: Specifies the target machine/board to emulate.
 - `-kernel`: Provides the path to the compressed kernel image.
 - `-dtb`: Provides the path to the device tree binary.
 - `-serial stdio`: Redirects the guest's serial output to the host's standard I/O.
-- `-append`: Passes boot arguments to the kernel.
+- `-append`: Passes boot arguments to the kernel. `console=ttyAMA0` sends its messages to the serial port.
 
 The kernel will boot but will eventually panic because it cannot find a root filesystem or an `init` process to run.
 
 ### Create an Initial Root Filesystem (initrd)
 
-Now, let's create an initial RAM disk (`initrd`) containing a simple `init` program. We'll use the `hello_arm.out` binary from Step 3 as our init process.
+Now, let's create an initial RAM disk (`initrd`) containing a simple `init` program. We'll use the `hello_arm.out` binary from [Testing the Cross-compiler](#testing-the-cross-compiler) as our init process.
 
-```text
+```bash
 # In the directory containing the 'rootfs' folder
 cp hello_arm.out rootfs/init
 ```
@@ -260,51 +261,49 @@ cd ..
 ```
 
 - This command finds all files, pipes them to `cpio` to create an archive, and then compresses it with `gzip`.
-- `-print0` to remove `\n` after print to print them in one line and the end is `\0` not `\n`
+- `-print0` ends every file name with `\0` instead of a new line, and `--null` tells `cpio` to expect that, so names with spaces are safe.
 
-### Run Qemu with the Kernel and Initrd
+### Run QEMU with the Kernel and initrd
 
 An `initrd` is a temporary, RAM-based root filesystem used during the early boot process before the real root filesystem is mounted.
 
-```ini
+```bash
 qemu-system-arm -M versatilepb \
 -kernel ./linux-X.Y.Z/build/arch/arm/boot/zImage \
 -dtb ./linux-X.Y.Z/build/arch/arm/boot/dts/arm/versatile-pb.dtb \
 -initrd ./rootfs.cpio.gz \
 -serial stdio \
--append "root=/dev/mem serial=ttyAMA0"
+-append "console=ttyAMA0"
 ```
 
 - `-initrd`: Specifies the path to the initial RAM disk.
-- `-append "root=/dev/mem..."`: Tells the kernel that the root filesystem is in RAM.
+- No `root=` argument is needed: the kernel unpacks the archive into a filesystem in RAM and runs the `/init` it finds there.
 
-### Add a Minimal Shell with Busybox
+### Add a Minimal Shell with BusyBox
 
 Our `init` process is just an infinite loop. To get a usable shell, we'll use **BusyBox**, which combines many common Unix utilities into a single, small executable.
 
-**a. Download and Extract BusyBox:** Go to the [BusyBox website](https://busybox.net/ "null"), download the latest version, and extract it.
+**a. Download and Extract BusyBox:** Go to the [BusyBox website](https://busybox.net/), download the latest version, and extract it.
 
-```text
+```bash
 tar xvf busybox-1.36.1.tar.bz2
 cd busybox-1.36.1
 ```
 
 **b. Configure and Compile BusyBox:** We need to configure BusyBox to be compiled as a static binary. This includes all required libraries, so it has no external dependencies.
 
-```ini
+```bash
 # Generate a default configuration
 make ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- defconfig
 
 # Open the menu to enable static linking
 make ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- menuconfig
 ```
-**Note:** form this `menuconfig` you should make busy box build as static library from `setting` --> `build static library (no shared library)`
-
 In the configuration menu, navigate to `Settings` -> `Build Options` and enable `Build static binary (no shared libs)`. Save and exit.
 
 Now, compile and install BusyBox:
 
-```ini
+```bash
 make ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- -j$(nproc)
 # If you face build errors, try disabling networking features (like TC) via menuconfig.
 make ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- install
@@ -342,7 +341,6 @@ echo -e "\nHello from the init process\n"
 
 mount -tproc none /proc
 mount -tsysfs none /sys
-mknod -m660 /dev/mem c 1 1
 
 exec /bin/sh
 ```
@@ -359,13 +357,13 @@ cd ..
 
 You now have a kernel and a root filesystem with a working shell. Boot it with QEMU:
 
-```ini
+```bash
 qemu-system-arm -M versatilepb \
 -kernel ./linux-X.Y.Z/build/arch/arm/boot/zImage \
 -dtb ./linux-X.Y.Z/build/arch/arm/boot/dts/arm/versatile-pb.dtb \
 -initrd ./rootfs.cpio.gz \
 -serial stdio \
--append "root=/dev/mem serial=ttyAMA0"
+-append "console=ttyAMA0"
 ```
 
 Congratulations! You should see your "Hello" message followed by a shell prompt (`/ #`). You have successfully built and booted your own minimal Linux distribution.
@@ -378,7 +376,7 @@ The `initrd` method is great for testing, but it's temporary. To simulate a real
 
 First, we create a raw disk image file, format it with an `ext2` filesystem, and copy our `rootfs` contents into it.
 
-```ini
+```bash
 # Create an empty 256MB disk image
 dd if=/dev/zero of=rootfs.ext2 bs=1M count=256
 
@@ -389,7 +387,7 @@ mkfs.ext2 rootfs.ext2
 mkdir temp_mount
 sudo mount rootfs.ext2 temp_mount
 
-# Copy the contents of our rootfs (built in step 10) into the image
+# Copy the contents of our rootfs into the image
 sudo cp -r rootfs/* temp_mount/
 
 # Unmount the image
@@ -400,15 +398,15 @@ sudo umount temp_mount
 
 Go back to your kernel source directory (`linux-X.Y.Z`) and run `menuconfig` to enable the necessary drivers.
 
-```ini
+```bash
 make O=./build/ ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- menuconfig
 ```
 
-Enable the following options (press `Y` for built-in `[*]` or `M` for module `<*>`).
+Enable the following options by pressing `Y`, which builds them into the kernel (`[*]` or `<*>`). Don't use `M` (`<M>`) here: a module lives on the disk, and the kernel needs these drivers to read that disk.
 
 - `Device Drivers --->`
 
-    - `Generic Driver Options --->` (**optional**)
+    - `Generic Driver Options --->` (fills `/dev`, which is empty in our image)
 
         - `[*] Maintain a devtmpfs filesystem to mount at /dev`
 
@@ -439,24 +437,30 @@ Save your new configuration and exit.
 
 Since the configuration has changed, you must re-compile the kernel.
 
-```ini
+```bash
 time make -j$(nproc) O=./build/ ARCH=arm CROSS_COMPILE=arm-linux-gnueabi-
 ```
 
-### Before Build and Avoid Erro
+### Add a Startup Script
+
+With a disk image, BusyBox's own `init` starts the system, and it runs `/etc/init.d/rcS` at boot. Mount the image again and create that script:
 
 ```bash
 sudo mount rootfs.ext2 temp_mount
-mkdir -p temp_mount/etc/init.d/
+sudo mkdir -p temp_mount/etc/init.d/
 sudo nvim temp_mount/etc/init.d/rcS
-# and paste this code
+```
+
+Paste this code into it:
+
+```bash
 #!/bin/sh
 echo -e "\nHello From My Simple Distro\n"
 
 mount -tproc none /proc
 mount -tsysfs none /sys
-mknod -m660 /dev/mem c 1 1
 
+# Myshell stands for a program of your own that you copied into the image
 echo "Running /bin/Myshell..."
 /bin/Myshell
 ret=$?
@@ -464,8 +468,11 @@ echo "Myshell exited with code $ret"
 
 echo "Falling back to /bin/sh..."
 exec /bin/sh
+```
 
-# make it exautabel
+Make it executable and unmount the image:
+
+```bash
 sudo chmod +x temp_mount/etc/init.d/rcS
 sudo umount temp_mount
 ```
@@ -473,7 +480,7 @@ sudo umount temp_mount
 
 Now, run QEMU, telling it to use your `rootfs.ext2` image as a SCSI hard drive.
 
-```ini
+```bash
 qemu-system-arm -M versatilepb -m 256M -serial stdio \
   -kernel linux-6.17/build/arch/arm/boot/zImage \
   -dtb linux-6.17/build/arch/arm/boot/dts/arm/versatile-pb.dtb \
@@ -500,19 +507,19 @@ While building each component manually is a great learning experience, it can be
 
 ### Download and Extract Buildroot
 
-First, download the latest version of Buildroot from the [official website](https://buildroot.org/download.html "null"). Then, extract the archive.
+First, download the latest version of Buildroot from the [official website](https://buildroot.org/download.html). Then, extract the archive.
 
-```text
+```bash
 # Replace with the version you downloaded
 tar xvf buildroot-2024.02.2.tar.gz
 cd buildroot-2024.02.2
 ```
 
-### Configure Buildroot for Qemu Arm Versatile
+### Configure Buildroot for QEMU ARM Versatile
 
 Buildroot comes with many default configurations for common boards. We can use the one for our QEMU target.
 
-```text
+```bash
 # This sets up a complete configuration for the ARM Versatile PB board
 make qemu_arm_versatile_defconfig
 ```
@@ -534,16 +541,16 @@ You can optionally run `make menuconfig` to customize the system further, such a
 
 Now, run the `make` command. Buildroot will automatically download all source code, compile it, and place the final images in the `output/images` directory.
 
-```text
+```bash
 # This process can take a long time, especially on the first run
 make
 ```
 
-### Run the Buildroot-generated System in Qemu
+### Run the Buildroot-generated System in QEMU
 
 After the build is complete, you will find all the necessary files (`zImage`, `.dtb`, `rootfs.ext2`) in the `output/images` directory. You can run the system with a single command provided by Buildroot.
 
-```ini
+```bash
 # Note: This command must be run from the Buildroot source directory
 qemu-system-arm \
     -M versatilepb \
@@ -558,7 +565,7 @@ qemu-system-arm \
 
 The system will boot, and the default login is `root` with no password. This method is much faster for creating a functional Linux system and is widely used in professional embedded systems development.
 
-## Method 4: Building a Minimal X86_64 Distro (manual)
+## Building a Minimal x86_64 Distro (Manual)
 
 The same principles for building an ARM distro can be applied to build one for your native `x86_64` architecture. This process does not require a cross-compiler, as you are compiling for your host machine's architecture.
 
@@ -566,7 +573,7 @@ The same principles for building an ARM distro can be applied to build one for y
 
 First, create a file that will act as the virtual hard drive.
 
-```ini
+```bash
 # Create a 128MB virtual disk image
 dd if=/dev/zero of=disk.img bs=1M count=128
 ```
@@ -586,7 +593,7 @@ losetup -a | grep disk.img
 
 Use `fdisk` to create a partition table on the loop device.
 
-```text
+```bash
 # Replace /dev/loopX with your actual loop device (e.g., /dev/loop0)
 sudo fdisk /dev/loopX
 ```
@@ -606,7 +613,7 @@ Inside `fdisk`, create a new primary partition:
 
 **Important:** You must refresh the loop device to make the kernel see the new partition.
 
-```text
+```bash
 # Detach the loop device
 sudo losetup -d /dev/loopX
 # Re-attach it, and -P will now create /dev/loopXp1
@@ -615,7 +622,7 @@ sudo losetup -fP disk.img
 
 Now, format the new partition (`p1`) with an `ext2` filesystem.
 
-```text
+```bash
 # Make sure to format the partition (e.g., /dev/loop0p1), not the whole device
 sudo mkfs.ext2 /dev/loopXp1
 ```
@@ -624,7 +631,7 @@ sudo mkfs.ext2 /dev/loopXp1
 
 Create a mount point and mount the partition.
 
-```text
+```bash
 mkdir ./my_new_rootfs_mp
 sudo mount /dev/loopXp1 ./my_new_rootfs_mp
 ```
@@ -633,8 +640,8 @@ sudo mount /dev/loopXp1 ./my_new_rootfs_mp
 
 Download and compile the kernel, just as before, but this time without `ARCH` or `CROSS_COMPILE`.
 
-```ini
-wget [https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.17.tar.xz](https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.17.tar.xz)
+```bash
+wget https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.17.tar.xz
 tar -xf linux-6.17.tar.xz
 cd linux-6.17
 
@@ -647,29 +654,36 @@ make O=./x86_build menuconfig
 
 # Compile the kernel
 time make -j$(nproc) O=./x86_build
+
+# Go back to the folder that holds disk.img
+cd ..
 ```
 
-The resulting kernel will be at `arch/x86/boot/bzImage`.
+The resulting kernel will be at `linux-6.17/x86_build/arch/x86/boot/bzImage`.
 
-### Create the Minimal Rootfs with Busybox
+### Create the Minimal Rootfs with BusyBox
 
 **a. Create the directory structure:**
 
 ```bash
+# The new filesystem belongs to root, so writing to it needs sudo
 cd ./my_new_rootfs_mp
-mkdir -p {bin,sbin,etc,proc,sys,usr/bin,usr/sbin,dev}
+sudo mkdir -p {bin,sbin,etc,proc,sys,usr/bin,usr/sbin,dev}
 cd ..
 ```
 
 **b. Download, compile, and install BusyBox:**
 
-```ini
-wget [https://busybox.net/downloads/busybox-1.36.1.tar.bz2](https://busybox.net/downloads/busybox-1.36.1.tar.bz2)
+```bash
+wget https://busybox.net/downloads/busybox-1.36.1.tar.bz2
 tar -xf busybox-1.36.1.tar.bz2
 cd busybox-1.36.1
 
-# if there is build file before that you should do
+# If you built BusyBox in this folder before, clean it first
 make mrproper
+
+# BusyBox needs the output folder to exist
+mkdir -p x86_build
 
 # Create default config (for x86)
 make O=./x86_build defconfig
@@ -681,7 +695,8 @@ make O=./x86_build menuconfig
 # Compile and install BusyBox into your mounted filesystem
 make O=./x86_build -j$(nproc)
 
-make O=./x86_build CONFIG_PREFIX=../../x86_file_system install
+sudo make O=./x86_build CONFIG_PREFIX=../../my_new_rootfs_mp install
+cd ..
 ```
 
 ### Create Essential Device Nodes
@@ -689,19 +704,23 @@ make O=./x86_build CONFIG_PREFIX=../../x86_file_system install
 Go into your new rootfs's `dev` directory and create the `console` and `null` devices.
 
 ```bash
-cd x86_file_system/dev
+cd my_new_rootfs_mp/dev
 sudo mknod -m 622 console c 5 1
 sudo mknod -m 666 null c 1 3
 ```
 
-### Create an Init Script (optional)
+### Create an Init Script (Optional)
 
 BusyBox provides a default `/sbin/init`, but you can create your own.
 
 ```bash
 # Go to the sbin directory
 cd ../sbin
-cat > init << 'EOF'
+
+# init is a link to BusyBox itself. Remove it first, or the script would overwrite BusyBox
+sudo rm init
+
+sudo tee init > /dev/null << 'EOF'
 #!/bin/sh
 mount -t proc none /proc
 mount -t sysfs none /sys
@@ -712,11 +731,11 @@ exec /bin/sh
 EOF
 
 # Make it executable
-chmod +x init
+sudo chmod +x init
 cd ../..
 ```
 
-### Unmount and Run with Qemu (x86)
+### Unmount and Run with QEMU (x86)
 
 First, unmount the filesystem and detach the loop device.
 
@@ -733,9 +752,9 @@ sudo apt install qemu-system-x86
 
 Finally, run your new x86_64 distro!
 
-```ini
+```bash
 qemu-system-x86_64 \
-    -kernel linux-6.17/arch/x86/boot/bzImage \
+    -kernel linux-6.17/x86_build/arch/x86/boot/bzImage \
     -drive file=disk.img,format=raw,if=virtio \
     -append "root=/dev/vda1 rw console=ttyS0" \
     -nographic

@@ -20,13 +20,15 @@ Git is a **free and open-source, distributed version control system (VCS)** desi
 
 Git provides two primary benefits that are essential for any development workflow:
 
-1. **Version Control:** * It allows you to save "snapshots" of your project at different stages. If a new update breaks your code, you can easily roll back to a previous working version.
+1. **Version Control:**
+
+    - It allows you to save "snapshots" of your project at different stages. If a new update breaks your code, you can easily roll back to a previous working version.
 
 2. **Tracing Changes:**
 
     - Git keeps a detailed log of every change made to the files. You can see exactly what was changed, when it happened, and why (through commit messages).
 
-## The "local" Limitation
+## The "Local" Limitation
 
 While Git is powerful, it has one significant drawback when used in isolation:
 

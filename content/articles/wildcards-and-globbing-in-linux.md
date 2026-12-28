@@ -44,13 +44,13 @@ Commands never see wildcards — they only receive expanded filenames.
 Example confusion:
 
 ```bash
-ls .*txt        # glob
-ls | grep .*txt # regex
+ls .*txt           # glob
+ls | grep '.*txt'  # regex
 ```
 
 ## Expansion order (important)
 
-Shell expansion happens in a defined order: brace expansion `{}` → tilde expansion `~` → parameter expansion `$VAR` → command substitution `$( )` → pathname expansion (globbing) → quote removal. This affects correctness and safety.
+Shell expansion happens in a defined order: brace expansion `{}` → tilde expansion `~` → parameter expansion `$VAR` → command substitution `$( )` → word splitting → pathname expansion (globbing) → quote removal. This affects correctness and safety.
 
 ## Types of wildcards
 
@@ -111,11 +111,11 @@ shopt -s extglob
 *@(jpg|png)
 ```
 
-Requires Bash or Zsh.
+`shopt` is Bash. In Zsh, run `setopt ksh_glob` to use the same patterns.
 
 ## Hidden files and dotfiles
 
-`*` does NOT match `.hidden`. `.*` matches dotfiles, but also `.` and `..`.
+`*` does NOT match `.hidden`. `.*` matches dotfiles, but before Bash 5.2 also `.` and `..`.
 
 Safe pattern:
 
@@ -155,7 +155,7 @@ echo rm *.log
 
 | Use Case                | Wildcards | find |
 | ------------------------ | --------- | ---- |
-| Recursive                | No        | Yes  |
+| Recursive                | Only with `**` | Yes  |
 | Size / time filters      | No        | Yes  |
 | Performance (small dirs) | Yes       | No   |
 
@@ -228,7 +228,9 @@ rm /var/log/*.{1,old}
 mkdir -p app/{src,bin,docs,tests}
 
 # Batch rename preview
-echo mv *.jpeg *.jpg
+for f in *.jpeg; do
+    echo mv -- "$f" "${f%.jpeg}.jpg"
+done
 ```
 
 ## Common mistakes
@@ -253,7 +255,7 @@ Advanced:
 
 ```bash
 shopt -s globstar extglob
-ls **/*.!(*.tmp)
+ls -d **/!(*.tmp)
 ```
 
 Understanding globbing gives you precision, safety, and speed at the command line.

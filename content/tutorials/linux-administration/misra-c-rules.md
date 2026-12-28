@@ -1,6 +1,9 @@
 ---
-title: Misra-c Guidelines Detailed Cheat Sheet
-description: 'MISRA-C is widely used in:'
+title: 'MISRA C Guidelines: Detailed Cheat Sheet'
+description: >-
+  The MISRA C rules that come up most in embedded and safety-critical code,
+  with short examples of what to avoid, what to write instead, and the reason
+  behind each one.
 order: 902
 tags:
   - linux
@@ -12,7 +15,7 @@ author: abdallah-shehawey
 
 ---
 
-## What is Misra-c?
+## What is MISRA C?
 
 **MISRA-C (Motor Industry Software Reliability Association)** is a set of coding guidelines designed to:
 
@@ -38,33 +41,36 @@ MISRA-C is widely used in:
 
 ---
 
-## Common Misra-c Versions
+## Common MISRA C Versions
 
 - MISRA-C:2004
 
 - MISRA-C:2012 (most used in industry)
 
-- MISRA-C:2023 (latest)
+- MISRA-C:2023
+
+- MISRA-C:2025 (latest)
 
 
 ---
 
-# Core Misra-c Rules (most Famous & Practical)
+## Core MISRA C Rules (Most Famous & Practical)
 
 ---
 
-## No Implicit Type Conversion
+### No Implicit Type Conversion
 
 ❌ Not recommended:
 
-```ini
-uint8_t x = 300;
+```c
+uint8_t x = 300;   /* silently becomes 44 */
 ```
 
 ✅ Recommended:
 
-```ini
-uint8_t x = (uint8_t)300;
+```c
+uint16_t x = 300U;                    /* a type that can hold the value */
+uint8_t low = (uint8_t)(x & 0xFFU);   /* narrowed on purpose, and visibly */
 ```
 
 **Reason:**
@@ -78,17 +84,17 @@ uint8_t x = (uint8_t)300;
 
 ---
 
-## Use Fixed-width Integer Types
+### Use Fixed-width Integer Types
 
 ❌ Not recommended:
 
-```text
+```c
 int x;
 ```
 
 ✅ Recommended:
 
-```text
+```c
 uint32_t x;
 ```
 
@@ -101,18 +107,18 @@ uint32_t x;
 
 ---
 
-## All Variables Must be Initialized
+### All Variables Must be Initialized
 
 ❌
 
-```text
+```c
 int x;
 if (x > 5)
 ```
 
 ✅
 
-```ini
+```c
 int x = 0;
 ```
 
@@ -123,11 +129,11 @@ int x = 0;
 
 ---
 
-## No Use of Undefined Behavior
+### No Use of Undefined Behavior
 
 Examples of forbidden behavior:
 
-```ini
+```c
 int x = 10 / 0;        // division by zero
 *p = 5;                // NULL pointer dereference
 x = i++ + i++;         // multiple side effects
@@ -140,17 +146,17 @@ x = i++ + i++;         // multiple side effects
 
 ---
 
-## Avoid Multiple Side Effects in One Expression
+### Avoid Multiple Side Effects in One Expression
 
 ❌
 
-```ini
+```c
 a = i++ + i++;
 ```
 
 ✅
 
-```ini
+```c
 i++;
 a = i;
 i++;
@@ -159,11 +165,11 @@ a += i;
 
 ---
 
-## Always Use Braces `{}`
+### Always Use Braces `{}`
 
 ❌
 
-```text
+```c
 if (x > 0)
     y++;
     z++;
@@ -171,7 +177,7 @@ if (x > 0)
 
 ✅
 
-```text
+```c
 if (x > 0)
 {
     y++;
@@ -185,9 +191,9 @@ if (x > 0)
 
 ---
 
-## Every `if` Must Have an `else` (recommended)
+### Every `if` Must Have an `else` (Recommended)
 
-```ini
+```c
 if (status == OK)
 {
     handle_ok();
@@ -198,11 +204,13 @@ else
 }
 ```
 
+The MISRA rule itself covers `if … else if` chains, which must end with an `else`. Many teams apply it to every `if`.
+
 ---
 
-## Every `switch` Must Have a `default`
+### Every `switch` Must Have a `default`
 
-```text
+```c
 switch (state)
 {
     case INIT:
@@ -223,11 +231,11 @@ switch (state)
 
 ---
 
-## No `goto` Statement
+### No `goto` Statement
 
 ❌
 
-```text
+```c
 goto error;
 ```
 
@@ -240,18 +248,18 @@ goto error;
 
 ---
 
-## No Dynamic Memory Allocation
+### No Dynamic Memory Allocation
 
 ❌
 
-```text
+```c
 malloc();
 free();
 ```
 
 ✅
 
-```text
+```c
 static uint8_t buffer[128];
 ```
 
@@ -264,7 +272,7 @@ static uint8_t buffer[128];
 
 ---
 
-## No Recursion
+### No Recursion
 
 ❌
 
@@ -284,18 +292,18 @@ void func(void)
 
 ---
 
-## One Return Statement Per Function
+### One Return Statement Per Function
 
 ❌
 
-```text
+```c
 if (x) return 1;
 return 0;
 ```
 
 ✅
 
-```ini
+```c
 int ret = 0;
 
 if (x)
@@ -308,11 +316,11 @@ return ret;
 
 ---
 
-## Function Prototypes are Mandatory
+### Function Prototypes are Mandatory
 
 ❌
 
-```text
+```c
 func();
 ```
 
@@ -324,17 +332,17 @@ void func(void);
 
 ---
 
-## No Magic Numbers
+### No Magic Numbers
 
 ❌
 
-```text
+```c
 if (speed > 120)
 ```
 
 ✅
 
-```text
+```c
 #define MAX_SPEED 120U
 
 if (speed > MAX_SPEED)
@@ -342,17 +350,17 @@ if (speed > MAX_SPEED)
 
 ---
 
-## Explicit Boolean Expressions
+### Explicit Boolean Expressions
 
 ❌
 
-```text
+```c
 if (x)
 ```
 
 ✅
 
-```ini
+```c
 if (x != 0U)
 ```
 
@@ -365,9 +373,9 @@ if (x != 0U)
 
 ---
 
-## Use `const` Whenever Possible
+### Use `const` Whenever Possible
 
-```ini
+```c
 const uint32_t MAX_SIZE = 64U;
 ```
 
@@ -380,7 +388,7 @@ const uint32_t MAX_SIZE = 64U;
 
 ---
 
-## Proper Use of `volatile`
+### Proper Use of `volatile`
 
 Used for:
 
@@ -389,35 +397,35 @@ Used for:
 - ISR-shared variables
 
 
-```ini
+```c
 volatile uint32_t * const GPIO_ODR = (uint32_t *)0x40020014;
 ```
 
 ---
 
-## Pointer Arithmetic is Restricted
+### Pointer Arithmetic is Restricted
 
 ❌
 
-```ini
+```c
 ptr = ptr + 5;
 ```
 
 ✅
 
-```ini
+```c
 ptr = &array[5];
 ```
 
 ---
 
-## No Implicit Function Declarations
+### No Implicit Function Declarations
 
 All functions must be declared before use.
 
 ---
 
-## Header Files Rules
+### Header Files Rules
 
 - Header files contain **declarations only**
 
@@ -437,23 +445,32 @@ void GPIO_Init(void);
 
 ---
 
-## Avoid Macro Side Effects
+### Avoid Macro Side Effects
 
 ❌
 
-```text
+```c
 #define SQR(x) x*x
 ```
 
 ✅
 
-```text
+```c
 #define SQR(x) ((x) * (x))
+```
+
+The parentheses fix the precedence, but the macro still evaluates `x` twice, so `SQR(i++)` is undefined behavior. A function has no such problem:
+
+```c
+static inline uint32_t sqr(uint32_t x)
+{
+    return x * x;
+}
 ```
 
 ---
 
-## Use Standard Library Carefully
+### Use Standard Library Carefully
 
 Some standard library functions are restricted or forbidden:
 
@@ -466,11 +483,11 @@ Preferred safer alternatives or custom drivers.
 
 ---
 
-## No Mixing Signed and Unsigned Types
+### No Mixing Signed and Unsigned Types
 
 ❌
 
-```text
+```c
 uint32_t a;
 int32_t b;
 if (a > b)
@@ -478,13 +495,14 @@ if (a > b)
 
 ✅
 
-```text
-if (a > (uint32_t)b)
+```c
+/* A negative b would become a huge unsigned number, so test it first */
+if ((b < 0) || (a > (uint32_t)b))
 ```
 
 ---
 
-## Limit Scope of Variables
+### Limit Scope of Variables
 
 ```c
 void func(void)
@@ -495,7 +513,7 @@ void func(void)
 
 ---
 
-## Use Enumerations Carefully
+### Use Enumerations Carefully
 
 - Do not assume enum size
 
@@ -504,7 +522,7 @@ void func(void)
 
 ---
 
-# Rule Classification
+## Rule Classification
 
 |Type|Meaning|
 |---|---|
@@ -514,7 +532,7 @@ void func(void)
 
 ---
 
-# Important Industry Note
+## Important Industry Note
 
 ✔ No real project follows MISRA 100%
 ✔ Violations must be documented using:
@@ -525,7 +543,7 @@ This is completely normal in industry.
 
 ---
 
-# Final Summary
+## Final Summary
 
 MISRA-C is not about making code longer.
 

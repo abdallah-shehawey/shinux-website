@@ -10,7 +10,7 @@ author: abdallah-shehawey
 A guide explaining the fundamental concepts of Bash scripting.
 
 ---
-### Environment Setup: Jupyter Notebook
+## Environment Setup: Jupyter Notebook
 
 To run Bash commands interactively in a notebook environment, you can install Jupyter and the bash_kernel.
 
@@ -33,7 +33,7 @@ To run Bash commands interactively in a notebook environment, you can install Ju
     ```
 
 ---
-### Shebang
+## Shebang
 
 Before anything else, you should start your script with a **Shebang**. This line tells the system which interpreter to use to execute the file.
 
@@ -44,23 +44,23 @@ For example, to use Bash:
 ```
 
 ---
-### Defining Variables
+## Defining Variables
 
 **Local Variable** A variable that is only available within the script where it is defined.
 
-```ini
+```bash
 VAR="Value"
 ```
 
 **Global Variable** To make a variable available to any sub-shells or child processes, you must `export` it.
 
-```ini
+```bash
 export VAR="Value"
 ```
 
 **Using `declare`** You can use the `declare` command to explicitly state the type of variable or set attributes.
 
-```ini
+```bash
 # Integer value: Forces the variable to be treated as a number
 declare -i num=16
 # num="text"                  # This would be treated as 0 because it expects an integer
@@ -93,7 +93,7 @@ declare -p names              # Useful for debugging to see array content
 ```
 
 ---
-### Running a Bash Script
+## Running a Bash Script
 
 There are three common ways to execute a Bash script:
 
@@ -120,19 +120,19 @@ There are three common ways to execute a Bash script:
     ```
 
 ---
-### User Input
+## User Input
 
 You can get input from the user with the `read` command.
 
 **Reading Input** The `-p` flag is used to display a prompt message without a newline. The `-s` flag makes the input silent (for passwords), and `-r` prevents backslash interpretation.
 
-```text
+```bash
 read -rp "Please enter your name: " user_name
 ```
 
 **Printing Output** Use the `echo` command to print the variable's value. You must prefix the variable name with a `$`.
 
-```text
+```bash
 # Print just the variable
 echo $user_name
 
@@ -141,13 +141,13 @@ echo "Hello, $user_name!"
 ```
 
 ---
-### Command-line Arguments
+## Command-line Arguments
 
 You can pass arguments to your script when you run it from the command line.
 
 For example:
 
-```text
+```bash
 ./your_script.sh argument1 "argument 2"
 ```
 
@@ -182,7 +182,7 @@ Inside the script, you can access these arguments using special variables:
     ```
 
 ---
-### Quoting
+## Quoting
 
 The difference between single and double quotes is very important in Bash.
 
@@ -217,11 +217,11 @@ The difference between single and double quotes is very important in Bash.
     ```
 
 ---
-### Word Splitting
+## Word Splitting
 
 When a variable contains spaces and is used without quotes, Bash performs "word splitting" and treats each word as a separate argument.
 
-```ini
+```bash
 VARA=Hello
 VARB="Hello There"
 
@@ -236,11 +236,11 @@ mkdir "$VARB" # This creates one directory named "Hello There"
 ```
 
 ---
-### Arithmetic Operations
+## Arithmetic Operations
 
 To perform math in Bash, use the `$((...))` arithmetic expansion syntax.
 
-```ini
+```bash
 x=10
 y=5
 
@@ -282,11 +282,11 @@ echo $num ^ 4 | bc  # using bc
 ```
 
 ---
-### Conditional Statements
+## Conditional Statements
 
 There are two main ways to handle conditions in Bash: `if` statements and `case` statements.
 
-#### `if` Statements
+### `if` Statements
 
 The `if` statement allows you to execute code based on a condition.
 
@@ -330,12 +330,12 @@ Bash provides two primary ways to evaluate test expressions: `[ ]` (single brack
 
 - **Double Brackets `[[ ]]`**
 
-    - **Usage:** An enhanced test command specific to Bash.
+    - **Usage:** An enhanced test command in Bash, Zsh, and Ksh. Plain `sh` does not have it.
 
-    - **Features:** Prevents word splitting and globbing, supports additional operators like pattern matching (`=~`), and allows logical operators like `&&` and `||` inside.
+    - **Features:** Prevents word splitting and globbing, matches patterns (`==`) and regular expressions (`=~`), and allows logical operators like `&&` and `||` inside.
 
 ---
-#### Logical Operators & Compound Commands
+### Logical Operators & Compound Commands
 
 You can use logical operators to combine commands or test results.
 
@@ -368,11 +368,11 @@ false || echo "False"
 
 ```
 
-#### The `test` Command
+### The `test` Command
 
 The `test` command is functionally equivalent to `[ ]`. It checks file types and compares values.
 
-```text
+```bash
 # Check if a file exists
 test -f /etc/hosts; echo $?
 
@@ -428,8 +428,8 @@ fi
 |`=`|Equal to|`[ ]` and `[[ ]]`|
 |`==`|Equal to (preferred in `[[ ]]`)|`[ ]` and `[[ ]]`|
 |`!=`|Not equal to|`[ ]` and `[[ ]]`|
-|`<`|Less than (ASCII sort order)|`[[ ]]` only|
-|`>`|Greater than (ASCII sort order)|`[[ ]]` only|
+|`<`|Sorts before (alphabetical order)|`[[ ]]`, or `\<` in `[ ]`|
+|`>`|Sorts after (alphabetical order)|`[[ ]]`, or `\>` in `[ ]`|
 
 **Example: String Comparisons**
 
@@ -528,7 +528,7 @@ The special variable `$?` always holds the exit status of the _last executed com
 
 **Example:**
 
-```text
+```bash
 if [[ -f file.txt ]]; then
     echo "The file exists on your system."
     mkdir -p hello_there # This will have an exit status of 0 if it runs well
@@ -537,7 +537,8 @@ else
     exit 2 # Explicitly exit with an error code
 fi
 
-# Now, check the exit status of the last command (either mkdir or the script itself if it exited)
+# If the file was missing, the script already stopped at `exit 2`.
+# If we reach this line, `$?` holds the exit status of mkdir.
 if [[ $? -eq 0 ]]; then
     echo "The program finished successfully."
 else
@@ -548,13 +549,13 @@ fi
 > **Note:** The `[` command is an actual program (or shell builtin). You can learn more about its options by running `man [` in your terminal.
 
 ---
-#### `case` Statements
+### `case` Statements
 
 The `case` statement is a cleaner way to write multiple `if`/`elif`/`else` conditions when you are checking a single variable against a series of different values (patterns).
 
 **Syntax:**
 
-```text
+```bash
 case $VARIABLE in
     pattern1)
         # commands to execute if VARIABLE matches pattern1
@@ -635,11 +636,11 @@ esac
 ```
 
 ---
-### Loops
+## Loops
 
 Loops allow you to execute a block of code multiple times. Bash supports `for`, `while`, and `until` loops.
 
-#### `for` Loops
+### `for` Loops
 
 A `for` loop is used to iterate over a list of items and perform a given set of commands.
 
@@ -666,7 +667,7 @@ done
 
 **Syntax 2: C-style `for` loop**
 
-```text
+```bash
 for (( INITIALIZATION; CONDITION; INCREMENT ))
 do
     # commands to execute
@@ -685,13 +686,13 @@ do
 done
 ```
 
-#### `while` Loops
+### `while` Loops
 
 A `while` loop executes a block of code as long as a given condition is true.
 
 **Syntax:**
 
-```text
+```bash
 while [[ condition ]]
 do
     # commands to execute
@@ -711,13 +712,13 @@ do
 done
 ```
 
-#### `until` Loops
+### `until` Loops
 
 An `until` loop is the opposite of a `while` loop. It executes a block of code as long as a given condition is false.
 
 **Syntax:**
 
-```text
+```bash
 until [[ condition ]]
 do
     # commands to execute
@@ -737,7 +738,7 @@ do
 done
 ```
 
-#### Loop Control (`break` and `continue`)
+### Loop Control (`break` and `continue`)
 
 You can control the flow of your loops with the `break` and `continue` statements.
 
@@ -763,7 +764,7 @@ done
 ```
 
 ---
-### Functions
+## Functions
 
 Functions allow you to group a set of commands together, give them a name, and then run them from other places in your script. This helps make your scripts more organized, reusable, and easier to read.
 
@@ -773,7 +774,7 @@ There are two common ways to define a function.
 
 **Syntax 1:**
 
-```text
+```bash
 function function_name {
     # commands
 }
@@ -781,7 +782,7 @@ function function_name {
 
 **Syntax 2 (more common):**
 
-```text
+```bash
 function_name() {
     # commands
 }
@@ -793,7 +794,7 @@ function_name() {
 
 To run the code inside a function, you simply call it by its name.
 
-```text
+```bash
 function_name
 ```
 

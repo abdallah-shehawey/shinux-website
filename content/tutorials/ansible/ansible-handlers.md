@@ -3,7 +3,7 @@ title: Ansible Handlers Guide
 description: >-
   A comprehensive guide to understanding and using Handlers in Ansible. This
   document covers basic usage, multiple triggers, and advanced control
-  techniques like listen and flushhandlers.
+  techniques like listen and flush_handlers.
 order: 10
 tags:
   - devops
@@ -24,7 +24,7 @@ Handlers are **special tasks** that only run when they are triggered by another 
 
 **Common Use Case:** Restarting a service (like Nginx or SSH) only when the configuration file has been updated.
 
-## Part 1: Basic Usage (the Nginx Example)
+## Part 1: Basic Usage (The Nginx Example)
 
 This is the most classic example. We copy a config file, and if it changes, we restart the web server.
 
@@ -50,7 +50,7 @@ This is the most classic example. We copy a config file, and if it changes, we r
 
 1. **`notify: Restart nginx`**
 
-    - This line tells Ansible: "If this copy task actually changes the file on the remote server, verify the handler named 'Restart nginx' needs to run."
+    - This line tells Ansible: "If this copy task actually changes the file on the remote server, run the handler named 'Restart nginx' at the end of the play."
 
     - If the file on the server is already identical to `src`, Ansible returns "OK" (Green), and the handler is **NOT** notified.
 
@@ -66,7 +66,7 @@ This is the most classic example. We copy a config file, and if it changes, we r
 
     - **`state: restarted`**: Stops and starts the service. This is preferred over `started` for config changes because `started` won't do anything if the service is already running.
 
-## Part 2: Multiple Handlers (chaining Triggers)
+## Part 2: Multiple Handlers (Chaining Triggers)
 
 Sometimes, one change requires multiple actions (e.g., restarting the app AND reloading the system daemon).
 
@@ -75,22 +75,23 @@ Sometimes, one change requires multiple actions (e.g., restarting the app AND re
   hosts: all
   become: true
   tasks:
-    - name: Copy file
+    - name: Copy the service's unit file
       copy:
-        src: example.conf
-        dest: /etc/example.conf
+        src: example.service
+        dest: /etc/systemd/system/example.service
       notify:
-        - Restart example service  # Trigger 1
-        - Reload systemd           # Trigger 2
+        - Reload systemd           # Trigger 1
+        - Restart example service  # Trigger 2
 
   handlers:
+    - name: Reload systemd
+      systemd:
+        daemon_reload: true
+
     - name: Restart example service
       service:
         name: example
         state: restarted
-
-    - name: Reload systemd
-      command: systemctl daemon-reexec
 ```
 
 ### Detailed Explanation
@@ -99,23 +100,25 @@ Sometimes, one change requires multiple actions (e.g., restarting the app AND re
 
     - You can list multiple handlers. Ansible will flag all of them to run at the end of the play.
 
-2. **`command: systemctl daemon-reexec`**
+    - They run in the order they are written under `handlers:`, **not** in the order of the `notify` list. That is why `Reload systemd` comes first: systemd has to read the new unit file before the service restarts.
 
-    - **`command` Module**: Executes a raw Linux command.
+2. **`systemd: daemon_reload: true`**
 
-    - **Why?**: Sometimes there isn't a dedicated Ansible module for a specific system action (like re-executing the systemd daemon), so we use the raw command.
+    - **`systemd` Module**: Talks to systemd. This option does the same as `systemctl daemon-reload`.
 
-    - **Note**: `systemd` module usually handles reloads automatically, but this is a good example of running arbitrary commands as handlers.
+    - **Why?**: After a unit file changes, systemd keeps using the old version until it is told to read its files again.
 
-## Part 3: Advanced Handler Features (pro Tips)
+    - **Note**: A handler is a normal task, so when an action has no module of its own, you can use the `command` module here too.
+
+## Part 3: Advanced Handler Features (Pro Tips)
 
 Here are the advanced concepts that separate beginners from pros.
 
-### The `listen` Keyword (grouping Handlers)
+### The `listen` Keyword (Grouping Handlers)
 
 Instead of notifying 5 different handler names, you can make multiple handlers "listen" to one generic topic.
 
-```text
+```yaml
 tasks:
   - name: Update App Config
     copy:
@@ -139,7 +142,7 @@ handlers:
 
 - **Benefit:** Decouples your tasks from specific handler names. You just notify a topic, and any handler interested in that topic will run.
 
-### Forcing Handlers (`force_handlers: Yes`)
+### Forcing Handlers (`force_handlers: yes`)
 
 By default, if a task fails in the middle of a play, Ansible stops, and **handlers do not run**. This leaves your system in a bad state (config changed, but service not restarted).
 
@@ -161,11 +164,11 @@ To fix this, add `force_handlers: yes` to the Play.
 
 - **Result:** Even though `/bin/false` fails, Ansible will still run "Restart Service" at the end.
 
-### Running Handlers Immediately (`meta: Flush_handlers`)
+### Running Handlers Immediately (`meta: flush_handlers`)
 
 Handlers run at the end of the play. Sometimes, you need the service to restart **right now** before the next task runs.
 
-```text
+```yaml
 tasks:
   - name: Update Apache Config
     copy: ...

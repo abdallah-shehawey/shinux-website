@@ -24,9 +24,9 @@ Loops allow you to repeat a task multiple times without writing the same code ov
 
 ### Install Multiple Packages
 
-Instead of running `yum` five times, we pass a list to the module.
+Instead of writing the same task once for every package, write it once and let `loop` repeat it for each item.
 
-```bash
+```yaml
 - name: Install essential packages
   hosts: all
   become: true  # Root access required for installation
@@ -48,6 +48,8 @@ Instead of running `yum` five times, we pass a list to the module.
 - **`state: present`**: Standard argument to ensure software is installed.
 
 - **`loop`**: The modern keyword for looping (replaces `with_items`).
+
+- **Good to know:** Package modules also accept the whole list at once (`name: [git, vim, curl]`). That installs everything in a single run, which is faster than looping.
 
 ### Create Multiple Users
 
@@ -76,7 +78,7 @@ Creating users one by one is tedious. Loops make it instant.
 
 You can use loops to create standard folder structures on servers.
 
-```bash
+```yaml
 - name: Create directories
   hosts: all
   become: true
@@ -125,7 +127,7 @@ You can loop over strings to create simple files or data.
 
 - `/tmp/file2.txt` contains "This is file file2"
 
-## Part 2: Complex Loops (dictionaries)
+## Part 2: Complex Loops (Dictionaries)
 
 Sometimes a simple list isn't enough. You might need to pair data (e.g., Username + UserID). We use **Dictionaries** (Key-Value pairs) for this.
 
@@ -160,7 +162,7 @@ Sometimes a simple list isn't enough. You might need to pair data (e.g., Usernam
 
 ## Part 3: Legacy vs Modern
 
-### Use `with_items` (legacy Loop)
+### Use `with_items` (Legacy Loop)
 
 Before Ansible 2.5, `with_items` was the standard. You will see this in older tutorials and existing codebases.
 
@@ -184,11 +186,11 @@ Before Ansible 2.5, `with_items` was the standard. You will see this in older tu
 
 - **Recommendation:** Use `loop` for new playbooks. Use `with_items` only when maintaining old code.
 
-## Part 4: Advanced Loop Features (must Know!)
+## Part 4: Advanced Loop Features (Must Know!)
 
 Here are some advanced tricks that make your output cleaner and your playbooks smarter.
 
-### Loop Control (clean Output)
+### Loop Control (Clean Output)
 
 When looping over complex dictionaries, the output on the screen can get messy/huge. Use `label` to show only what matters.
 
@@ -229,14 +231,13 @@ Hardcoding lists in your playbook (as seen in Part 1) is fine for small tests, b
 
 Create a file solely for your data:
 
-```bash
+```yaml
 # vars.yml
 my_packages_list:
   - git
   - vim
   - curl
   - htop
-
 ```
 
 ### The Playbook (`main.yml`)
@@ -264,13 +265,13 @@ Load the file using `vars_files` and pass the variable name to `loop`.
 
 - **Security:** You can encrypt `vars.yml` with **Ansible Vault** if it contains sensitive data (like passwords), while keeping `main.yml` readable.
 
-### Complex Dictionaries in Variables (with Loop Control)
+### Complex Dictionaries in Variables (With Loop Control)
 
 You can also move complex lists (dictionaries) to the variable file and use `loop_control` to keep the output clean.
 
 **The Variable File (`vars.yml`):**
 
-```text
+```yaml
 users_list:
   - name: devops
     uid: 1101

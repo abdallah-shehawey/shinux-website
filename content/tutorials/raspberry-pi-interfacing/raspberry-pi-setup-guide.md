@@ -1,9 +1,9 @@
 ---
-title: 'Raspberry Pi Os: Installation & Initial Setup'
+title: 'Raspberry Pi OS: Installation & Initial Setup'
 description: >-
-  Welcome to the ultimate setup guide for Raspberry Pi OS. Whether you are a
-  beginner or looking to refine your workflow, this document covers everything
-  from flashing the operating system to…
+  Set up Raspberry Pi OS from flashing to remote access: a headless
+  installation, finding the device on your network, remote desktop with VNC,
+  and a fallback hotspot.
 order: 2
 tags:
   - embedded linux
@@ -13,11 +13,11 @@ author: abdallah-shehawey
 Welcome to the ultimate setup guide for Raspberry Pi OS. Whether you are a beginner or looking to refine your workflow, this document covers everything from flashing the operating system to establishing remote access. You will learn how to perform a headless installation, find your device on the network using Angry IP Scanner, manage remote desktop connections with VNC, and configure a fallback hotspot for reliable access on the go.
 
 ---
-## Downloading Raspberry Pi Os
+## Downloading Raspberry Pi OS
 
 Download the latest Raspberry Pi OS from the official website:
 
-- **Official Link:** [https://www.raspberrypi.com/software/](https://www.raspberrypi.com/software/ "null")
+- **Official Link:** [https://www.raspberrypi.com/software/](https://www.raspberrypi.com/software/)
 
     > **Note:** The OS was previously called "Raspbian", but the official name is now **Raspberry Pi OS**.
 
@@ -26,7 +26,7 @@ Download the latest Raspberry Pi OS from the official website:
 
 You have two main options to flash the OS onto your SD card:
 
-#### A. Using Raspberry Pi Imager **(recommended)**
+#### A. Using Raspberry Pi Imager (Recommended)
 
 Raspberry Pi provides an easy tool, **Raspberry Pi Imager**, which can download and flash the OS automatically.
 
@@ -45,9 +45,9 @@ Raspberry Pi provides an easy tool, **Raspberry Pi Imager**, which can download 
     ```
 
 
-**Option 2: Manual Installation (.deb Package)** If you prefer downloading the package manually:
+**Option 2: Manual Installation** If you prefer downloading the program yourself:
 
-1. Download the `.deb` file from the official website.
+1. Download the AppImage (one file that runs on any distribution) from the official website.
 
 2. Open your terminal in the Downloads folder:
 
@@ -55,26 +55,26 @@ Raspberry Pi provides an easy tool, **Raspberry Pi Imager**, which can download 
     cd $HOME/Downloads/
     ```
 
-3. Install it:
+3. Make it executable and run it as root:
 
     ```bash
-    sudo dpkg -i imager_*.deb
-    sudo apt-get install -f  # Fix dependencies if needed
+    chmod +x imager_*.AppImage
+    sudo ./imager_*.AppImage
     ```
 
 
-#### B. Manual Installation (iso)
+#### B. Manual Installation (Image File)
 
 Alternatively, you can install the OS manually by downloading the image and using a tool like **Rufus** or any other imaging tool to burn it onto the SD card.
 
 ---
-## Preparing the Sd Card
+## Preparing the SD Card
 
-When using the **Raspberry Pi Imager**, after selecting your OS and the target SD card, open the **Settings** menu (Gear Icon) to configure the system before flashing. This is crucial for a "Headless" setup.
+When using the **Raspberry Pi Imager**, after selecting your OS and the target SD card, the **Customisation** step lets you configure the system before flashing (older versions had it behind a gear icon). This is crucial for a "Headless" setup.
 
-### Configuration Settings:
+### Configuration Settings
 
-1. **General Settings:**
+1. **General settings:**
 
     - **Set hostname:** Give your Pi a unique name.
 
@@ -84,48 +84,48 @@ When using the **Raspberry Pi Imager**, after selecting your OS and the target S
 
     - _Additional general settings are optional but recommended._
 
-2. **Services:**
+2. **Remote access:**
 
-    - **Enable SSH:** Check this box to allow remote access via command line.
+    - **Enable SSH:** Turn it on to allow remote access via command line.
 
 
 **Save the settings and start the installation (Write/Flash).**
 
 ---
-## First Boot & Ssh Access
+## First Boot & SSH Access
 
 After powering on the Raspberry Pi, you can connect to it via SSH using the terminal:
 
-```text
+```bash
 ssh username@hostname.local
 ```
 
 _(Replace `username` and `hostname` with what you configured)._
 
-### Finding Raspberry Pi Ip Address (troubleshooting)
+### Finding Raspberry Pi IP Address (Troubleshooting)
 
 If you don't know the IP address or `hostname.local` doesn't work, you can use **Angry IP Scanner**.
 
-**1. Download:** [https://angryip.org/download/#linux](https://angryip.org/download/#linux "null")
+**1. Download:** [https://angryip.org/download/#linux](https://angryip.org/download/#linux)
 
-**2. Prerequisites (Java):** Angry IP Scanner requires Java (OpenJDK 11 or later).
+**2. Prerequisites (Java):** Angry IP Scanner requires Java (OpenJDK 21 or later).
 
 - **On Fedora/RedHat:**
 
     ```bash
-    sudo dnf install java-21-openjdk-devel
+    sudo dnf install java-latest-openjdk
     ```
 
 - **On Ubuntu/Debian:**
 
     ```bash
-    sudo apt install openjdk-21-jdk
+    sudo apt install openjdk-21-jre
     ```
 
 - **On Arch Linux:**
 
     ```bash
-    sudo pacman -S jdk11-openjdk
+    sudo pacman -S jre-openjdk
     ```
 
     _(Verify installation with `java -version`)_.
@@ -141,12 +141,12 @@ If you don't know the IP address or `hostname.local` doesn't work, you can use *
     sudo apt-get install -f # Fix dependencies
     ```
 
-- **For fedora/redhat (.rpm):**
+- **For Fedora/RedHat (.rpm):**
 
-  ```bash
-	cd $HOME/Downloads/
-    sudo rpm -i ipscan_*.deb
-  ```
+    ```bash
+    cd $HOME/Downloads/
+    sudo dnf install ./ipscan*.rpm
+    ```
 
 - **Running the Executable Jar:** If you use the Jar version, run: `java -jar <jar-file>`. _(Note: You may need the `swt.jar` from the Eclipse SWT Project in your classpath)._
 
@@ -162,11 +162,11 @@ If you don't know the IP address or `hostname.local` doesn't work, you can use *
 - _Note for 32-bit ARM users:_ You might need an older 32-bit build of SWT.
 
 ---
-## Connecting with Gui (vnc)
+## Connecting with GUI (VNC)
 
 If you want to access your Raspberry Pi using a graphical desktop, you can use **VNC (Virtual Network Computing)**.
 
-### Choosing a Vnc Viewer: Tigervnc vs. Realvnc
+### Choosing a VNC Viewer: TigerVNC vs. RealVNC
 
 |Feature|TigerVNC|RealVNC Viewer|
 |---|---|---|
@@ -174,20 +174,20 @@ If you want to access your Raspberry Pi using a graphical desktop, you can use *
 |**Interface**|Utilitarian, functional|User-friendly, polished|
 |**Best For**|Performance, Linux purists|Ease of use, beginners|
 
-### Step 1: Install a Vnc Viewer on Your Pc
+### Step 1: Install a VNC Viewer on Your PC
 
-#### Option A: Install Tigervnc (open Source)
+#### Option A: Install TigerVNC (Open Source)
 
 - **On Fedora:** `sudo dnf install tigervnc`
 
-- **On Ubuntu:** `sudo apt install tigervnc-standalone-server tigervnc-viewer`
+- **On Ubuntu:** `sudo apt install tigervnc-viewer`
 
-- **To Run:** Type `vncviewer` or `tigervnc` in the terminal.
+- **To Run:** Type `vncviewer` in the terminal.
 
 
-#### Option B: Install Realvnc Viewer (user Friendly)
+#### Option B: Install RealVNC Viewer (User Friendly)
 
-1. Download from: [https://www.realvnc.com/en/connect/download/viewer/linux/](https://www.realvnc.com/en/connect/download/viewer/linux/ "null")
+1. Download from: [https://www.realvnc.com/en/connect/download/viewer/linux/](https://www.realvnc.com/en/connect/download/viewer/linux/)
 
 2. **On Ubuntu/Debian:**
 
@@ -203,7 +203,7 @@ If you want to access your Raspberry Pi using a graphical desktop, you can use *
     ```
 
 
-### Step 2: Enable Vnc on the Raspberry Pi
+### Step 2: Enable VNC on the Raspberry Pi
 
 Connect to your Pi via terminal/SSH and run:
 
@@ -215,9 +215,9 @@ Follow this exact order to enable it correctly:
 
 1. **Enable Desktop Auto-Login:**
 
-    - Go to **System Options** -> **Boot / Auto Login**.
+    - Go to **System Options** -> **Boot** and select **Desktop**.
 
-    - Select **Desktop Autologin** (Desktop GUI).
+    - Go to **System Options** -> **Auto Login** and enable it for the desktop. (Older versions have a single **Boot / Auto Login** entry; select **Desktop Autologin** there.)
 
     - _(This ensures the desktop environment loads so VNC can see it)._
 
@@ -230,7 +230,7 @@ Follow this exact order to enable it correctly:
 3. **Finish & Reboot.**
 
 
-### Step 3: Connect Through Vnc Viewer
+### Step 3: Connect Through VNC Viewer
 
 1. Open your VNC Viewer.
 
@@ -242,7 +242,7 @@ Follow this exact order to enable it correctly:
 
 
 ---
-## Remote Access Via Web (raspberry Pi Connect)
+## Remote Access Via Web (Raspberry Pi Connect)
 
 **Raspberry Pi Connect** allows you to access your device's desktop directly from a web browser anywhere, without needing to configure port forwarding or VNC.
 
@@ -258,10 +258,10 @@ sudo apt install rpi-connect
 
 Start the sign-in process:
 
-```text
-# if it not enable enabel it at first
+```bash
+# If it is not enabled yet, enable it first
 rpi-connect on
-# and after that
+# Then sign in
 rpi-connect signin
 ```
 
@@ -281,7 +281,7 @@ rpi-connect signin
 
 If you need to move your Raspberry Pi to a new location where the configured Wi-Fi is unavailable (e.g., from home to work), you can configure the Pi to broadcast its own Hotspot as a backup.
 
-### Steps to Configure (via Gui/vnc):
+### Steps to Configure (via GUI/VNC)
 
 1. **Create the Hotspot:**
 
@@ -307,7 +307,7 @@ If you need to move your Raspberry Pi to a new location where the configured Wi-
 
     - Check the box for **Connect automatically with priority**.
 
-    - Set the **Priority** to `0`.
+    - Set the **Priority** to a negative number, such as `-10`.
 
 3. **Switch to Local Wi-Fi:**
 
@@ -317,19 +317,19 @@ If you need to move your Raspberry Pi to a new location where the configured Wi-
 
     - Select the local Wi-Fi network (or choose **Connect to Hidden Wireless Network** if applicable).
 
-    - Since the Hotspot has priority 0, the Pi will prefer this new connection next time it boots if available.
+    - Since the Hotspot has a lower priority, the Pi will prefer this new connection next time it boots if available.
 
 
-### Why Set Priority to 0?
+### Why a Negative Priority?
 
-This tells the Raspberry Pi to search for your known Wi-Fi networks (which have a higher default priority) first. If it cannot find them (because you changed location), it will fall back to Priority `0`, start the Hotspot, and allow you to connect to it directly to reconfigure your settings.
+Higher numbers win, and every saved Wi-Fi network starts with priority `0`. With `-10` on the Hotspot, the Raspberry Pi tries your known networks first. If it cannot find them (because you changed location), it falls back to the Hotspot and allows you to connect to it directly to reconfigure your settings.
 
 ---
-## Connect Over Ethernet (internet Sharing)
+## Connect Over Ethernet (Internet Sharing)
 
 If you don't have Wi-Fi, you can connect the Raspberry Pi directly to your laptop via an Ethernet cable and share your laptop's internet connection.
 
-### Step 1: Configure Your Laptop (linux)
+### Step 1: Configure Your Laptop (Linux)
 
 1. Go to **Settings** -> **Network**.
 
@@ -346,7 +346,7 @@ If you don't have Wi-Fi, you can connect the Raspberry Pi directly to your lapto
 5. Save/Apply the settings.
 
 
-### Step 2: Connect and Find Ip
+### Step 2: Connect and Find IP
 
 1. Connect the Raspberry Pi to your laptop using an Ethernet cable.
 
@@ -367,17 +367,17 @@ If you don't have Wi-Fi, you can connect the Raspberry Pi directly to your lapto
     ```
 
 ---
-## Connect to Raspberry Pi From Different Wifi Networks (using Tailscale)
+## Connect to Raspberry Pi From Different Wi-Fi Networks (Using Tailscale)
 
 Access your Raspberry Pi securely from _any network_ without needing port‑forwarding, static IP, or router access.
 
 ---
 
-### Step 1 Install Tailscale on Raspberry Pi
+### Step 1: Install Tailscale on Raspberry Pi
 
 Open terminal on the Raspberry Pi and run:
 
-```text
+```bash
 curl -fsSL https://tailscale.com/install.sh | sh
 sudo tailscale up
 ```
@@ -388,28 +388,28 @@ It will generate a **login link** → open it and sign in using Google / GitHub.
 
 ---
 
-### Step 2 Install Tailscale on Your Laptop / Pc
+### Step 2: Install Tailscale on Your Laptop / PC
 
-Run the same commands on your laptop (Linux/macOS). On Windows, simply download the Tailscale app and sign in.
+On Linux, run the same commands on your laptop. On Windows and macOS, simply download the Tailscale app and sign in.
 
-```text
+```bash
 curl -fsSL https://tailscale.com/install.sh | sh
 sudo tailscale up
 ```
 
 ---
 
-### Step 3 Get Your Private Tailscale Ip
+### Step 3: Get Your Private Tailscale IP
 
 On **Raspberry Pi**:
 
-```text
+```bash
 tailscale ip
 ```
 
 On **Laptop/PC**:
 
-```text
+```bash
 tailscale status
 ```
 
@@ -423,22 +423,17 @@ This is your secure private network address.
 
 ---
 
-### Step 4 Connect Via Ssh
+### Step 4: Connect Via SSH
 
 From your laptop:
 
-```text
-ssh pi@100.xxx.xxx.xxx
+```bash
+ssh username@100.xxx.xxx.xxx
 ```
 
-Default user (if not changed):
+Use the username and password you set in Raspberry Pi Imager.
 
-```text
-username: pi
-password: raspberry
-```
-
-> 🔐 If you changed the username or enabled passwordless SSH, use your configuration instead.
+> 🔐 Raspberry Pi OS has had no default user since April 2022. Only older images still come with the user `pi` and the password `raspberry`, so change that password if you run one.
 
 ---
 
@@ -446,7 +441,7 @@ password: raspberry
 
 **View devices connected to your Tailnet:**
 
-```text
+```bash
 tailscale status
 ```
 
@@ -462,11 +457,12 @@ sudo tailscale logout
 sudo systemctl disable --now tailscaled
 ```
 
-**Start Tailscale:**
+**Enable & Start Tailscale Again:**
 
 ```bash
-sudo systemctl start tailscaled.service
+sudo systemctl enable --now tailscaled
 ```
+
 ---
 
 ### Notes & Tips
@@ -483,10 +479,10 @@ sudo systemctl start tailscaled.service
 ---
 ## References
 
-- [Raspberry Pi Software](https://www.raspberrypi.com/software/ "null")
+- [Raspberry Pi Software](https://www.raspberrypi.com/software/)
 
-- [Angry IP Scanner Download](https://angryip.org/download/#linux "null")
+- [Angry IP Scanner Download](https://angryip.org/download/#linux)
 
-- [RealVNC Viewer Download](https://www.realvnc.com/en/connect/download/viewer/linux/ "null")
+- [RealVNC Viewer Download](https://www.realvnc.com/en/connect/download/viewer/linux/)
 
-- [TigerVNC Project](https://tigervnc.org/ "null")
+- [TigerVNC Project](https://tigervnc.org/)

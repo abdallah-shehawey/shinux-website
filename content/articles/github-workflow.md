@@ -15,7 +15,7 @@ author: abdallah-shehawey
 
 This guide walks you through the complete workflow for pulling a repository, making changes, and pushing them back up to GitHub.
 
-### Step 1: Clone the repository
+## Step 1: Clone the repository
 
 First, get a local copy of the repository on your computer.
 
@@ -29,7 +29,7 @@ Then, move into the newly created folder:
 cd repository-name
 ```
 
-### Step 2: Create a new branch
+## Step 2: Create a new branch
 
 It's highly recommended to work on a separate branch instead of editing the `main` branch directly. This keeps your changes organized and safe.
 
@@ -43,7 +43,7 @@ _Example:_
 git checkout -b new-branch
 ```
 
-### Step 3: Make your edits
+## Step 3: Make your edits
 
 Now you can open the project in your favorite code editor and start making changes.
 
@@ -53,7 +53,7 @@ nvim .
 
 Go ahead and edit files, add new ones, or delete old ones.
 
-### Step 4: Stage and commit your changes
+## Step 4: Stage and commit your changes
 
 Once you're happy with your edits, you need to "stage" them (prepare them for saving) and then "commit" them (save them with a message).
 
@@ -69,7 +69,7 @@ git add .
 git commit -m "Describe what you changed"
 ```
 
-### Step 5: Push your branch to GitHub
+## Step 5: Push your branch to GitHub
 
 Now, send your new branch (with your commits) up to the remote repository on GitHub.
 
@@ -77,7 +77,7 @@ Now, send your new branch (with your commits) up to the remote repository on Git
 git push origin new-branch
 ```
 
-### Step 6: Create a pull request (PR)
+## Step 6: Create a pull request (PR)
 
 This is the standard way to merge your changes into the `main` branch.
 
@@ -88,7 +88,7 @@ This is the standard way to merge your changes into the `main` branch.
 
 > **Alternative (not recommended for teams):** If you have direct write access and are sure, you _could_ push directly to `main`, but using branches and pull requests is much safer and better practice.
 
-### Step 7: Keep your repo in sync
+## Step 7: Keep your repo in sync
 
 If other people are working on the same repository, their changes might get merged into `main`. Before you start new work, always pull the latest changes to avoid conflicts.
 

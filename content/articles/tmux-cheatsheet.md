@@ -32,8 +32,8 @@ tmux attach -t work
 |---|---|
 | `Ctrl-b c` | new window |
 | `Ctrl-b n` / `p` | next / previous window |
-| `Ctrl-b %` | split pane vertically |
-| `Ctrl-b "` | split pane horizontally |
+| `Ctrl-b %` | split pane into left and right |
+| `Ctrl-b "` | split pane into top and bottom |
 | `Ctrl-b d` | detach |
 
 ## Listing and Killing Sessions

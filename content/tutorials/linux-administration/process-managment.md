@@ -1,9 +1,9 @@
 ---
 title: Process and Thread Management
 description: >-
-  A process is an instance of a computer program that is being executed. It's a
-  self-contained execution environment with its own memory space, which includes
-  the program code, data, and other…
+  Linux processes from the ground up: what a process is, its states, zombies
+  and orphans, signals, background jobs, priorities, threads, and
+  inter-process communication.
 order: 16
 tags:
   - linux
@@ -187,7 +187,7 @@ To start, stop, or check the status of a service (daemon), there are generally t
 
 **1. Using systemd (Modern Systems)** Most modern Linux distributions (Ubuntu, CentOS 7+, Fedora) use `systemd`.
 
-```text
+```bash
 # Start a service
 systemctl start servicename
 
@@ -201,7 +201,7 @@ systemctl stop servicename
 systemctl restart servicename
 ```
 
-**2. Using init.d (Legacy Systems or Docker)** Systems without `systemd` (like Alpine Linux, older distributions, or many Docker containers) often use System V init scripts located in `/etc/init.d`.
+**2. Using init.d (Legacy Systems or Docker)** Systems without `systemd` (like Alpine Linux, older distributions, or many Docker containers) use init scripts located in `/etc/init.d` (System V init, or OpenRC on Alpine).
 
 ```bash
 cd /etc/init.d
@@ -221,7 +221,7 @@ cd /etc/init.d
 
 You can list all available signals on your system by using the `kill -l` command:
 
-```text
+```bash
 kill -l
 ```
 
@@ -233,7 +233,7 @@ Below is a comprehensive list of signals available in Linux, including their sig
 | ------------- | ----------- | --------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | 1             | SIGHUP      | Terminate             | Hangup detected on controlling terminal or death of controlling process. Often used to reload configuration files. |
 | 2             | SIGINT      | Terminate             | Interrupt from keyboard (Ctrl+C).                                                                                  |
-| 3             | SIGQUIT     | Core Dump & Terminate | Quit from keyboard (Ctrl+). Creates a core dump.                                                                   |
+| 3             | SIGQUIT     | Core Dump & Terminate | Quit from keyboard (`Ctrl+\`). Creates a core dump.                                                                   |
 | 4             | SIGILL      | Core Dump & Terminate | Illegal Instruction.                                                                                               |
 | 5             | SIGTRAP     | Core Dump & Terminate | Trace/breakpoint trap.                                                                                             |
 | 6             | SIGABRT     | Core Dump & Terminate | Abort signal from `abort()`.                                                                                       |
@@ -246,6 +246,7 @@ Below is a comprehensive list of signals available in Linux, including their sig
 | 13            | SIGPIPE     | Terminate             | Broken pipe: write to pipe with no readers.                                                                        |
 | 14            | SIGALRM     | Terminate             | Timer signal from `alarm()`.                                                                                       |
 | 15            | SIGTERM     | Terminate             | Termination signal. Used to politely ask a process to terminate.                                                   |
+| 16 | SIGSTKFLT | Terminate | Stack fault on coprocessor (unused). |
 | 17            | SIGCHLD     | Ignore                | Child process terminated or stopped.                                                                               |
 | 18            | SIGCONT     | Continue              | Continue if stopped.                                                                                               |
 | 19            | SIGSTOP     | Stop                  | Stop process. Cannot be caught or ignored.                                                                         |
@@ -253,8 +254,8 @@ Below is a comprehensive list of signals available in Linux, including their sig
 | 21            | SIGTTIN     | Stop                  | Background process attempting read.                                                                                |
 | 22            | SIGTTOU     | Stop                  | Background process attempting write.                                                                               |
 | 23            | SIGURG      | Ignore                | Urgent condition on socket.                                                                                        |
-| 24            | SIGXCPU     | Terminate             | CPU time limit exceeded.                                                                                           |
-| 25            | SIGXFSZ     | Terminate             | File size limit exceeded.                                                                                          |
+| 24            | SIGXCPU     | Core Dump & Terminate             | CPU time limit exceeded.                                                                                           |
+| 25            | SIGXFSZ     | Core Dump & Terminate             | File size limit exceeded.                                                                                          |
 | 26            | SIGVTALRM   | Terminate             | Virtual alarm clock.                                                                                               |
 | 27            | SIGPROF     | Terminate             | Profiling timer expired.                                                                                           |
 | 28            | SIGWINCH    | Ignore                | Window size change.                                                                                                |
@@ -264,11 +265,11 @@ Below is a comprehensive list of signals available in Linux, including their sig
 
 **Real-Time Signals**
 
-Real-time signals are numbered from 32 to 64 and are intended for application-defined purposes. They have the following properties:
+Real-time signals are numbered from 32 to 64 and are intended for application-defined purposes. The C library keeps 32 and 33 for itself, so programs start at `SIGRTMIN` (34). They have the following properties:
 
 - **Guaranteed Delivery:** Signals are not lost; they are queued.
 
-- **Ordered Delivery:** Signals are delivered in the order they were sent.
+- **Ordered Delivery:** Signals with the same number are delivered in the order they were sent, and lower numbers come first.
 
 
 |Signal Number|Signal Name|Default Action|Description|
@@ -286,13 +287,13 @@ Despite its name, the `kill` command is used to send signals to processes, not j
 
 **Syntax:**
 
-```text
+```bash
 kill -SIGNAL PID
 ```
 
 **Examples:**
 
-```text
+```bash
 # Gracefully terminate a process:
 kill -SIGTERM 1234
 
@@ -309,13 +310,13 @@ The `killall` command sends signals to all processes running a specified command
 
 **Syntax:**
 
-```text
+```bash
 killall -SIGNAL process_name
 ```
 
 **Examples:**
 
-```text
+```bash
 # Gracefully terminate all instances of firefox:
 killall -SIGTERM firefox
 
@@ -329,13 +330,13 @@ The `pkill` command sends signals to processes based on various criteria such as
 
 **Syntax:**
 
-```text
+```bash
 pkill -SIGNAL pattern
 ```
 
 **Examples:**
 
-```text
+```bash
 # Terminate all processes matching the pattern vim:
 pkill -SIGTERM vim
 
@@ -394,7 +395,7 @@ The **nice value** (`NI`) is a user-adjustable setting that influences the prior
 
 You can launch a process with a specific nice value:
 
-```text
+```bash
 # Runs 'sleep 123456' with a nice value of 10 (lower priority)
 nice -n 10 sleep 123456
 ```
@@ -426,7 +427,7 @@ Key characteristics of a thread:
 
 How these units of execution talk to each other is a fundamental concept that stems directly from their design.
 
-### Inter-process Communication (ipc)
+### Inter-process Communication (IPC)
 
 Because processes are isolated in their own separate memory spaces, they cannot communicate directly. They require the operating system to act as an intermediary. This method, while safer, is inherently slower. Common IPC mechanisms include:
 
@@ -453,12 +454,27 @@ Threads have a much simpler and faster way to communicate. Since all threads wit
 The main distinction is that processes are independent and heavyweight, while threads are dependent (part of a process) and lightweight. Threads within the same process share memory, which allows for easy communication but can also lead to synchronization issues. Processes have separate memory spaces, making communication more complex (requiring mechanisms like pipes or sockets) but providing better security and stability.
 
 ### Visualizing the Difference
-<img src="../img/proccesVSthread.jpg" alt="processvsthread" style="zoom: 100%;" />
-The image below illustrates this concept perfectly.
 
-- **On the left (Single-Threaded Process):** You see one large box representing the process's memory. It contains the shared `code`, `data`, `files`. There is only one thread of execution, which has its own private `registers`, `stack`, and `program counter`.
+The diagram below illustrates the concept:
 
-- **On the right (Multi-Threaded Process):** This is still a single process in one large box. The `code`, `data`, `files` are still shared across the entire process. However, there are now multiple threads running inside it. Crucially, while they share the process's resources, **each thread has its own separate `registers`, `stack`, and `program counter`**.
+```mermaid
+flowchart TB
+    subgraph single["Single-threaded process"]
+        shared1["code · data · files"]
+        shared1 --- t1["Thread<br/>registers<br/>stack<br/>program counter"]
+    end
+    subgraph multi["Multi-threaded process"]
+        shared2["code · data · files"]
+        shared2 --- m1["Thread 1<br/>registers<br/>stack<br/>program counter"]
+        shared2 --- m2["Thread 2<br/>registers<br/>stack<br/>program counter"]
+        shared2 --- m3["Thread 3<br/>registers<br/>stack<br/>program counter"]
+    end
+    single ~~~ multi
+```
+
+- **Single-threaded process:** One large box represents the process's memory. It contains the shared `code`, `data`, `files`. There is only one thread of execution, which has its own private `registers`, `stack`, and `program counter`.
+
+- **Multi-threaded process:** This is still a single process in one large box. The `code`, `data`, `files` are still shared across the entire process. However, there are now multiple threads running inside it. Crucially, while they share the process's resources, **each thread has its own separate `registers`, `stack`, and `program counter`**.
 
 
 This visual highlights why threads are "lightweight." To create a new thread, the system only needs to create a new set of registers, a stack, and a counter, reusing the existing code and data. To create a whole new process, it would need to duplicate the entire box.
@@ -474,4 +490,4 @@ This visual highlights why threads are "lightweight." To create a new thread, th
 | **Context Switching** | Slower, as the OS has to manage separate memory maps.                                     | Faster, as they share the same memory space.                                    |
 | **Isolation**         | Processes are isolated from each other. If one process fails, it does not affect others.  | Threads are not isolated. If one thread fails, it can crash the entire process. |
 | **Resource Sharing**  | Resources are not shared between processes by default.                                    | Code, data, and files are shared among all threads in a process.                |
-| **Example**           | Opening multiple instances of a web browser.                                              | Having multiple tabs open within a single web browser window.                   |
+| **Example**           | Opening multiple instances of a web browser.                                              | A word processor that checks spelling while you type.                   |

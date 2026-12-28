@@ -20,9 +20,9 @@ In automation, you don't always want to run every task on every server.
 
 - **Solution:** Use the `when` statement. It checks a condition (True/False). If **True**, the task runs. If **False**, the task is **Skipped**.
 
-## Part 1: Basic Examples (the Essentials)
+## Part 1: Basic Examples (The Essentials)
 
-### Run Task Only on Redhat-based Systems
+### Run Task Only on Red Hat-based Systems
 
 This is the most common use case: handling different Operating Systems.
 
@@ -35,12 +35,12 @@ This is the most common use case: handling different Operating Systems.
       yum:
         name: httpd
         state: present
-      when: ansible_os_family == "RedHat"
+      when: ansible_facts['os_family'] == "RedHat"
 ```
 
 **Detailed Explanation:**
 
-- **`ansible_os_family`**: A "Fact" gathered automatically by Ansible. It groups OS types (e.g., RHEL, CentOS, Fedora, Amazon Linux are all "RedHat").
+- **`ansible_facts['os_family']`**: A "Fact" gathered automatically by Ansible. It groups OS types (e.g., RHEL, CentOS, Fedora, Amazon Linux are all "RedHat"). Older playbooks write it as `ansible_os_family`, a form that new Ansible versions are dropping.
 
 - **`==`**: The equality operator.
 
@@ -81,16 +81,16 @@ Useful when you need to run a specific task on a specific node (e.g., only the M
     - name: Print a message
       debug:
         msg: "This is server01"
-      when: ansible_hostname == "server01"
+      when: ansible_facts['hostname'] == "server01"
 ```
 
 **Detailed Explanation:**
 
-- **`ansible_hostname`**: A built-in fact containing the short hostname of the server.
+- **`ansible_facts['hostname']`**: A built-in fact containing the short hostname of the server.
 
 - **`debug` module**: Prints messages to the terminal (like `echo` in bash). Useful for testing conditions without changing the system.
 
-### Run Task if File Exists (advanced Pattern)
+### Run Task if File Exists (Advanced Pattern)
 
 This is a powerful pattern: Check something first, `register` the result, then use it.
 
@@ -121,7 +121,7 @@ This is a powerful pattern: Check something first, `register` the result, then u
 
 - **Logic:** "If the file exists, delete it. If not, do nothing."
 
-### Use 'when' with Os Distribution
+### Use 'when' with OS Distribution
 
 More specific than `os_family`. Use this when you care about the exact Distro (Amazon vs CentOS vs Ubuntu).
 
@@ -134,10 +134,10 @@ More specific than `os_family`. Use this when you care about the exact Distro (A
       yum:
         name: httpd
         state: present
-      when: ansible_distribution == "Amazon"
+      when: ansible_facts['distribution'] == "Amazon"
 ```
 
-## Part 2: Advanced Logic (multiple Conditions)
+## Part 2: Advanced Logic (Multiple Conditions)
 
 ### The and Operator
 
@@ -145,39 +145,39 @@ To run a task only if **multiple** conditions are true.
 
 **Method A: List format (Recommended for readability)**
 
-```ini
+```yaml
 when:
-  - ansible_distribution == "CentOS"
-  - ansible_memtotal_mb >= 1024
+  - ansible_facts['distribution'] == "CentOS"
+  - ansible_facts['memtotal_mb'] >= 1024
 ```
 
-_Logic:_ Run ONLY if it is CentOS **AND** has more than 1GB RAM.
+_Logic:_ Run ONLY if it is CentOS **AND** has at least 1GB of RAM.
 
 **Method B: String format**
 
-```ini
-when: ansible_distribution == "CentOS" and ansible_memtotal_mb >= 1024
+```yaml
+when: ansible_facts['distribution'] == "CentOS" and ansible_facts['memtotal_mb'] >= 1024
 ```
 
 ### The or Operator
 
 To run a task if **at least one** condition is true.
 
-```ini
-when: ansible_os_family == "RedHat" or ansible_os_family == "Debian"
+```yaml
+when: ansible_facts['os_family'] == "RedHat" or ansible_facts['os_family'] == "Debian"
 ```
 
 _Logic:_ Run on RedHat OR Debian systems.
 
-## Part 3: Controlling Task Status (must Know!)
+## Part 3: Controlling Task Status (Must Know!)
 
 Sometimes a command fails, but you don't want Ansible to stop. Or a command runs successfully, but you don't want to report "Changed".
 
-### `failed_when` (custom Failure)
+### `failed_when` (Custom Failure)
 
 Define what constitutes a "failure" for a task.
 
-```bash
+```yaml
 - name: Check for error in log
   command: cat /var/log/app.log
   register: log_output
@@ -186,7 +186,7 @@ Define what constitutes a "failure" for a task.
 
 - **Logic:** The command `cat` works fine (exit code 0), but we want to fail the playbook if the word "CRITICAL" is found in the text.
 
-### `changed_when` (clean Output)
+### `changed_when` (Clean Output)
 
 Commands usually report "Changed" every time they run. You can suppress this.
 
@@ -212,14 +212,14 @@ You can filter items in a loop directly using `when`.
     - httpd
     - mariadb
     - php
-  when: ansible_os_family == "RedHat"
+  when: ansible_facts['os_family'] == "RedHat"
 ```
 
 - **Logic:** The `when` statement is evaluated for **every item** in the loop. In this case, if the OS is not RedHat, the entire loop is skipped.
 
 **Advanced Loop Condition:**
 
-```bash
+```yaml
 - name: Create users based on group
   user:
     name: "{{ item.name }}"

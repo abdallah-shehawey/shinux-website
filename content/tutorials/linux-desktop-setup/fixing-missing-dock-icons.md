@@ -1,9 +1,9 @@
 ---
-title: Fixing Missing Dock Icons (startupwmclass)
+title: Fixing Missing Dock Icons (StartupWMClass)
 description: >-
-  Occasionally an app shows the right icon in the GNOME Applications menu, but
-  once launched, the Dock displays a generic icon instead. That happens when
-  GNOME can't match the running window to the…
+  When the GNOME Dock shows a generic icon for a running app, its window does
+  not match its .desktop file. How to find the correct StartupWMClass value
+  and fix the mapping.
 order: 15
 tags:
   - linux
@@ -12,7 +12,7 @@ author: abdallah-shehawey
 ---
 Occasionally an app shows the right icon in the GNOME Applications menu, but once launched, the Dock displays a generic icon instead. That happens when GNOME can't match the running window to the app's `.desktop` file — usually because the window's `WM_CLASS` doesn't line up with what GNOME expects. Adding the correct `StartupWMClass` value fixes the mapping.
 
-## Find the Running App's Wm_class
+## Find the Running App's `WM_CLASS`
 
 Open GNOME's built-in debugger:
 
@@ -26,9 +26,13 @@ This opens **Looking Glass**. Go to the **Windows** tab, find the app in the lis
 wmclass: qpdfview.local.qpdfview
 ```
 
-## Add it to the `.desktop` File
+## Add It to the `.desktop` File
 
-```text
+If the app came from the distribution's packages, copy its file into your user folder first. The copy takes precedence over the original and survives updates:
+
+```bash
+mkdir -p ~/.local/share/applications
+cp /usr/share/applications/appname.desktop ~/.local/share/applications/
 nvim ~/.local/share/applications/appname.desktop
 ```
 
@@ -50,7 +54,7 @@ StartupWMClass=qpdfview.local.qpdfview
 
 ## Update the Desktop Database and Re-log
 
-```text
+```bash
 update-desktop-database ~/.local/share/applications
 ```
 

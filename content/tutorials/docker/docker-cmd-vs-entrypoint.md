@@ -1,5 +1,5 @@
 ---
-title: 'Docker: Cmd vs. Entrypoint - the Comprehensive Guide'
+title: 'Docker: CMD vs. ENTRYPOINT - The Comprehensive Guide'
 description: >-
   This guide explains specifically how to define startup commands in Docker, the
   subtle differences between CMD and ENTRYPOINT, and when to use which.
@@ -15,7 +15,7 @@ This guide explains specifically how to define startup commands in Docker, the s
 
 When a container starts, it **must** have a process to run. If that process stops, the container dies. You define this startup process in the `Dockerfile` using either `CMD` or `ENTRYPOINT`.
 
-## `cmd` (command)
+## `CMD` (Command)
 
 ### What is It?
 
@@ -48,11 +48,11 @@ CMD ["sleep", "5"]
 |`docker run my-image 10`|❌ **Error**|"10" is not a command. It tries to run an executable named "10".|
 |`docker run my-image sleep 10`|`sleep 10`|**OVERRIDES** the entire CMD. The `sleep 5` is completely ignored.|
 
-### Summary for Cmd
+### Summary for CMD
 
 > **Rule:** If the user types _anything_ after the image name in `docker run`, the `CMD` instruction is **completely replaced**.
 
-## `entrypoint`
+## `ENTRYPOINT`
 
 ### What is It?
 
@@ -91,7 +91,7 @@ ENTRYPOINT ["sleep"]
 
 > **Rule:** If the user types arguments after the image name, they are **appended** (added to the end) of the `ENTRYPOINT` command.
 
-## The "combo" Pattern (best Practice)
+## The "Combo" Pattern (Best Practice)
 
 Professional DevOps engineers often use **both** together.
 
@@ -99,7 +99,7 @@ Professional DevOps engineers often use **both** together.
 
 - **CMD:** Defines the _default arguments_ (The thing that might change).
 
-### Example Scenario (the Perfect Dockerfile)
+### Example Scenario (The Perfect Dockerfile)
 
 **Dockerfile:**
 
@@ -128,7 +128,7 @@ CMD ["5"]
 
 You will see two ways of writing these commands. It is crucial to use the correct one.
 
-### Shell Form (avoid This)
+### Shell Form (Avoid This)
 
 ```dockerfile
 CMD sleep 5
@@ -140,7 +140,7 @@ CMD sleep 5
 
 - **Consequence:** If you try to stop the container (`Ctrl+C` or `docker stop`), the signal goes to the shell, which might not pass it to your app. Your app won't shut down gracefully.
 
-### Exec Form (always Use This)
+### Exec Form (Always Use This)
 
 ```dockerfile
 CMD ["sleep", "5"]
@@ -160,13 +160,13 @@ We said `ENTRYPOINT` is "strict", but can we force override it? Yes, but it requ
 
 **Command:**
 
-```text
-docker run --entrypoint bash my-image
+```bash
+docker run -it --entrypoint bash my-image
 ```
 
-- **Argument:** `--entrypoint`
+- **Arguments:** `--entrypoint` picks the program to start, and `-it` keeps the shell open so you can type in it.
 
-- **Behavior:** It completely deletes the `ENTRYPOINT` instruction from the Dockerfile for this specific run and replaces it with `bash`.
+- **Behavior:** For this run only, Docker ignores the image's `ENTRYPOINT` (and its `CMD`) and starts `bash` instead. The image itself does not change.
 
 ## Summary Cheat Sheet
 

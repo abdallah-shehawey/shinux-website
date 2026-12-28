@@ -1,6 +1,9 @@
 ---
 title: Ansible Basic Setup Guide
-description: This diagram shows how the Controller connects to the Agents using SSH.
+description: >-
+  Build an Ansible lab on AWS step by step: launch the EC2 instances, name the
+  hosts, install Ansible on the controller, share its SSH key, and confirm
+  every node answers.
 order: 1
 tags:
   - devops
@@ -46,15 +49,15 @@ flowchart LR
     end
 ```
 
-## Infrastructure Setup (aws)
+## Infrastructure Setup (AWS)
 
-### Step 1: Launch Ec2 Instances
+### Step 1: Launch EC2 Instances
 
 Before installing anything, we need to create the servers on AWS.
 
 1. **Launch 3 Instances:**
 
-    - **OS:** Amazon Linux 2 or 2023.
+    - **OS:** Amazon Linux 2023.
 
     - **Instance Type:** t2.micro or t3.micro (Free tier eligible).
 
@@ -112,12 +115,12 @@ sudo dnf install ansible -y
 
 It is best practice to keep your Ansible files in a specific folder.
 
-```text
+```bash
 mkdir ~/ansible-project
 cd ~/ansible-project
 ```
 
-### Step 5: Set Up Ssh Key on Controller
+### Step 5: Set Up SSH Key on Controller
 
 Ansible needs the private key (`.pem` file) to log in to the managed nodes.
 
@@ -143,13 +146,13 @@ Create a file named `hosts`:
 
 ```ini
 [web]
-<node1_public_ip> ansible_user=ec2-user ansible_ssh_private_key_file=~/ansible-project/your-key.pem
-<node2_public_ip> ansible_user=ec2-user ansible_ssh_private_key_file=~/ansible-project/your-key.pem
+<node1_private_ip> ansible_user=ec2-user ansible_ssh_private_key_file=~/ansible-project/your-key.pem
+<node2_private_ip> ansible_user=ec2-user ansible_ssh_private_key_file=~/ansible-project/your-key.pem
 ```
 
 - `[web]`: This is a group name. You can run commands against all servers in this group.
 
-- `<node1_private_ip>` public ip for node
+- `<node1_private_ip>`: The private IP of the node. The control node is in the same AWS network, and a private IP stays the same when the instance is stopped and started again, while the public one changes.
 
 - `ansible_user`: The default user for Amazon Linux is `ec2-user`.
 
@@ -177,13 +180,13 @@ host_key_checking = False
 
 Now, let's verify that the Controller can talk to the Agents using the `ping` module.
 
-```text
+```bash
 ansible web -m ping
 ```
 
 **Expected Output:** You should see a green "SUCCESS" message for both nodes.
 
-```ini
+```text
 172.31.x.x | SUCCESS => {
     "ping": "pong"
 }

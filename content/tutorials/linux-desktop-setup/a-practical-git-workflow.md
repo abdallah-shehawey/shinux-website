@@ -1,9 +1,9 @@
 ---
 title: A Practical Git Workflow
 description: >-
-  This walks through the complete day-to-day loop for contributing to a
-  repository: cloning it, working on a branch, committing, pushing, opening a
-  pull request, and staying in sync with everyone…
+  The complete day-to-day loop for contributing to a repository: clone it,
+  work on a branch, commit, push, open a pull request, and stay in sync with
+  everyone else's changes.
 order: 4
 tags:
   - linux
@@ -35,7 +35,7 @@ git checkout -b new-branch   # example
 
 Open the project in an editor and make the changes:
 
-```text
+```bash
 nvim .
 ```
 

@@ -1,9 +1,9 @@
 ---
-title: Installing Questasim for Hdl Simulation
+title: Installing QuestaSim for HDL Simulation
 description: >-
-  QuestaSim is Mentor Graphics' HDL simulator, commonly used for Verilog/VHDL
-  verification work. Getting 2021.2 running on a modern Ubuntu or Fedora install
-  takes a bit of work, since it needs 32-bit…
+  Get QuestaSim 2021.2, the Verilog/VHDL simulator, running on a modern Ubuntu
+  or Fedora: the 32-bit libraries, the environment variables and a desktop
+  launcher.
 order: 16
 tags:
   - linux
@@ -41,7 +41,7 @@ gcc gcc-c++ make wget curl
 
 Questa's license generator script needs Python 2.7, which no longer ships by default on modern distros. Build it from source:
 
-```text
+```bash
 wget https://www.python.org/ftp/python/2.7.18/Python-2.7.18.tgz
 tar xvf Python-2.7.18.tgz
 cd Python-2.7.18
@@ -51,14 +51,14 @@ make -j$(nproc)
 sudo make altinstall
 ```
 
-```text
+```bash
 python2.7 --version
 sudo ln -s /usr/local/bin/python2.7 /usr/local/bin/python2
 ```
 
 Install pip for it:
 
-```text
+```bash
 curl https://bootstrap.pypa.io/pip/2.7/get-pip.py -o get-pip.py
 sudo python2.7 get-pip.py
 pip2 --version
@@ -70,7 +70,7 @@ pip2 --version
 
 Get the host ID:
 
-```text
+```bash
 ip addr show
 ```
 
@@ -83,9 +83,9 @@ python2 mgclicgen.py <hostid>
 
 This produces `license.dat`.
 
-## Install Questasim
+## Install QuestaSim
 
-```text
+```bash
 ./path/to/questa_sim-2021.2_1.aol
 ```
 
@@ -93,14 +93,14 @@ Follow the GUI installer (a typical install path is `/opt/questasim`).
 
 ## Copy the License Files and Verify
 
-```text
+```bash
 cp /path/to/license.dat /path/to/pubkey_verify /path/to/questasim
 ./pubkey_verify -y
 ```
 
 ## Configure Environment Variables
 
-```ini
+```bash
 export PATH="/path/to/questasim/linux_x86_64:$PATH"
 export PATH="/path/to/questasim/RUVM_2021.2:$PATH"
 export LM_LICENSE_FILE="/path/to/license.dat:$LM_LICENSE_FILE"
@@ -110,15 +110,15 @@ Add the same three lines to `~/.bashrc` to make them permanent, then `source ~/.
 
 ## Test It
 
-```text
+```bash
 vsim
 ```
 
 The GUI opening with no license errors means the install succeeded.
 
-## Optional: a Desktop Launcher
+## Optional: A Desktop Launcher
 
-```text
+```bash
 nano ~/.local/share/applications/questasim.desktop
 ```
 
@@ -136,7 +136,7 @@ StartupNotify=true
 StartupWMClass=Vsim
 ```
 
-```text
+```bash
 chmod +x ~/.local/share/applications/questasim.desktop
 update-desktop-database ~/.local/share/applications
 ```

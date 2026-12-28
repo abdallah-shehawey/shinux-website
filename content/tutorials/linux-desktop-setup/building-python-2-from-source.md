@@ -1,9 +1,9 @@
 ---
-title: Building Python 2 From Source
+title: Building Python 2 from Source
 description: >-
-  Some older tools — QuestaSim's license generator among them — still
-  hard-depend on Python 2, which modern distros no longer package. Building it
-  from source into an isolated location keeps it fully…
+  Some older tools still depend on Python 2, which modern distros no longer
+  package. Build it from source in an isolated location, fully separate from
+  the system Python.
 order: 17
 tags:
   - linux
@@ -33,7 +33,7 @@ cd Python-2.7.18
 
 Installing to a custom prefix (rather than system-wide) means it never conflicts with anything the OS expects Python to be:
 
-```ini
+```bash
 ./configure --prefix=$HOME/myApps/python2 --enable-optimizations
 make
 make install
@@ -41,26 +41,26 @@ make install
 
 ## Alias `python2`
 
-```text
+```bash
 nano ~/.bashrc
 ```
 
 Add:
 
-```ini
+```bash
 alias python2='$HOME/myApps/python2/bin/python'
 ```
 
-```text
+```bash
 source ~/.bashrc
 python2 --version   # Python 2.7.18
 ```
 
-## Alternative: a Virtual Environment
+## Alternative: A Virtual Environment
 
 If several tools need Python 2, a virtualenv keeps them isolated from each other too:
 
-```text
+```bash
 wget https://bootstrap.pypa.io/pip/2.7/get-pip.py
 python2 get-pip.py
 python2 -m pip install virtualenv
@@ -70,7 +70,7 @@ $HOME/myApps/python2/bin/virtualenv ~/myApps/python_env/python2_env
 
 Activate/deactivate as usual:
 
-```text
+```bash
 source ~/myApps/python_env/python2_env/bin/activate
 python -V   # Python 2.7.18
 deactivate

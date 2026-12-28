@@ -30,9 +30,10 @@ A Role is a package of automation. Instead of writing one giant playbook with 10
 
 Ansible comes with a tool called `ansible-galaxy` that can "scaffold" (automatically create) the folder structure for you.
 
-**Command:**
+**Command** (run it inside your project's `roles/` folder, which is where playbooks look for roles):
 
-```text
+```bash
+mkdir -p roles && cd roles
 ansible-galaxy init nginx
 ```
 
@@ -82,7 +83,7 @@ The `tasks/main.yml` file is the heart of the role. It executes the actual autom
 
 **File:** `roles/nginx/tasks/main.yml`
 
-```text
+```yaml
 ---
 # Task 1: Install the Package
 - name: Install nginx
@@ -114,13 +115,13 @@ The `tasks/main.yml` file is the heart of the role. It executes the actual autom
 
   - **`enabled: true`**: **Crucial.** Ensures it starts automatically if the server reboots (systemctl enable).
 
-## Step 4: Define Handlers (optional)
+## Step 4: Define Handlers (Optional)
 
 Handlers are used to restart services only when configuration changes.
 
 **File:** `roles/nginx/handlers/main.yml`
 
-```text
+```yaml
 ---
 - name: restart nginx
   service:
@@ -140,7 +141,7 @@ Now that the role is built, you need a Playbook to "call" or "use" it. This file
 
 **File:** `site.yml` (in project root)
 
-```text
+```yaml
 ---
 - name: Apply nginx role to web servers
   hosts: all          # Target hosts from inventory
@@ -159,7 +160,7 @@ Finally, execute the automation.
 
 **Command:**
 
-```text
+```bash
 ansible-playbook -i inventory site.yml
 ```
 
@@ -185,7 +186,7 @@ ansible-playbook -i inventory site.yml
 
 6. **Run**: Execute with `ansible-playbook`.
 
-## Bonus: Finding Community Roles (ansible Galaxy Web)
+## Bonus: Finding Community Roles (Ansible Galaxy Web)
 
 You don't always have to write roles from scratch. You can find high-quality, pre-made roles on the official website.
 

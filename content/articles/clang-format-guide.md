@@ -39,7 +39,7 @@ clang-format --version
 
 ## Global Configuration
 
-Create a global `.clang-format` file in your home directory. This configuration will be used for all projects unless a project-specific `.clang-format` exists.
+Create a global `.clang-format` file in your home directory. This configuration will be used for all projects under it unless a project-specific `.clang-format` exists.
 
 ```bash
 nvim ~/.clang-format
@@ -74,7 +74,7 @@ BraceWrapping:
 
 ## Editor Integration (VS Code)
 
-### 3.1 Install the Clang-Format extension
+### Install the Clang-Format extension
 
 1. Open **Extensions** (`Ctrl + Shift + X`)
 2. Search for **Clang-Format**
@@ -86,7 +86,7 @@ Extension ID:
 xaver.clang-format
 ```
 
-### 3.2 Required editor settings
+### Required editor settings
 
 Open your `settings.json`:
 
@@ -123,7 +123,7 @@ This ensures:
 
 - A `.clang-format` file in a **project root** overrides the global one
 - No symlinks, no system-wide config copies are required
-- Avoid deprecated `_clang-format` files
+- `_clang-format` is accepted as a filename too, but keep to one name, and `.clang-format` is the usual one
 - The same setup works across Ubuntu, Fedora, and RHEL
 
 Once configured, `Ctrl + S` will automatically format your C/C++ code using a consistent, predictable style.

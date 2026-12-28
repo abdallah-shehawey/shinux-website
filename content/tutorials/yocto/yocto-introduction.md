@@ -1,5 +1,5 @@
 ---
-title: Yocto Project Comprehensive Guide (basic to Advanced)
+title: Yocto Project Comprehensive Guide (Basic to Advanced)
 description: >-
   This guide provides a comprehensive workflow for setting up the Yocto Project
   (Scarthgap/Kirkstone), building images, customizing layers, and performing
@@ -20,10 +20,13 @@ Before starting, ensure your host system has the necessary dependencies installe
 
 ```bash
 sudo apt-get update
-sudo apt-get install gawk wget git diffstat unzip texinfo gcc build-essential \
-    chrpath socat cpio python3 python3-pip python3-pexpect xz-utils debianutils \
-    iputils-ping python3-git python3-jinja2 libegl1-mesa libsdl1.2-dev pylint3 \
-    xterm zstd liblz4-tool libvirt-daemon-system qemu-kvm virt-manager bridge-utils
+# What the Yocto Project needs
+sudo apt-get install build-essential chrpath cpio debianutils diffstat file \
+    gawk gcc git iputils-ping libacl1 liblz4-tool locales python3 python3-git \
+    python3-jinja2 python3-pexpect python3-pip python3-subunit socat texinfo \
+    unzip wget xz-utils zstd
+# What the virtual machines at the end of this guide need
+sudo apt-get install qemu-system-x86 libvirt-daemon-system virt-manager bridge-utils
 ```
 
 **For Fedora**:
@@ -31,16 +34,19 @@ sudo apt-get install gawk wget git diffstat unzip texinfo gcc build-essential \
 ```bash
 sudo dnf update -y
 
-sudo dnf install -y \
-    gawk wget git diffstat unzip texinfo gcc gcc-c++ make \
-    chrpath socat cpio python3 python3-pip python3-pexpect xz \
-    iputils python3-gitpython python3-jinja2 \
-    mesa-libEGL SDL-devel pylint xterm zstd lz4 \
-    libvirt libvirt-daemon-kvm qemu-kvm virt-manager bridge-utils
+# What the Yocto Project needs
+sudo dnf install -y bzip2 ccache chrpath cpio cpp diffstat diffutils file \
+    findutils gawk gcc gcc-c++ git glibc-devel glibc-langpack-en gzip hostname \
+    libacl lz4 make patch perl perl-Data-Dumper perl-File-Compare \
+    perl-File-Copy perl-FindBin perl-Text-ParseWords perl-Thread-Queue \
+    perl-bignum perl-locale python python3 python3-GitPython python3-jinja2 \
+    python3-pexpect python3-pip rpcgen socat tar texinfo unzip wget which xz zstd
+# What the virtual machines at the end of this guide need
+sudo dnf install -y libvirt libvirt-daemon-kvm qemu-kvm virt-manager bridge-utils
 ```
 ## Setup & Building
 
-### 2.1 Clone the Repository
+### Clone the Repository
 
 Clone the Poky repository (choose your branch, e.g., `scarthgap`):
 
@@ -54,7 +60,7 @@ git clone -b <release-name> git://git.yoctoproject.org/poky
 git clone -b scarthgap git://git.yoctoproject.org/poky
 ```
 
-### 2.2 Initialize Build Environment
+### Initialize Build Environment
 
 Navigate to the directory and source the build environment script.
 
@@ -65,7 +71,7 @@ source oe-init-build-env output_of_customized_image
 
 _Note: This creates a build directory named `output_of_customized_image`._
 
-### 2.3 Build the Image
+### Build the Image
 
 Build your target image (e.g., `core-image-minimal`) using Bitbake:
 
@@ -78,7 +84,7 @@ DL_DIR ?= "${TOPDIR}/../downloads"
 
 2. **Build the Image**
 
-```text
+```bash
 bitbake core-image-minimal
 ```
 
@@ -92,7 +98,7 @@ Built images appear in `tmp/deploy/images/<machine>/`. For example:
 
 ## Advanced Configuration and Layers
 
-### 3.1 Add Additional Layers
+### Add Additional Layers
 
 To add external layers (e.g., `meta-odroid`):
 
@@ -104,7 +110,7 @@ To add external layers (e.g., `meta-odroid`):
 
 2. **Update `conf/bblayers.conf`:**
 
-    ```bash
+    ```ini
     BBLAYERS ?= " \
       /path/to/poky/meta \
       /path/to/poky/meta-poky \
@@ -114,22 +120,24 @@ To add external layers (e.g., `meta-odroid`):
     ```
 
 
-### 3.2 Advanced `local.conf` Options
+### Advanced `local.conf` Options
 
 Edit `conf/local.conf` to optimize builds:
 
-- **Speed up builds:**
+- **Limit the CPU cores a build uses** (without these lines it uses all of them):
 
-    ```bash
+    ```ini
     BB_NUMBER_THREADS = "8"
     PARALLEL_MAKE = "-j 8"
     ```
 
 - **Enable Debug Tools:**
 
-    ```bash
+    ```ini
     EXTRA_IMAGE_FEATURES ?= "debug-tweaks tools-debug"
     ```
+
+    `debug-tweaks` lets `root` log in without a password, so keep it out of real products. Release 5.2 and later no longer have it.
 
 
 ## Post-build Steps and Optimizations
@@ -147,13 +155,13 @@ Edit `conf/local.conf` to optimize builds:
     - `INHERIT += "rm_work"`: Put this in `local.conf` to remove intermediate work dirs to save disk space.
 
 
-## Running Images (qemu)
+## Running Images (QEMU)
 
 ### Standard Boot
 
 To run the image immediately after building:
 
-```text
+```bash
 runqemu qemux86-64 nographic
 ```
 
@@ -179,12 +187,14 @@ To run images later without rebuilding, or to use them in the advanced networkin
        ~/yocto/saved-images/bzImage-machine1.bin
     ```
 
+    For the two virtual machines below, copy both files again as `rootfs-machine2.ext4` and `bzImage-machine2.bin`: two machines can't write to the same image.
 
-## Networking Two Yocto Vms
+
+## Networking Two Yocto VMs
 
 This section sets up a **Bridge Network** allowing two QEMU instances (`node-alpha` and `node-beta`) to communicate via Static IPs.
 
-### 7.1 Startup Script (`start_vms.sh`)
+### Startup Script (`start_vms.sh`)
 
 Create this script to create the bridge and launch VMs.
 
@@ -196,8 +206,7 @@ BRIDGE_NAME="br1"
 TAP1="vport11"
 TAP2="vport12"
 
-# Paths to your saved images (from Section 6)
-# Ensure you have copied copies for machine1 and machine2 if you want them distinct
+# Paths to the images saved in the previous section
 VM1_KERNEL=~/yocto/saved-images/bzImage-machine1.bin
 VM1_ROOTFS=~/yocto/saved-images/rootfs-machine1.ext4
 VM1_IP="192.168.10.2"
@@ -225,10 +234,11 @@ sudo qemu-system-x86_64 \
     -drive "file=$VM1_ROOTFS,if=virtio,format=raw" \
     -device virtio-net-pci,netdev=net1,mac=12:34:56:AB:CD:7B \
     -netdev tap,id=net1,ifname=$TAP1,script=no,downscript=no \
-    -nographic \
+    -display none \
+    -serial telnet:127.0.0.1:5001,server=on,wait=off \
     -daemonize \
     -name "node-alpha" \
-    --append "root=/dev/vda rw ip=$VM1_IP::192.168.10.1:255.255.255.0::eth0:off console=ttyS0"
+    -append "root=/dev/vda rw ip=$VM1_IP::192.168.10.1:255.255.255.0::eth0:off console=ttyS0"
 
 # 4. Launch VM 2 (node-beta)
 sudo qemu-system-x86_64 \
@@ -237,15 +247,17 @@ sudo qemu-system-x86_64 \
     -drive "file=$VM2_ROOTFS,if=virtio,format=raw" \
     -device virtio-net-pci,netdev=net2,mac=12:34:56:AB:CD:7C \
     -netdev tap,id=net2,ifname=$TAP2,script=no,downscript=no \
-    -nographic \
+    -display none \
+    -serial telnet:127.0.0.1:5002,server=on,wait=off \
     -daemonize \
     -name "node-beta" \
-    --append "root=/dev/vda rw ip=$VM2_IP::192.168.10.1:255.255.255.0::eth0:off console=ttyS0"
+    -append "root=/dev/vda rw ip=$VM2_IP::192.168.10.1:255.255.255.0::eth0:off console=ttyS0"
 
-echo "Machines launched. Use 'killall qemu-system-x86_64' to stop them."
+echo "Machines launched. Log in with 'telnet 127.0.0.1 5001' (node-alpha) or 5002 (node-beta)."
+echo "Use 'sudo killall qemu-system-x86_64' to stop them."
 ```
 
-### 7.2 Cleanup Script (`cleanup_vms.sh`)
+### Cleanup Script (`cleanup_vms.sh`)
 
 Run this after stopping the VMs to remove the bridge.
 
@@ -259,7 +271,7 @@ sudo ip link delete dev br1
 echo "[+] Network cleanup complete."
 ```
 
-### 7.3 Internal Static Ip Configuration
+### Internal Static IP Configuration
 
 If you prefer configuring IP inside the OS instead of kernel boot args, edit `/etc/network/interfaces` inside the running VM:
 
@@ -268,10 +280,12 @@ If you prefer configuring IP inside the OS instead of kernel boot args, edit `/e
 ```text
 auto eth0
 iface eth0 inet static
-    address 10.20.10.2
+    address 192.168.10.2
     netmask 255.255.255.0
-    gateway 10.20.10.1
+    gateway 192.168.10.1
 ```
+
+On machine 2, use `192.168.10.3`.
 
 ## Troubleshooting and Tips
 
@@ -286,6 +300,6 @@ iface eth0 inet static
 
 ## Resources
 
-- [Yocto Project Documentation](https://docs.yoctoproject.org/index.html "null")
+- [Yocto Project Documentation](https://docs.yoctoproject.org/index.html)
 
-- [OpenEmbedded](https://www.openembedded.org/ "null")
+- [OpenEmbedded](https://www.openembedded.org/)

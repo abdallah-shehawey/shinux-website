@@ -19,7 +19,7 @@ Hibernate saves the entire RAM state to disk and powers off the machine. When yo
 
 For hibernate to work properly:
 
-- Swap must exist
+- Swap must exist on disk (Fedora's default zram swap lives in RAM, so it doesn't count)
 - Swap size should be >= RAM
 - The kernel must know where the swap is
 
@@ -33,7 +33,7 @@ Examples: Ubuntu, Linux Mint, Pop!_OS.
 swapon --show
 ```
 
-If nothing appears, you need to create swap. Check RAM:
+If nothing appears, you need to [create swap](/tutorials/linux-desktop-setup/linux-swap-files-explained). Check RAM:
 
 ```bash
 free -h
@@ -44,7 +44,7 @@ Recommended: swap >= RAM.
 ### Find swap UUID
 
 ```bash
-blkid
+sudo blkid
 ```
 
 Example output:
@@ -75,10 +75,11 @@ Change to:
 GRUB_CMDLINE_LINUX_DEFAULT="quiet splash resume=UUID=YOUR_SWAP_UUID"
 ```
 
-### Update GRUB
+### Update GRUB and reboot
 
 ```bash
 sudo update-grub
+sudo reboot
 ```
 
 ### Test hibernate
@@ -97,44 +98,27 @@ Fedora uses Dracut instead of initramfs-tools, so the process differs slightly.
 swapon --show
 ```
 
+If the only entry is `/dev/zram0`, there is no swap on disk yet; create it first.
+
 ### Find swap UUID
 
 ```bash
-blkid
+sudo blkid
 ```
 
 ### Add the resume parameter
 
-Edit the GRUB config:
+`grubby` adds it to every installed kernel and to the defaults for future ones, on BIOS and UEFI systems alike:
 
 ```bash
-sudo nano /etc/default/grub
+sudo grubby --update-kernel=ALL --args="resume=UUID=YOUR_SWAP_UUID"
 ```
 
-Modify:
-
-```text
-GRUB_CMDLINE_LINUX="resume=UUID=YOUR_SWAP_UUID"
-```
-
-### Rebuild GRUB
-
-BIOS systems:
-
-```bash
-sudo grub2-mkconfig -o /boot/grub2/grub.cfg
-```
-
-UEFI systems:
-
-```bash
-sudo grub2-mkconfig -o /boot/efi/EFI/fedora/grub.cfg
-```
-
-### Rebuild initramfs
+### Rebuild initramfs and reboot
 
 ```bash
 sudo dracut -f
+sudo reboot
 ```
 
 ### Test hibernate
@@ -159,6 +143,6 @@ journalctl -b
 
 ## Notes
 
-- Swap must be large enough for RAM
-- A swapfile works, but a swap partition is more reliable
-- Secure Boot may sometimes interfere with resume
+- Swap as large as RAM is the safe size; with too little of it, `systemctl hibernate` gives up with an error
+- A swapfile works, but also needs `resume_offset=`, and a swap partition is simpler (details in the [Enabling Hibernate lesson](/tutorials/linux-desktop-setup/enabling-hibernate-on-linux))
+- With Secure Boot on, the kernels of Fedora, Ubuntu and Debian lock hibernation out

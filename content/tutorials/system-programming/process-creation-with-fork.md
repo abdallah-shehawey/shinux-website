@@ -1,16 +1,16 @@
 ---
-title: Process Creation with Fork()
+title: Process Creation with fork()
 description: >-
-  fork() is the one system call responsible for every process on a Linux system
-  except PID 1 — it duplicates the calling process into two, and everything
-  downstream (shells launching commands, servers…
+  Four small programs that show what really happens when fork() duplicates a
+  process: its two return values, what is shared and what is copied, and what
+  an uncollected child leaves behind.
 order: 7
 tags:
   - systems
 draft: false
 author: abdallah-shehawey
 ---
-`fork()` is the one system call responsible for every process on a Linux system except PID 1 — it duplicates the calling process into two, and everything downstream (shells launching commands, servers handling connections) is built on it. These four small programs work through what actually happens across that duplication: the two different return values, what's shared versus copied, and what goes wrong if a child is never cleaned up.
+Apart from the first ones the kernel starts at boot, every process on a Linux system comes from `fork()` or a close relative such as `clone()` — it duplicates the calling process into two, and everything downstream (shells launching commands, servers handling connections) is built on it. These four small programs work through what actually happens across that duplication: the two different return values, what's shared versus copied, and what goes wrong if a child is never cleaned up.
 
 ## One Call, Two Returns
 
@@ -22,7 +22,7 @@ author: abdallah-shehawey
 
 int main(void)
 {
-  getchar();   // pause here so both processes can be inspected with `ps` first
+  getchar();   // pause before the fork: `ps` still shows a single process
 
   pid_t pid = fork();
 
@@ -48,13 +48,13 @@ int main(void)
 - In the **child**, `fork()` returns **`0`** — the child already knows its own PID via `getpid()`, and can always find its parent via `getppid()`.
 - A negative return means the fork failed (e.g. process-table exhaustion) — no child was created at all.
 
-The initial `getchar()` is a deliberate pause: it gives a chance to run `ps -ef` or check `/proc` and see both processes actually existing simultaneously, each with the *same program counter position* right after the call.
+The two `getchar()` calls are deliberate pauses. During the first, `ps -ef` shows a single process. Press Enter, and during the second it shows both of them existing simultaneously, parent and child, each having continued from the *same point in the program* right after the call.
 
 ## Both Processes Keep Running Independently
 
 `fork_demo2.c` replaces the one-shot prints with infinite loops in both branches, making the parallel execution obvious instead of instantaneous:
 
-```ini
+```c
 if (pid > 0) {
   while (1) {
     printf("PARENT: my pid = %d, My child pid = %d\n", getpid(), pid);
@@ -108,7 +108,7 @@ Right after `fork()`, parent and child have **identical values** for `x`, `y`, a
 
 `zombie_demo.c` is a minimal shell: read a command, `fork()`, and in the child, `execve()` it.
 
-```ini
+```c
 pid_t pid = fork();
 
 if (pid > 0) {

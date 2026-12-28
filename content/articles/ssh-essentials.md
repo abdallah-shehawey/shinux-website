@@ -32,9 +32,9 @@ SSH uses a client-server model. When you connect, a "handshake" occurs to establ
 SSH key pairs are the industry standard for secure access.
 
 - **Public key:** shared openly, placed on remote systems in `authorized_keys`. Think of it as the lock.
-- **Private key:** kept secret on the client machine, used to decrypt data encrypted with the public key. Think of it as the key.
+- **Private key:** kept secret on the client machine; it signs the login request, and the server checks that signature with the public key. Think of it as the key.
 
-How they secure connections: a key pair is generated (e.g. with `ssh-keygen`), the public key is shared with the server, and when connecting, the server issues a challenge that only the holder of the corresponding private key can solve.
+How they secure connections: a key pair is generated (e.g. with `ssh-keygen`), the public key is shared with the server, and when connecting, the client signs data unique to that session with the private key, which only its holder can do.
 
 ## Types of SSH keys
 
@@ -115,7 +115,7 @@ Host dev-box
     Port 2222
 ```
 
-Secure the file (SSH may ignore it if it's readable by others):
+Secure the file (SSH refuses to use it when other users can write to it):
 
 ```bash
 chmod 600 ~/.ssh/config
@@ -164,12 +164,12 @@ ssh username@server_ip
 
 You should log in without a password (unless you set a passphrase). To disable password auth entirely (recommended), edit `/etc/ssh/sshd_config` on the server:
 
-```bash
+```text
 PubkeyAuthentication yes
 PasswordAuthentication no
 ```
 
-Then restart SSH: `sudo systemctl restart ssh`.
+Then restart SSH: `sudo systemctl restart ssh` (the service is called `sshd` on Fedora, RHEL, and Arch).
 
 ## Transferring data & browsing
 
@@ -232,14 +232,14 @@ w3m https://example.com
 
 1. **Disable root login** in `/etc/ssh/sshd_config`:
 
-   ```bash
+   ```text
    PermitRootLogin no
    ```
 
 2. **Change the default port** from `Port 22` to something arbitrary (e.g. `2244`) to reduce noise from automated bots.
 3. **Client keep-alive** — add to your local `~/.ssh/config`:
 
-   ```bash
+   ```text
    Host *
        ServerAliveInterval 60
    ```

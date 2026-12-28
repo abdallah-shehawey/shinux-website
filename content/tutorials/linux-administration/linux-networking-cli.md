@@ -1,5 +1,5 @@
 ---
-title: Linux Networking Cli & Introduction to Yocto for Machine Routing
+title: Linux Networking CLI & Introduction to Yocto for Machine Routing
 description: >-
   This documentation covers essential concepts and commands for the Linux
   Networking Command Line Interface, specifically tailored for machine routing
@@ -16,19 +16,19 @@ This documentation covers essential concepts and commands for the Linux Networki
 
 To view all network interfaces on the system, including those that are currently "down" (inactive), you can use two main approaches: the legacy `net-tools` or the modern `iproute2` suite.
 
-### Method A: Using `ifconfig` (legacy)
+### Method A: Using `ifconfig` (Legacy)
 
 > **Note:** `ifconfig` is part of the `net-tools` package. While widely used, it is technically deprecated in some modern distributions in favor of the `ip` command.
 
 **Command:**
 
-```text
+```bash
 ifconfig -a
 ```
 
-**Output Explanation:** Below is a breakdown of the output fields using the provided example:
+**Output Explanation:** Below is a breakdown of the output fields, using this example:
 
-```ini
+```text
 enp52s0: flags=4099<UP,BROADCAST,MULTICAST>  mtu 1500
         ether e8:80:88:29:6a:93  txqueuelen 1000  (Ethernet)
         RX packets 0  bytes 0 (0.0 B)
@@ -46,7 +46,7 @@ enp52s0: flags=4099<UP,BROADCAST,MULTICAST>  mtu 1500
 - **RX/TX:** Receive/Transmit statistics. Here they are 0, confirming no traffic.
 
 
-```ini
+```text
 lo: flags=73<UP,LOOPBACK,RUNNING>  mtu 65536
         inet 127.0.0.1  netmask 255.0.0.0
         inet6 ::1  prefixlen 128  scopeid 0x10<host>
@@ -61,7 +61,7 @@ lo: flags=73<UP,LOOPBACK,RUNNING>  mtu 65536
 
 - **MTU 65536:** Loopback supports huge packet sizes because traffic stays in memory.
 
-```ini
+```text
 wlp0s20f3: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
         inet 10.165.26.87  netmask 255.255.255.0  broadcast 10.165.26.255
         inet6 fe80::7cf3:464:1386:165c  prefixlen 64  scopeid 0x20<link>
@@ -79,13 +79,13 @@ wlp0s20f3: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
 - **RX/TX packets:** Shows actual data traffic (101.9 MB received, 11.3 MB sent).
 
 
-### Method B: Using `ip Link` (modern Standard)
+### Method B: Using `ip link` (Modern Standard)
 
 > **Note:** This is the preferred method in modern Linux systems (Yocto/Embedded Linux often relies heavily on `iproute2`).
 
 **Command:**
 
-```text
+```bash
 ip link show
 ```
 
@@ -123,7 +123,7 @@ ip link show
 - **LOWER_UP:** Physical layer (L1) is active.
 
 
-### Summary Comparison: `ifconfig` vs `ip Link Show`
+### Summary Comparison: `ifconfig` vs `ip link show`
 
 |Feature|`ifconfig`|`ip link show`|
 |---|---|---|
@@ -138,13 +138,13 @@ ip link show
 
 This section covers how to manipulate the state of interfaces and assign addresses.
 
-### 2.1 Enabling/disabling Interfaces
+### Enabling/Disabling Interfaces
 
 **Purpose:** Activate (bring up) or deactivate (take down) a specific network interface to allow or stop traffic.
 
 **Using `ip` (Modern):**
 
-```text
+```bash
 # Bring interface UP
 sudo ip link set dev <interface> up
 
@@ -166,7 +166,7 @@ sudo ifconfig <interface> up
 sudo ifconfig <interface> down
 ```
 
-### 2.2 Configuring Ip Addresses
+### Configuring IP Addresses
 
 **Purpose:** Assign static IP addresses to network interfaces. This is common in server/embedded environments where DHCP is not used.
 
@@ -201,11 +201,11 @@ sudo ifconfig <interface> 192.168.1.100 netmask 255.255.255.0 up
 
 > **Important:** These changes are **temporary**. They will be lost after a reboot. For persistent configuration in Yocto/Linux, you would edit files like `/etc/network/interfaces` or use `systemd-networkd` / `NetworkManager`.
 
-## Hostname and Dns Configuration
+## Hostname and DNS Configuration
 
 Setting the identity of the machine and how it finds other machines.
 
-### 3.1 Managing Hostnames
+### Managing Hostnames
 
 **Purpose:** Set or change the system’s name.
 
@@ -224,7 +224,7 @@ Setting the identity of the machine and how it finds other machines.
     - `hostnamectl`: The systemd utility to query and change the system hostname and related settings.
 
 
-### 3.2 Editing the Hosts File
+### Editing the Hosts File
 
 **File Location:** `/etc/hosts`
 
@@ -240,7 +240,7 @@ Setting the identity of the machine and how it finds other machines.
 - If you ping `myserver`, the system immediately knows it is `192.168.1.10` without needing network lookups.
 
 
-### 3.3 Dns Setup
+### DNS Setup
 
 **File Location:** `/etc/resolv.conf`
 
@@ -257,13 +257,13 @@ nameserver 1.1.1.1
 
 ## Testing Connectivity
 
-### 4.1 Ping Command
+### ping Command
 
 **Purpose:** Test connectivity by sending ICMP echo requests to a target.
 
 **Command:**
 
-```text
+```bash
 ping <ip-address or hostname>
 ```
 
@@ -276,13 +276,13 @@ ping <ip-address or hostname>
 - Options like `-c <count>` can limit the number of pings (e.g., `ping -c 4 google.com`).
 
 
-### 4.2 Traceroute
+### traceroute
 
 **Purpose:** Determine the route packets take to reach a network host.
 
 **Command:**
 
-```text
+```bash
 traceroute <ip-address or hostname>
 ```
 
@@ -293,13 +293,13 @@ traceroute <ip-address or hostname>
 - Options like `-m <max hops>` can set the maximum number of hops (e.g., `traceroute -m 15 google.com`).
 
 
-### 4.3 Mtr
+### mtr
 
 **Purpose:** Combine the functionalities of `ping` and `traceroute` for real-time network path analysis.
 
 **Command:**
 
-```text
+```bash
 mtr <ip-address or hostname>
 ```
 
@@ -307,13 +307,13 @@ mtr <ip-address or hostname>
 
 ## Analyzing Network Details
 
-### 5.1 Netstat
+### netstat
 
 **Purpose:** Display network connections, routing tables, interface statistics, and more.
 
 **Command:**
 
-```text
+```bash
 netstat -tulpn
 ```
 
@@ -330,25 +330,25 @@ netstat -tulpn
 - `-n`: Uses numeric addresses instead of resolving hostnames.
 
 
-### 5.2 Ss Command
+### ss Command
 
 **Purpose:** Modern alternative to `netstat` for displaying socket statistics.
 
 **Command:**
 
-```text
+```bash
 ss -tulpn
 ```
 
 **Explanation:** Uses similar options to netstat with improved performance and additional filtering capabilities.
 
-### 5.3 Ip Route
+### ip route
 
 **Purpose:** View and manage routing tables.
 
 **Command:**
 
-```text
+```bash
 ip route show
 ```
 
@@ -369,7 +369,7 @@ ip route show
 
 ## Network Diagnostics and Troubleshooting
 
-### 6.1 Tcpdump
+### tcpdump
 
 **Purpose:** Capture and analyze network packets in real time.
 
@@ -388,13 +388,13 @@ sudo tcpdump -i <interface>
 - Filter expressions can narrow the capture (e.g., `tcpdump -i <interface> port 80`).
 
 
-### 6.2 Nmap
+### Nmap
 
 **Purpose:** Network exploration and security auditing.
 
 **Command:**
 
-```text
+```bash
 nmap <target-ip or hostname>
 ```
 
@@ -407,7 +407,7 @@ nmap <target-ip or hostname>
 - `-O`: Attempt to detect the operating system of the target (requires sudo for some scans).
 
 
-### 6.3 Ethtool
+### ethtool
 
 **Purpose:** Query and control network device settings.
 
@@ -430,7 +430,7 @@ sudo ethtool <interface>
     This command sets the interface to 100Mb/s full duplex with auto-negotiation disabled.
 
 
-### 6.4 Wireless (iw)
+### Wireless (iw)
 
 **Purpose:** Manage and troubleshoot wireless interfaces.
 
@@ -438,20 +438,20 @@ sudo ethtool <interface>
 
 - **List wireless devices:**
 
-    ```
+    ```bash
     iw dev
     ```
 
 - **Display connection status:**
 
     ```bash
-    iw <interface> link
+    iw dev <interface> link
     ```
 
 - **Scan for networks:**
 
-    ```
-    iw <interface> scan
+    ```bash
+    sudo iw dev <interface> scan
     ```
 
 
@@ -459,13 +459,13 @@ sudo ethtool <interface>
 
 ## Accessing Network Services
 
-### 7.1 Ssh
+### SSH
 
 **Purpose:** Securely access remote machines.
 
 **Command:**
 
-```text
+```bash
 ssh username@server-ip
 ```
 
@@ -476,7 +476,7 @@ ssh username@server-ip
 - Options can include specifying a port (`-p <port>`), using key authentication (`-i <keyfile>`), and more.
 
 
-### 7.2 Ftp and Sftp
+### FTP and SFTP
 
 **Purpose:** Transfer files between systems.
 
@@ -497,26 +497,26 @@ ssh username@server-ip
     Secure version running over SSH. It offers similar file operations as FTP but with encryption.
 
 
-### 7.3 Telnet
+### Telnet
 
 **Purpose:** Test connectivity to a port (not recommended for secure operations).
 
 **Command:**
 
-```text
+```bash
 telnet <server-ip> <port>
 ```
 
 **Explanation:** Connects to the specified port on the remote server, useful for basic connectivity tests.
 
-### 7.4 Web Tools: Curl and Wget
+### Web Tools: curl and wget
 
 **Purpose:** Retrieve data from web servers or perform HTTP/S operations.
 
 - **curl:**
 
     ```bash
-    curl -I [https://www.example.com](https://www.example.com)
+    curl -I https://www.example.com
     ```
 
     - `-I`: Fetches only the HTTP headers.
@@ -526,7 +526,7 @@ telnet <server-ip> <port>
 - **wget:**
 
     ```bash
-    wget [https://www.example.com/file.tar.gz](https://www.example.com/file.tar.gz)
+    wget https://www.example.com/file.tar.gz
     ```
 
     - Downloads files from the specified URL. Supports options for recursion, limiting download speed, and more.
@@ -534,7 +534,7 @@ telnet <server-ip> <port>
 
 ## Firewall and Security Tools
 
-### 8.1 Iptables/nftables
+### iptables/nftables
 
 **Purpose:** Manage packet filtering and NAT rules.
 
@@ -559,7 +559,7 @@ telnet <server-ip> <port>
     Displays all rules currently active under nftables, the modern replacement for iptables.
 
 
-### 8.2 Ufw and Firewalld
+### UFW and firewalld
 
 **Purpose:** Simplify firewall management.
 
@@ -601,7 +601,7 @@ Understanding where configuration changes persist is vital:
 - **`/etc/services`** – Lists service names and their associated ports.
 
 
-## Mapping Commands to Network Layers (osi)
+## Mapping Commands to Network Layers (OSI)
 
 Understanding where each command operates helps in diagnostics.
 
@@ -679,7 +679,7 @@ DNS=8.8.8.8
 
 ## Additional Tools and Best Practices
 
-### 13.1 Speedtest-cli
+### speedtest-cli
 
 **Purpose:** Measure internet bandwidth using speedtest.net.
 
@@ -692,7 +692,7 @@ speedtest-cli
 
 **Explanation:** Run tests to determine your current download and upload speeds.
 
-### 13.2 Additional Tips
+### Additional Tips
 
 - **Automation:** Consider automating common tasks with shell scripts or configuration management tools like Ansible.
 

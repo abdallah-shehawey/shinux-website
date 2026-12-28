@@ -1,9 +1,9 @@
 ---
-title: 'Zram: Compressed Swap in Ram'
+title: 'zram: Compressed Swap in RAM'
 description: >-
-  zram creates a compressed block device that lives entirely in RAM and is
-  typically used as swap. Because it's RAM-backed and compressed, swapping to it
-  is far faster than swapping to disk — it buys…
+  zram is a compressed block device that lives in RAM and is typically used as
+  swap. It is far faster than swapping to disk and buys extra headroom under
+  memory pressure.
 order: 12
 tags:
   - linux

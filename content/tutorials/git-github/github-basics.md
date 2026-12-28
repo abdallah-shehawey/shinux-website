@@ -1,5 +1,5 @@
 ---
-title: Github Full Basics & Practical Guide
+title: GitHub Full Basics & Practical Guide
 description: >-
   GitHub is a cloud platform for hosting Git repositories and enabling
   collaboration.
@@ -14,7 +14,7 @@ author: abdallah-shehawey
 
 ---
 
-## Why Github?
+## Why GitHub?
 
 GitHub is a **cloud platform** for hosting Git repositories and enabling collaboration.
 
@@ -34,9 +34,9 @@ GitHub is a **cloud platform** for hosting Git repositories and enabling collabo
 
 ---
 
-## Github Repositories (remote)
+## GitHub Repositories (Remote)
 
-### Create a New Repo Locally and Connect to Github
+### Create a New Repo Locally and Connect to GitHub
 
 ```bash
 echo "# git_playground" >> README.md
@@ -48,7 +48,7 @@ git remote add origin https://github.com/USERNAME/git_playground.git
 git push -u origin main
 ```
 
-### Connect an Existing Local Repo to Github
+### Connect an Existing Local Repo to GitHub
 
 ```bash
 git remote add origin https://github.com/USERNAME/git_playground.git
@@ -90,7 +90,7 @@ git push -u origin main
 
 You might see:
 
-```bash
+```text
 remote: Permission to USER/repo.git denied.
 fatal: unable to access 'https://github.com/USER/repo.git/': 403
 ```
@@ -181,7 +181,7 @@ This downloads the repo and automatically sets:
 
 ---
 
-## Fork & Pull Request (pr)
+## Fork & Pull Request (PR)
 
 ### Fork
 
@@ -199,27 +199,27 @@ This downloads the repo and automatically sets:
 git clone https://github.com/YOUR_USERNAME/repo.git
 ```
 
-1. Add upstream (original repo):
+3. Add upstream (original repo):
 
 ```bash
 git remote add upstream https://github.com/ORIGINAL_OWNER/repo.git
 ```
 
-1. Create a feature branch:
+4. Create a feature branch:
 
 ```bash
 git switch -c feature-x
 ```
 
-1. Push changes to your fork:
+5. Push changes to your fork:
 
 ```bash
 git push origin feature-x
 ```
 
-1. Open a **Pull Request** from your fork → original repo.
+6. Open a **Pull Request** from your fork → original repo.
 
-### Pull Request (pr)
+### Pull Request (PR)
 
 - A PR is a **request to merge your changes** into another branch/repo.
 
@@ -233,7 +233,7 @@ git push origin feature-x
 
 ---
 
-## Github Organizations
+## GitHub Organizations
 
 Organizations are used to manage **teams, permissions, and repositories** for companies, teams, or communities.
 
@@ -303,7 +303,7 @@ This gives fine-grained control over:
 
 ---
 
-## .gitignore (secrets & Private Files)
+## .gitignore (Secrets & Private Files)
 
 Use `.gitignore` to prevent sensitive or unnecessary files from being pushed:
 
@@ -334,9 +334,9 @@ dist/
 
 ---
 
-## Readme Files on Github
+## README Files on GitHub
 
-### Repository Readme
+### Repository README
 
 - Explains:
 
@@ -350,7 +350,7 @@ dist/
 
   - License
 
-### Github Profile Readme
+### GitHub Profile README
 
 Create a repo named exactly like your username:
 
@@ -393,7 +393,3 @@ You can use profile README generators to quickly scaffold sections like bio, ski
 - Protect secrets with **.gitignore**.
 
 - Write a clear **README** for every repo.
-
----
-
-**End of GitHub Guide 🚀**

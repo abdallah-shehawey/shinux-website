@@ -1,7 +1,7 @@
 ---
 title: Custom Zsh Configuration & Productivity Aliases (.zshrc)
 description: >-
-  Custom Zsh configuration file featuring eza/ls aliases, bat, fzf, fastfetch, starship prompt, and custom helper functions.
+  A compact Zsh configuration with eza and bat aliases, Oh My Zsh plugins for suggestions and syntax highlighting, the Starship prompt, and a small helper function.
 order: 7
 tags:
   - zsh
@@ -12,7 +12,7 @@ draft: false
 author: abdallah-shehawey
 ---
 
-A productivity-focused `.zshrc` configuration featuring `eza` for enhanced directory listings, `bat` for syntax-highlighted `cat`, `fzf` for fuzzy history/file searches, `starship` prompt integration, and custom CLI aliases.
+A productivity-focused `.zshrc` configuration featuring `eza` for enhanced directory listings, `bat` for syntax-highlighted `cat`, plugins for command suggestions and highlighting, `starship` prompt integration, and custom CLI aliases.
 
 ## Configuration Source (`.zshrc`)
 
@@ -50,6 +50,6 @@ eval "$(starship init zsh)"
 ## Highlights
 
 - **`eza`**: Replacement for `ls` with file-type icons, git status flags, and human-readable sizes.
-- **`bat`**: Replacement for `cat` with line numbers and syntax highlighting.
-- **`zsh-autosuggestions` & `zsh-syntax-highlighting`**: Autocompletes commands based on terminal history.
+- **`bat`**: Replacement for `cat` with syntax highlighting; `--style=plain` leaves out the line numbers and the frame. On Debian and Ubuntu the command is called `batcat`.
+- **`zsh-autosuggestions` & `zsh-syntax-highlighting`**: Suggest commands from your history as you type, and color them so a mistyped one stands out.
 - **`starship`**: Cross-shell prompt showing Git branch, language versions, and status indicators.

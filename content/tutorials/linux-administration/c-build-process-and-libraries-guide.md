@@ -12,7 +12,7 @@ author: abdallah-shehawey
 ---
 This guide explains the basic steps to convert source code from a `.c` file into an executable program, as well as how to create and use Static and Shared Libraries.
 
-## First: the 4 Stages of the Build Process
+## First: The 4 Stages of the Build Process
 
 The build process goes through four main stages, and we can use `gcc` (GNU Compiler Collection) to control each stage.
 
@@ -31,7 +31,7 @@ The build process goes through four main stages, and we can use `gcc` (GNU Compi
 
 **Command:**
 
-```text
+```bash
 # -E: Means "Stop after the preprocessing step only"
 # -o source.i: Specify the output filename
 gcc -E source.c -o source.i
@@ -45,7 +45,7 @@ gcc -E source.c -o source.i
 
 **Command:**
 
-```text
+```bash
 # -S: Means "Stop after the compilation step only"
 # (Uppercase S)
 gcc -S source.i -o source.s
@@ -59,7 +59,7 @@ gcc -S source.i -o source.s
 
 **Command:**
 
-```text
+```bash
 # -c: Means "Compile and assemble, but do not link"
 # (Lowercase c)
 gcc -c source.s -o source.o
@@ -83,7 +83,7 @@ gcc source.o -o program.exe
 
 A map file is a text file that shows how the Linker organized functions and variables in memory within the executable. This is very useful for advanced debugging.
 
-```ini
+```bash
 # -Wl,...: This flag passes the commands that follow it directly to the Linker (ld)
 # -Map=main.map: We ask the linker to create a map file named main.map
 gcc test.c -o test -Wl,-Map=main.map
@@ -97,7 +97,7 @@ A static library is an "archive" (a file with a `.a` extension) that contains a 
 
 **Step A: Create Object Files** First, we need to convert all the `.c` files we want in the library into `.o` files.
 
-```text
+```bash
 # Use -c to create .o files only
 gcc -c file1.c -o file1.o
 gcc -c file2.c -o file2.o
@@ -109,23 +109,26 @@ gcc -c *.c
 
 **Step B: Create the Archive (Library)** We use the `ar` (archiver) tool to create the library from the `.o` files.
 
-```text
+```bash
 # ar: The archiver tool
 # r: Add files to the archive (or replace them if they already exist)
 # c: Create the archive if it doesn't exist
 # s: Create an index of the files inside the archive (important for linking speed)
 # libfile.a: The library name. (It is conventional to start the name with "lib")
 
-ar rcs libfile.a file1.o file2.o *.o
+ar rcs libfile.a file1.o file2.o
+
+# Or add every object file in the current directory
+ar rcs libfile.a *.o
 ```
 
 **Useful command:** To list the contents of the library (which `.o` files are inside):
 
-```text
+```bash
 ar t libfile.a
 ```
 
-### Using the Static Library (linking with It)
+### Using the Static Library (Linking with It)
 
 Let's assume you have a program `main.c` that uses functions from your library `libfile.a`, which is located in a folder named `mylib`.
 
@@ -149,7 +152,7 @@ gcc -c main.c -o main.o -I./mylib
 gcc main.o -o main_program -L./mylib -lfile
 ```
 
-## Third: Shared (dynamic) Libraries
+## Third: Shared (Dynamic) Libraries
 
 A shared library (or "Shared Object" - `.so` file on Linux) is different. The code is **not** copied into your executable. Instead, the executable only contains a reference to the library. The operating system loads the shared library into memory **at runtime** when you run the program.
 
@@ -166,7 +169,7 @@ A shared library (or "Shared Object" - `.so` file on Linux) is different. The co
 
 **Step A: Create Position-Independent Object Files** When creating a shared library, you must compile your source files into **Position-Independent Code (PIC)**. This allows the library to be loaded at any memory address by the OS.
 
-```text
+```bash
 # -fPIC: Generate Position-Independent Code. This is mandatory for shared libraries.
 # -c: Compile only, don't link.
 gcc -c -fPIC file1.c -o file1.o
@@ -186,11 +189,11 @@ gcc -shared -o libfile.so *.o
 
 **Alternative (One-Step Method):** You can also combine these two steps into one:
 
-```text
+```bash
 gcc -fPIC -shared *.c -o libfile.so
 ```
 
-### Compiling with the Shared Library (linking)
+### Compiling with the Shared Library (Linking)
 
 This step looks very similar to static linking. You tell the linker where to find the library and which one to use.
 
@@ -205,7 +208,7 @@ gcc main.c -o main_program -I./mylib -L./mylib -lfile
 
 At this point, `main_program` is created, but it only knows the _name_ `libfile.so`, not _where_ to find it at runtime.
 
-### Running the Program (runtime Linking)
+### Running the Program (Runtime Linking)
 
 If you try to run `./main_program` directly, you will likely get an error: `./main_program: error while loading shared libraries: libfile.so: cannot open shared object file: No such file or directory`
 
@@ -215,13 +218,13 @@ You must tell the OS loader where to find your `.so` file using the `LD_LIBRARY_
 
 **Method 1: Set for a single command** Prefix the command with the variable. This is great for testing.
 
-```ini
+```bash
 LD_LIBRARY_PATH=./mylib ./main_program
 ```
 
 **Method 2: Set for the current terminal session** Use `export` to set the variable for your current shell.
 
-```ini
+```bash
 export LD_LIBRARY_PATH=./mylib
 ./main_program
 # You can now run ./main_program freely until you close this terminal

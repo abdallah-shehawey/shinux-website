@@ -1,9 +1,9 @@
 ---
 title: 'Docker Comprehensive Guide: From Zero to Hero'
 description: >-
-  This guide covers everything you need to know to get started with Docker. It
-  explains commands in detail, breaks down arguments (flags), and provides
-  real-world examples including web servers (Nginx)…
+  Everything you need to get started with Docker: the commands and their flags
+  explained in detail, with real examples that run an Nginx web server and a
+  MySQL database.
 order: 1
 tags:
   - devops
@@ -24,9 +24,11 @@ Before using Docker, you need to install and enable it on your system.
 sudo yum install docker
 ```
 
-- **Explanation:** This command uses `yum`, the package manager for RHEL/CentOS/Amazon Linux distributions, to download and install the Docker engine.
+- **Explanation:** This command uses `yum`, the package manager on Amazon Linux and older RHEL/CentOS systems, to download and install the Docker engine.
 
-- **Note:** If you are on Ubuntu/Debian, you would typically use `apt-get install docker.io`.
+- **Ubuntu/Debian:** Use `sudo apt-get install docker.io`.
+
+- **Current RHEL, CentOS Stream, and Fedora:** Add Docker's own repository first. The steps for each distribution are in the [official install guide](https://docs.docker.com/engine/install/).
 
 ### Start Docker Service
 
@@ -38,7 +40,7 @@ sudo systemctl start docker
 
 - **Explanation:** Installing Docker doesn't start it automatically. This command starts the Docker daemon (background process) so it can receive commands.
 
-### Enable Docker (auto-start)
+### Enable Docker (Auto-start)
 
 **Command:**
 
@@ -52,13 +54,23 @@ sudo systemctl enable docker
 
 **Command:**
 
-```text
+```bash
 docker --version
 ```
 
 - **Explanation:** Verifies that Docker is installed correctly and shows you which version you are running.
 
-## The Golden Command: `docker Run`
+### If You Get "permission denied"
+
+On Linux, only root can talk to the Docker daemon at first. Put `sudo` before the Docker commands, or add your user to the `docker` group and log in again:
+
+```bash
+sudo usermod -aG docker $USER
+```
+
+- **Careful:** Anyone in this group can become root on the machine through Docker, so add only users you trust that much.
+
+## The Golden Command: `docker run`
 
 The `docker run` command is the most frequently used command. It effectively performs three steps in one:
 
@@ -72,27 +84,27 @@ The `docker run` command is the most frequently used command. It effectively per
 
 **Command:**
 
-```text
+```bash
 docker run hello-world
 ```
 
 - **What it does:** Downloads a tiny test image, runs it to print a "Hello" message, and then exits. Used to verify your installation works.
 
-### Running a Web Server (nginx)
+### Running a Web Server (Nginx)
 
 **Command:**
 
-```text
+```bash
 docker run nginx
 ```
 
 - **Behavior:** This runs Nginx in the **foreground**. Your terminal will be stuck showing Nginx logs, and you cannot type new commands until you stop it (Ctrl+C).
 
-### Running in Background (detached Mode)
+### Running in Background (Detached Mode)
 
 **Command:**
 
-```text
+```bash
 docker run -d nginx
 ```
 
@@ -100,11 +112,11 @@ docker run -d nginx
 
   - `-d` (Detached): **Crucial.** It tells Docker to run the container in the background. The terminal remains free for you to use, and the container keeps running silently.
 
-### Running with a Specific Version (tags)
+### Running with a Specific Version (Tags)
 
 **Command:**
 
-```text
+```bash
 docker run -d nginx:1.19
 ```
 
@@ -114,7 +126,7 @@ docker run -d nginx:1.19
 
 **Command:**
 
-```text
+```bash
 docker run -d -p 8080:80 nginx
 ```
 
@@ -130,7 +142,7 @@ docker run -d -p 8080:80 nginx
 
 **Command:**
 
-```text
+```bash
 docker run -d ubuntu sleep 5
 ```
 
@@ -138,13 +150,13 @@ docker run -d ubuntu sleep 5
 
 - **Example:** This forces the Ubuntu container to simply `sleep` for 5 seconds and then exit (stop).
 
-## Managing Containers (lifecycle)
+## Managing Containers (Lifecycle)
 
 ### List Running Containers
 
 **Command:**
 
-```text
+```bash
 docker ps
 ```
 
@@ -152,11 +164,11 @@ docker ps
 
 - **Columns:** Shows Container ID, Image, Command, Created Time, Status, Ports, and Names.
 
-### List All Containers (running & Stopped)
+### List All Containers (Running & Stopped)
 
 **Command:**
 
-```text
+```bash
 docker ps -a
 ```
 
@@ -164,23 +176,23 @@ docker ps -a
 
   - `-a` (All): Shows active containers AND containers that have stopped, exited, or crashed.
 
-### List Only Container Ids
+### List Only Container IDs
 
 **Command:**
 
-```text
+```bash
 docker ps -aq
 ```
 
 - **Arguments:**
 
-  - `-q` (Quiet): Only displays the numeric IDs. Useful for scripts (see "Bulk Deletion" below).
+  - `-q` (Quiet): Only displays the container IDs. Useful for scripts (see "Bulk Deletion" below).
 
 ### Stop a Container
 
 **Command:**
 
-```text
+```bash
 docker stop <container_id>
 # OR
 docker stop <container_name>
@@ -192,7 +204,7 @@ docker stop <container_name>
 
 **Command:**
 
-```text
+```bash
 docker start <container_id>
 ```
 
@@ -202,7 +214,7 @@ docker start <container_id>
 
 **Command:**
 
-```text
+```bash
 docker restart <container_id>
 ```
 
@@ -214,7 +226,7 @@ docker restart <container_id>
 
 **Command:**
 
-```text
+```bash
 docker rm <container_id>
 ```
 
@@ -224,7 +236,7 @@ docker rm <container_id>
 
 **Command:**
 
-```text
+```bash
 docker rm -f <container_id>
 ```
 
@@ -232,11 +244,11 @@ docker rm -f <container_id>
 
   - `-f` (Force): Deletes the container immediately, even if it is currently running (sends SIGKILL). Use with caution.
 
-### Bulk Delete (delete All Containers)
+### Bulk Delete (Delete All Containers)
 
 **Command:**
 
-```text
+```bash
 docker rm -f $(docker ps -aq)
 ```
 
@@ -250,11 +262,11 @@ docker rm -f $(docker ps -aq)
 
 ## Working with Images
 
-### Pull an Image (download Only)
+### Pull an Image (Download Only)
 
 **Command:**
 
-```text
+```bash
 docker pull nginx
 ```
 
@@ -264,17 +276,17 @@ docker pull nginx
 
 **Command:**
 
-```text
+```bash
 docker images
 ```
 
 - **Explanation:** Shows all images currently downloaded on your machine (Repository, Tag, Image ID, Size).
 
-### Create a Container (without Starting)
+### Create a Container (Without Starting)
 
 **Command:**
 
-```text
+```bash
 docker create nginx
 ```
 
@@ -286,7 +298,7 @@ docker create nginx
 
 **Command:**
 
-```text
+```bash
 docker rmi <image_name>
 # OR
 docker image rm <image_name>
@@ -300,7 +312,7 @@ docker image rm <image_name>
 
 **Command:**
 
-```text
+```bash
 docker inspect <container_id>
 ```
 
@@ -310,7 +322,7 @@ docker inspect <container_id>
 
 **Command:**
 
-```text
+```bash
 docker logs <container_id>
 ```
 
@@ -322,7 +334,7 @@ docker logs <container_id>
 
 **Command:**
 
-```text
+```bash
 docker exec -it <container_id> bash
 ```
 
@@ -336,11 +348,11 @@ docker exec -it <container_id> bash
 
 - **Use Case:** "Logging into" the container to fix files or check configurations manually.
 
-### Persistent Storage (volumes)
+### Persistent Storage (Volumes)
 
 **Command:**
 
-```text
+```bash
 docker run -d -p 8090:80 -v /data:/tmp nginx
 ```
 
@@ -352,15 +364,15 @@ docker run -d -p 8090:80 -v /data:/tmp nginx
 
   - **Why?** If the container is deleted, files in `/tmp` are gone. But with this mapping, the files are safely stored in `/data` on your host machine.
 
-## Real World Scenario: Mysql (from Uploaded Images)
+## Real World Scenario: MySQL
 
-This section explains the complex commands found in the screenshots you provided.
+This section runs a MySQL server in a container, connects to it, and explains every part of the commands.
 
-### Step 1: Running the Mysql Container
+### Step 1: Running the MySQL Container
 
 **Command:**
 
-```ini
+```bash
 docker run -d \
   --name mysql-server \
   -e MYSQL_ROOT_PASSWORD=your_password \
@@ -394,11 +406,11 @@ docker run -d \
 
 6. `mysql:latest`: The image name and tag.
 
-### Step 2: Connecting to Mysql (interactive Mode)
+### Step 2: Connecting to MySQL (Interactive Mode)
 
 **Command:**
 
-```text
+```bash
 docker exec -it mysql-server mysql -u root -p
 ```
 

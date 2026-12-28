@@ -68,7 +68,7 @@ signing key where the package manager uses one, and writes the repository
 definition or adds the signed pacman repository and refreshes its database. If you would rather not pipe a script into a
 shell — a reasonable instinct —
 [read it first](https://abdallah-shehawey.github.io/shinux-repo/install.sh): it is
-forty lines, and importing the key before adding the repository is the only part
+under a hundred lines, and importing the key before adding the repository is the only part
 that matters, because it is what keeps your first install from stopping to ask
 about it.
 
@@ -108,7 +108,7 @@ To see everything the repository offers:
 ```bash
 dnf repoquery --repo shinux                  # Fedora
 apt list --all-versions '?origin(shinux)'    # Debian / Ubuntu, apt 2.0+
-ls /var/cache/pacman/pkg/                    # Arch package cache, if installed locally
+pacman -Sl shinux                            # Arch
 ```
 
 ## What is in it
@@ -412,7 +412,7 @@ publish a new version, you get it the same way you get everything else:
 ```bash
 sudo dnf upgrade          # Fedora / RHEL
 sudo apt update && sudo apt upgrade  # Debian / Ubuntu
-sudo pacman -Syu          # Arch system updates; reinstall a downloaded artifact when a package changes
+sudo pacman -Syu          # Arch
 ```
 
 Or just run `update-every-thing`, which does that along with everything else.
@@ -553,5 +553,6 @@ precisely the case this whole mechanism exists to catch.
 The packages are built and signed by CI from a public repository, on every push,
 and the source of every script in them is right next to the packaging: one source
 tree per package produces `.rpm`, `.deb`, and native Arch `.pkg.tar.zst` artifacts,
-so the formats cannot quietly drift apart. It is all MIT-licensed — read it, copy
-it, or build your own repository the same way.
+so the formats cannot quietly drift apart. The scripts are MIT-licensed and the two
+WhatsApp clients GPL-3.0-or-later — read them, copy them, or build your own
+repository the same way.

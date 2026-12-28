@@ -1,8 +1,8 @@
 ---
 title: 'apt vs apt-get: What''s the Difference?'
 description: >-
-  Why Ubuntu introduced apt, how it differs from apt-get and apt-cache, and
-  which one to reach for.
+  Where apt comes from, how it differs from apt-get and apt-cache, and which one
+  to reach for.
 date: 2026-07-11T00:00:00.000Z
 tags:
   - debian
@@ -19,7 +19,7 @@ author: abdallah-shehawey
 
 **`apt-get`** was introduced first. It's designed for scripting and backward compatibility, provides low-level package management operations, and outputs more technical, verbose information.
 
-**`apt`** was introduced later (Ubuntu 16.04+), designed for interactive use by end users. It combines the common functions of `apt-get` and `apt-cache`, with cleaner, more user-friendly output.
+**`apt`** was introduced later, in 2014 with APT 1.0 (Ubuntu recommends it since 16.04), designed for interactive use by end users. It combines the common functions of `apt-get` and `apt-cache`, with cleaner, more user-friendly output.
 
 ## Output and user experience
 
@@ -39,7 +39,7 @@ Both support installing, upgrading, and removing packages, with slightly differe
 | Search package             | `apt search pkg`    | `apt-cache search pkg`  |
 | Show package info          | `apt show pkg`      | `apt-cache show pkg`    |
 
-`apt` merges features from both `apt-get` and `apt-cache`.
+`apt` merges features from both `apt-get` and `apt-cache`. One difference is easy to miss: `apt upgrade` installs a new package when an update needs it, while `apt-get upgrade` never does and keeps the old version instead.
 
 ## Recommended use
 
@@ -54,6 +54,6 @@ Both support installing, upgrading, and removing packages, with slightly differe
 | Intended for        | Interactive use                | Scripting & backend tools               |
 | Output style        | Clean, readable, progress bars | Verbose, traditional                     |
 | Combines apt-cache? | Yes                              | No                                        |
-| Introduced          | Newer (Ubuntu 16.04+)          | Older, long-standing                     |
+| Introduced          | Newer (2014, APT 1.0)          | Older, long-standing                     |
 
-`apt` is essentially a front-end wrapper around `apt-get` and `apt-cache`. Both tools still exist, and neither is being removed. For everyday use, reach for `apt`; for scripting and automation, `apt-get`.
+All three are front ends to the same library, and none of them is being removed. For everyday use, reach for `apt`; for scripting and automation, `apt-get`.

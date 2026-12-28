@@ -1,9 +1,8 @@
 ---
-title: Customizing Grub
+title: Customizing GRUB
 description: >-
-  GRUB's default look is purely functional. Installing a theme and tuning a
-  couple of settings makes boot feel intentional instead of accidental, and
-  along the way it's worth knowing how to regenerate…
+  Install a GRUB theme, tune a couple of settings, and regenerate the GRUB
+  config correctly on both Ubuntu and Fedora, since the two differ.
 order: 10
 tags:
   - linux
@@ -18,7 +17,7 @@ Sites like [GNOME-Look.org](https://www.gnome-look.org/browse?cat=109) host GRUB
 
 ## Extract It
 
-```text
+```bash
 tar -xvf theme-file.tar.gz
 ```
 
@@ -31,7 +30,7 @@ Vimix-4k/
 └── Vimix/
 ```
 
-## Install Via `install.sh` (preferred, When Available)
+## Install Via `install.sh` (Preferred, When Available)
 
 ```bash
 cd Vimix-4k
@@ -56,9 +55,9 @@ xrandr | grep '*'
 | 2560×1440 | 2k |
 | 3840×2160 | 4k |
 
-If asked to pick, always choose the closest resolution **at or below** the actual screen resolution — never higher.
+1080p is the smallest variant, so it also serves any screen below Full HD. Above that, always choose the closest resolution **at or below** the actual screen resolution — never higher.
 
-## Manual Installation (no `install.sh`)
+## Manual Installation (No `install.sh`)
 
 ```bash
 sudo cp -r theme-folder-name /usr/share/grub/themes/
@@ -71,7 +70,7 @@ Add or update:
 GRUB_THEME="/usr/share/grub/themes/theme-folder-name/theme.txt"
 ```
 
-## Regenerating the Grub Config
+## Regenerating the GRUB Config
 
 Ubuntu/Debian:
 
@@ -79,35 +78,28 @@ Ubuntu/Debian:
 sudo update-grub
 ```
 
-Fedora does **not** use `update-grub`:
+Fedora does **not** use `update-grub`. One command covers both BIOS and UEFI systems:
 
-```text
-# BIOS systems
+```bash
 sudo grub2-mkconfig -o /boot/grub2/grub.cfg
-
-# UEFI systems (most modern laptops)
-sudo grub2-mkconfig -o /boot/efi/EFI/fedora/grub.cfg
 ```
 
-Check which mode a system is running in:
-
-```json
-[ -d /sys/firmware/efi ] && echo UEFI || echo BIOS
-```
+Older guides use `/boot/efi/EFI/fedora/grub.cfg` on UEFI systems. Since Fedora 34 that file is only a small wrapper that loads the one above, and `grub2-mkconfig` refuses to overwrite it.
 
 On Fedora, themes commonly live under `/usr/share/grub/themes/` — double-check `theme.txt` actually exists there and that `GRUB_THEME` points at it exactly.
 
 ## If the Theme Doesn't Show Up
 
-Usual suspects: Secure Boot blocking custom themes, a wrong `theme.txt` path, or a config that was never regenerated after the edit. Re-running the regenerate command for the relevant boot mode is the first thing to try:
+Usual suspects: Secure Boot blocking custom themes, a wrong `theme.txt` path, or a config that was never regenerated after the edit. Fedora adds one more: its installer writes `GRUB_TERMINAL_OUTPUT="console"` to `/etc/default/grub`, which keeps GRUB in text mode, where no theme is drawn. Comment that line out, then regenerate:
 
 ```bash
-sudo grub2-mkconfig -o /boot/efi/EFI/fedora/grub.cfg
+sudo grub2-mkconfig -o /boot/grub2/grub.cfg   # Fedora
+sudo update-grub                              # Ubuntu / Debian
 ```
 
 > **Fedora + HiDPI tip:** if GRUB renders too small on a 4K screen, add to `/etc/default/grub` and regenerate:
 >
-> ```bash
+> ```ini
 > GRUB_GFXMODE=1920x1080
 > GRUB_GFXPAYLOAD_LINUX=keep
 > ```

@@ -6,25 +6,24 @@ tags:
   - embedded-systems
   - bare-metal
   - c-programming
-  - avr & arm
+  - avr
+  - arm
   - roadmap
 locale: ar
 draft: false
 author: abdallah-shehawey
 ---
 
-# Embedded Systems (Bare Metal)
-
-ايوه هو دا المجال بتاع الاوردوينوا اللي بيطلب منكم مشروع في اولي كهربا .
+ايوه هو دا المجال بتاع الأردوينو اللي بيطلب منكم مشروع في اولي كهربا .
 
 فلو انت بتحب تكتب كود وتشوف كل حاجه بتحصل عملي قدامك هاردوير ف انت اخترت صح ان شاء الله ف استعن بالله كده وخد نفسك عشان الرحله طويله وبدها طول نفس بس في نفس الوقت هتكون ممتعه بإذن الله يعني .
 
 في البدايه كده خلينا متفقين ان الامبيديد منه دبلومتين **Basic, Advanced**
 
-### محتوي الـ Basic :
-**C&Embedded C ,AVR(ATMega,PIC),Data Structure, Algorithms, RTOS, Testing**
+## محتوي الـ Basic :
+**C & Embedded C, Microcontrollers (AVR ATmega, PIC), Data Structures, Algorithms, RTOS, Testing**
 
-### ومحتوي الـ Advanced :
+## ومحتوي الـ Advanced :
 **ARM Arch & STM interfacing, Advanced RTOS on STM, Bootloader, Building process and Toolchain, AUTOSAR**
 
 وان شاء الله هنقول كل واحد من اللي انت هتابع معاهم بيشرح ايه .
@@ -33,7 +32,7 @@ author: abdallah-shehawey
 
 ## أولا : لو انت واحد لسه محددتش التراك ولسه بتاخد فكره عن التراكات فمش عايز تدفع فلوس عشان لو محبيتهوش فعندك :
 
-### A- [Learn PlusPlus by Mahmoud kerem - SW Engineer @ Valeo](https://www.youtube.com/@learnplusplus-mahmoudkarem?si=oxRdwL_fzFX4vRyr) 🔗
+### A- [Learn PlusPlus by Mahmoud Karem - SW Engineer @ Valeo](https://www.youtube.com/@learnplusplus-mahmoudkarem) 🔗
 فهو شارح فيها الـ `C&Embedded C, AVR` وان شاء الله خلال السنه دي هينزل الـ `RTOS` و`AUTOSAR` وحقيقي شرحه ممتاز جدا وبيشرح جزء الـ `HW` بشكل وافي جدا وهيطلعك فاهم كل حاجه فيه ناقصه بس تطبيق اكواد اكتر فلو هتطبق مع نفسك يبقي فل اوي وتعتمد عليها وفيها ناس معتمده عليها اعتماد كلي ومطبقين والدنيا ماشيه حلوه خالص وكملوا الـ `Advanced` مع احد الباشمهندسين اللي بيشرحوا الـ Advanced ومكملين عادي والدنيا زي الفل لا تقلق .
 
 ---
@@ -48,9 +47,9 @@ author: abdallah-shehawey
 
 ---
 
-### D- [Ahmed Abdelghafar - SW Engineer @ Avelabs Germany](https://www.facebook.com/groups/STM32EmbeddedSystems/permalink/6969167996482555/?app=fbl) 🔗
-هنا بقي الباشمهندس شارح الدبلومه الـ `Basic` والـ `Advanced` وشارح الـ `Basic` علي `PIC` وهو الوحيد اللي في مصر بيشرح عليه ومش علي الـ ATMega زي بقيت الانستراكتورز بس شرحه ممتاز وبيطبق اللي بيحصل في الشغل اكتر بس هنا سعر الدبلومه يعتبررمزي شويه في رينج **250-550 جنيه** ومشترك معاه اكتر من 13 الف وكمان شارح شويه حجات زياده عن الـ Basic والـ Advanced زي :
-- *introduction to Automotive & Automotive CyperSecurity*
+### D- [Ahmed Abdelghafar - SW Engineer @ Avelabs Germany](https://www.facebook.com/groups/STM32EmbeddedSystems/permalink/6969167996482555/) 🔗
+هنا بقي الباشمهندس شارح الدبلومه الـ `Basic` والـ `Advanced` وشارح الـ `Basic` علي `PIC` وهو الوحيد اللي في مصر بيشرح عليه ومش علي الـ ATMega زي بقيت الانستراكتورز بس شرحه ممتاز وبيطبق اللي بيحصل في الشغل اكتر بس هنا سعر الدبلومه يعتبر رمزي شويه في رينج **250-550 جنيه** ومشترك معاه اكتر من 13 الف وكمان شارح شويه حاجات زياده عن الـ Basic والـ Advanced زي :
+- *Introduction to Automotive & Automotive Cybersecurity*
 - وقريب هينزل بالـ *Embedded Linux* .
 
 > **دا كده المحتوي المجاني .**
@@ -60,7 +59,7 @@ author: abdallah-shehawey
 ## ثانيا : اما لو انت خلاص بقي حددت هدفك انه Embedded وناويت يعني ف انت عندك اربعه تقدر تبدأ معاهم -وطبعا اللي فوق كافيين لو انت حابب-
 
 ### A- [Mohamed Zaghloul – Assistant Professor @ Helwan University](https://www.facebook.com/mohamedzaghloulelmasry) 🔗
-الباشمهندس شرحه ممتاز ووافي جدا وبيجبلك المعلومه من الصفر حتي لو انت لسه مخدتهاش في الكليه هتفهمها وكمان بيطبق مشاريع بعد كل توبيك وسعر الدبلومه في حدود الـ **3000** وهو بيكون معاك خطوه خطوه وهو شارح [الـ Basic كله](https://drive.google.com/file/d/1V0EveZsQpD0JrbDdfy0VkiGlD60TfRAH/view?fbclid=IwY2xjawJz005leHRuA2FlbQIxMQABHresirUe4ykLufHLfwlz_RX7x9k3mbjvp_-HPfQOjlkVh7SfNSfRVsL-cL-c_aem_ioZJOHyoWNbGckd8RmB2DA) وحاليا بدأ Linux لو حبيت تبدأ تراك امبيديد لينكس بعد الـ Basic .
+الباشمهندس شرحه ممتاز ووافي جدا وبيجبلك المعلومه من الصفر حتي لو انت لسه مخدتهاش في الكليه هتفهمها وكمان بيطبق مشاريع بعد كل توبيك وسعر الدبلومه في حدود الـ **3000** وهو بيكون معاك خطوه خطوه وهو شارح [الـ Basic كله](https://drive.google.com/file/d/1V0EveZsQpD0JrbDdfy0VkiGlD60TfRAH/view) وحاليا بدأ Linux لو حبيت تبدأ تراك امبيديد لينكس بعد الـ Basic .
 
 ودا [الجروب بتاعه](https://www.facebook.com/groups/5924070634324596/) لو حابب تشترك معاه وطبعا الدبلومه ساعات بتكون مسجله وساعات online ف انت وحظك 😅.
 
@@ -69,16 +68,16 @@ author: abdallah-shehawey
 ### B- [Amgad Samir - SW Engineer @ Valeo](https://www.facebook.com/groups/538683994276947/) 🔗
 وهو شارح الدبلومه الـ `Basic, Advanced` وكمان بيطبق معاك زي ما بيحصل في الشركات بحكم انه شغال في فاليو وبيهتم بالـ `HW` اكتر ودي حاجه جامده والباشمهندس شرحه وافي جدا وممتاز وكمان بيكون معاك باشمهندسين يتابعوا معاك وجروب للتواصل واي سؤال هو بيكون معاك بنفسه بيجاوب عليه او أي حد في الجروب سواء السؤال تيكنكال او سؤال شخصي وحقيقي هتتبسط من التعامل معاه بجد وربنا يجازيه كل خير يارب ❤️.
 
-سعر الـ Basic فيه [Program بـ 1500 وProgram بـ 2700](https://drive.google.com/file/d/1ox6Bf58_DEce31hAYiXOL04Qz9kpAr5i/view?fbclid=IwY2xjawJu8YlleHRuA2FlbQIxMQABHkVybXw6G5ReuaYjtKGC6AAFpB_7MkaXYEVz43NttXWVVcn-kBUFd7dw1KWL_aem_HRr5a0Jyz0TRkXDYKK3cSw) وان شاء الله هو ناوي يبدأ دبلومه في الصيف دا وهيشرح فيها Tools زياده منها الـ `generative AI Tools` عشان عصر الـ AI بقي وكده .
+سعر الـ Basic فيه [Program بـ 1500 وProgram بـ 2700](https://drive.google.com/file/d/1ox6Bf58_DEce31hAYiXOL04Qz9kpAr5i/view) وان شاء الله هو ناوي يبدأ دبلومه في الصيف دا وهيشرح فيها Tools زياده منها الـ `generative AI Tools` عشان عصر الـ AI بقي وكده .
 
-والـ [Advanced بـ 2750](https://drive.google.com/file/d/136ScdCaj-A2nlZEQIEr9Mnph5scnfYPf/view?fbclid=IwAR1c6q02VqBOlTx-T-4NdzWNeQEEw9qhOULis8fQTswsZBdQwpjVb_kJznw) وخصم الف لو انتم عشره في جروب .
+والـ [Advanced بـ 2750](https://drive.google.com/file/d/136ScdCaj-A2nlZEQIEr9Mnph5scnfYPf/view) وخصم الف لو انتم عشره في جروب .
 
 ---
 
 ### C- [Mohamed Ramadan – Instructor @ Almentor](https://www.facebook.com/mohammed.ramadan.691080/) 🔗
 كان انستراكتور في ITI, IMT, NTI وحاليا في الـ `Almentor` وحقيقي انا مسمعتش ليه غير شويه محاضرات بسيطه لكن هو بيتعمق جامد سواء HW او SW وبيخليك تفهم ايه اللي حصل حرفيا وبيفتح معاك الـ `.asm file` ويشوف معاك كل حاجه حصلت بالحرف وحقيقي شرحه ربنا يبارك وهو برضو ليه شويه فيديوهات فري وهو في ITI لو حبيت تشوف شرح له وحتي لو مش ناوي تبدأ معاه برضو اسمعها هتتبسط وعلي ضمانتي 🥰❤️ .
 
-[والدبلومه بتاعته](https://drive.google.com/file/d/1eDo0HDzJkOnvwxq_-jasIPr6ImnXKS0p/view?fbclid=IwY2xjawGTC81leHRuA2FlbQIxMAABHbtrzMN1H4DoqvW0jhbfqD_2Ozqj9leA0amWcBGEdppfa9-BI7ysfandOg_aem_FM0bbN6YGjKScDve69R8kQ) بيبدأ معاك من الصفر للماستر يعني basic و advaned وسعرها **6000** وتقدر تقسط علي 7 شهور وبتكون live تقدر تتواصل معاه وتعرف تفاصيل اكتر وطبعا فيه برضو انك تشترك في الـ Basic لواحده او الـ Advanced لواحده .
+[والدبلومه بتاعته](https://drive.google.com/file/d/1eDo0HDzJkOnvwxq_-jasIPr6ImnXKS0p/view) بيبدأ معاك من الصفر للماستر يعني basic و advanced وسعرها **6000** وتقدر تقسط علي 7 شهور وبتكون live تقدر تتواصل معاه وتعرف تفاصيل اكتر وطبعا فيه برضو انك تشترك في الـ Basic لواحده او الـ Advanced لواحده .
 
 ---
 
@@ -91,6 +90,6 @@ author: abdallah-shehawey
 
 ---
 
-وفي النهايه برضو الامبيديد مجال واسع واعتمادك ع الشرح مش كل حاجه لازم انت تجرب بنفسك وتشتغل بإيدك وتسيرش وتحل علي مواقع الـ `problem solving` كتير سواء علي **Hacker Rank**, **Codeforces**, **LeetCode** او غيرهم وداعشان تتعلم تفكر ازاي صح وانت بتكتب كود + دي برضو قناه ع [التليجرام](https://t.me/Embedology) بنزل عليها داتا للتراك لعلي وعسي حد يستفاد منها .
+وفي النهايه برضو الامبيديد مجال واسع واعتمادك ع الشرح مش كل حاجه لازم انت تجرب بنفسك وتشتغل بإيدك وتسيرش وتحل علي مواقع الـ `problem solving` كتير سواء علي **Hacker Rank**, **Codeforces**, **LeetCode** او غيرهم ودا عشان تتعلم تفكر ازاي صح وانت بتكتب كود + دي برضو قناه ع [التليجرام](https://t.me/Embedology) بنزل عليها داتا للتراك لعلي وعسي حد يستفاد منها .
 
 وبالتوفيق يا بطل وربنا يعينك ان شاء الله ومتنسناش من دعواتك لو استفدت . 🤲❤️

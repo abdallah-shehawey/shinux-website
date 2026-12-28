@@ -27,7 +27,7 @@ yt-dlp -f 137+140 "Playlist Link"
 # OR
 yt-dlp -f "bv*+ba/b" -o "%(title)s.%(ext)s" "Playlist Link"
 
-# and to update it
+# and to update it (standalone binary only)
 sudo yt-dlp -U
 ```
 
@@ -39,8 +39,10 @@ unrar x -o+ "Folder.rar" "Folder/"
 
 ## Kill any program
 
+Click its window. Works on X11 windows only, which on Wayland means apps running through XWayland:
+
 ```bash
-sudo xkill
+xkill
 ```
 
 ## Python virtual environment
@@ -56,7 +58,7 @@ source my_env/bin/activate
 __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia <program>
 ```
 
-### Default GPU select
+### Default GPU select (Ubuntu)
 
 ```bash
 sudo prime-select intel
@@ -71,15 +73,15 @@ clang-format -i -style="{BasedOnStyle: Microsoft, IndentWidth: 2, TabWidth: 2, U
 
 ## NVIDIA package hold/unhold
 
-Useful before/after a full system upgrade if you want to control exactly when NVIDIA driver updates land.
+Useful before/after a full system upgrade on Ubuntu or Debian if you want to control exactly when NVIDIA driver updates land.
 
 ```bash
-sudo apt-mark hold nvidia-driver-* nvidia-dkms-* nvidia-kernel-* libnvidia-*
-sudo apt-mark unhold nvidia-driver-* nvidia-dkms-* nvidia-kernel-* libnvidia-*
+sudo apt-mark hold 'nvidia-driver-*' 'nvidia-dkms-*' 'nvidia-kernel-*' 'libnvidia-*'
 sudo apt upgrade
+sudo apt-mark unhold 'nvidia-driver-*' 'nvidia-dkms-*' 'nvidia-kernel-*' 'libnvidia-*'
 ```
 
-## Change the default terminal
+## Change the default terminal (Ubuntu / Debian)
 
 ```bash
 sudo update-alternatives --config x-terminal-emulator

@@ -17,13 +17,13 @@ In Debian-based systems (Ubuntu, Debian, Kali, Mint), package upgrades go throug
 
 ## `apt upgrade` — safe upgrade
 
-Upgrades installed packages **only if the upgrade doesn't require removing any other package**. If an upgrade would require adding or removing dependencies, `apt upgrade` simply won't perform it. Suitable for everyday use.
+Upgrades installed packages **only if the upgrade doesn't require removing any other package**. It installs new dependencies when an update needs them, but an update that would remove an installed package is kept back. Suitable for everyday use.
 
 Key characteristics: no package removals, no major system changes, only "safe" upgrades.
 
 ## `apt full-upgrade` — smart/aggressive upgrade
 
-Upgrades packages **even if doing so requires removing old packages or installing new dependencies**. Used for major dependency changes — kernel upgrades, big version jumps, new meta-packages. Equivalent to the older `apt-get dist-upgrade`.
+Upgrades packages **even if doing so requires removing old packages or installing new dependencies**. Used for major dependency changes — big version jumps, packages that replace one another, new releases. Equivalent to the older `apt-get dist-upgrade`.
 
 Key characteristics: may install new dependencies, may remove conflicting packages, handles major system transitions.
 
@@ -48,6 +48,6 @@ Imagine package `A` needs a new dependency `B`, but installing `B` requires remo
 
 **Use `apt upgrade`** for routine updates, when you want zero package removals, or when stability matters more than having the newest version.
 
-**Use `apt full-upgrade`** for big system upgrades, kernel upgrades, meta-package or dependency structure changes, or upgrading to a new release.
+**Use `apt full-upgrade`** for big system upgrades, meta-package or dependency structure changes, or upgrading to a new release.
 
 Both commands are safe, but `apt upgrade` is conservative while `apt full-upgrade` is smart/aggressive — choose based on how much control you want over dependency changes.

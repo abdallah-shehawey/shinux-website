@@ -1,9 +1,9 @@
 ---
-title: Magic Numbers in Linux Deep Systems Guide
+title: 'Magic Numbers in Linux: A Deep Systems Guide'
 description: >-
-  A low-level, systems-oriented, production-grade guide to understanding how
-  Linux determines file types using magic numbers. This document goes far beyond
-  basic definitions and explains kernel vs…
+  How Linux determines a file's type from its magic number: kernel versus
+  user-space behavior, libmagic internals, binary layouts, and the security
+  implications.
 order: 6
 tags:
   - linux
@@ -55,7 +55,7 @@ Linux always trusts **content over name**.
 
 ---
 
-## Magic Numbers vs Mime Types
+## Magic Numbers vs MIME Types
 
 |Aspect|Magic Numbers|MIME|
 |---|---|---|
@@ -71,9 +71,9 @@ Linux always trusts **content over name**.
 
 ### Kernel
 
-- Does **not** rely on file magic
+- Does **not** use `libmagic` or the file name
 
-- Executes ELF only if loaders exist
+- Offers the first bytes to its own loaders, such as the ELF one
 
 - Uses **shebang (`#!`)** interception
 
@@ -87,7 +87,7 @@ Linux always trusts **content over name**.
 
 ---
 
-## Libmagic Architecture
+## libmagic Architecture
 
 Execution pipeline:
 
@@ -123,7 +123,7 @@ Magic numbers rarely act alone — they validate **structure presence**, not ful
 
 ---
 
-## Common Magic Numbers (extended)
+## Common Magic Numbers (Extended)
 
 |Format|Hex|Offset|
 |---|---|---|
@@ -137,7 +137,7 @@ Notice: not all magic appears at offset 0.
 
 ---
 
-## Elf Internals
+## ELF Internals
 
 Beyond magic:
 
@@ -150,7 +150,7 @@ Beyond magic:
 
 Use:
 
-```text
+```bash
 readelf -h file
 ```
 
@@ -177,12 +177,12 @@ Kernel steps:
 
 ## Disk Structures as Magic Numbers
 
-### Mbr
+### MBR
 
 - Offset 510 → `0x55AA`
 
 
-### Gpt
+### GPT
 
 - Primary header at LBA 1
 
@@ -197,7 +197,7 @@ Disk formats **are file formats**.
 
 Essential tools:
 
-```text
+```bash
 xxd -l 64 file
 hexdump -C file
 od -An -tx1 file
@@ -209,13 +209,13 @@ od -An -tx1 file
 
 Python example:
 
-```ini
+```python
 magic = f.read(4)
 ```
 
 C example:
 
-```text
+```c
 memcmp(buf, "\x7FELF", 4)
 ```
 
@@ -236,9 +236,10 @@ Features:
 
 Example:
 
-```ini
-0  string  ELF
->4 byte =2 64-bit ELF
+```text
+0   string  \177ELF  ELF
+>4  byte    1        32-bit
+>4  byte    2        64-bit
 ```
 
 ---

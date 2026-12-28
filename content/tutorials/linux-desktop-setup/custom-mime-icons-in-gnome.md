@@ -1,9 +1,9 @@
 ---
-title: Custom Mime Icons in Gnome
+title: Custom MIME Icons in GNOME
 description: >-
-  Changing the icon GNOME shows for a specific file type — say, giving .md files
-  their own icon instead of a generic text-file icon — doesn't require touching
-  the system's Adwaita theme or any…
+  Give one file type its own icon in GNOME, such as .md files, by overriding a
+  single MIME icon through theme inheritance, without touching Adwaita or any
+  application icons.
 order: 14
 tags:
   - linux
@@ -44,24 +44,24 @@ Context=MimeTypes
 
 GNOME resolves icons by checking the active theme first; if the icon isn't found there, it falls back to whatever `Inherits=` points at — which is what keeps this approach safe.
 
-## Worked Example: a Custom `.md` Icon
+## Worked Example: A Custom `.md` Icon
 
 **Identify the MIME type:**
 
-```text
+```bash
 xdg-mime query filetype README.md
 # text/markdown  →  icon name: text-markdown
 ```
 
 **Create the theme directory:**
 
-```text
+```bash
 mkdir -p ~/.local/share/icons/md-custom/128x128/mimetypes
 ```
 
 **Create `index.theme`:**
 
-```text
+```bash
 nano ~/.local/share/icons/md-custom/index.theme
 ```
 
@@ -80,13 +80,13 @@ Context=MimeTypes
 
 **Add the icon file**, named after the MIME icon name:
 
-```text
+```bash
 cp markdown.png ~/.local/share/icons/md-custom/128x128/mimetypes/text-markdown.png
 ```
 
 **Activate the theme:**
 
-```text
+```bash
 gsettings set org.gnome.desktop.interface icon-theme 'md-custom'
 nautilus -q && nautilus &   # restart Files to pick it up
 ```
@@ -99,12 +99,12 @@ nautilus -q && nautilus &   # restart Files to pick it up
 | --- | --- | --- | --- |
 | `.md` | `text/markdown` | `text-markdown` | mimetypes |
 | `.py` | `text/x-python` | `text-x-python` | mimetypes |
-| `.c` | `text/x-c` | `text-x-c` | mimetypes |
+| `.c` | `text/x-csrc` | `text-x-csrc` | mimetypes |
 | `.pdf` | `application/pdf` | `application-pdf` | mimetypes |
 
 ## Reverting
 
-```text
+```bash
 gsettings set org.gnome.desktop.interface icon-theme 'Adwaita'
 ```
 

@@ -1,15 +1,16 @@
 ---
-title: 'Session 10 : Introduction to Networking & the Application Layer'
+title: Introduction to Networking
 description: >-
-  This document provides a basic overview of computer networking concepts and
-  the application layer.
+  Computer networking layer by layer: the application, transport, network, and
+  link layers, plus the diagnostic commands that let you look at them from a
+  terminal.
 order: 17
 tags:
   - linux
 draft: false
 author: abdallah-shehawey
 ---
-This document provides a basic overview of computer networking concepts and the application layer.
+This document provides a basic overview of computer networking concepts, from the application layer down to the link layer.
 
 ---
 ## Part 1: Introduction to Networking
@@ -45,9 +46,9 @@ This document provides a basic overview of computer networking concepts and the 
 
 |7-Layer OSI Model|5-Layer TCP/IP Model|Purpose|
 |---|---|---|
-|**7. Application**|\multirow{3}{*}{**5. Application**}|Provides services directly to user applications (e.g., HTTP, DNS).|
-|**6. Presentation**||Formats and encrypts data (e.g., SSL/TLS, JPEG). Handled by the application in the TCP/IP model.|
-|**5. Session**||Manages communication "sessions" between applications. Handled by the application in the TCP/IP model.|
+|**7. Application**|**5. Application**|Provides services directly to user applications (e.g., HTTP, DNS).|
+|**6. Presentation**|**5. Application**|Formats and encrypts data (e.g., SSL/TLS, JPEG). Handled by the application in the TCP/IP model.|
+|**5. Session**|**5. Application**|Manages communication "sessions" between applications. Handled by the application in the TCP/IP model.|
 |**4. Transport**|**4. Transport**|Provides reliable (TCP) or unreliable (UDP) data transfer between processes.|
 |**3. Network**|**3. Network**|Handles logical addressing (IP) and routing between networks.|
 |**2. Data Link**|**2. Link**|Manages physical addressing (MAC) and data transfer on the local network.|
@@ -57,7 +58,7 @@ This document provides a basic overview of computer networking concepts and the 
 
     As data moves through the network, different devices process it up to different layers:
 
-    - **Source (Your PC):** Creates a `Message` at the Application layer and encapsulates it all a way down to `Bits` at the Physical layer.
+    - **Source (Your PC):** Creates a `Message` at the Application layer and encapsulates it all the way down to `Bits` at the Physical layer.
 
     - **Switch (Link Layer Device):** A switch operates _within_ a local network. It receives `Bits` (Layer 1) and processes data up to the **Link Layer** (Layer 2). It reads the `Frame` to see the _MAC address_ (a local hardware address) and forwards the frame to the correct device on the same network (like the router).
 
@@ -100,7 +101,7 @@ This document provides a basic overview of computer networking concepts and the 
 
 
 ---
-## Part 2: the Application Layer
+## Part 2: The Application Layer
 
 - **Purpose:** This is the top layer (Layer 5 in the TCP/IP model) that applications, like your web browser or email client, directly use to talk to the network.
 
@@ -131,7 +132,7 @@ This document provides a basic overview of computer networking concepts and the 
 
         - May not be publicly documented, limiting interoperability to specific products.
 
-        - **Examples:** Some aspects of Skype, Zoom communication protocols.
+        - **Examples:** The protocol Skype used, and parts of Zoom's.
 
 
 ### The Transport Layer: Logical Communication
@@ -173,11 +174,11 @@ Before an application can use a protocol like HTTP or SMTP, it needs a way to se
         - Many applications require security services, such as encryption and data integrity, which can be provided by protocols like **TLS** (which runs on top of TCP).
 
 ---
-### Transport Protocol Services (tcp vs. Udp)
+### Transport Protocol Services (TCP vs. UDP)
 
 Based on the needs above, an application will use one of the two main transport protocols.
 
-#### Tcp Service
+#### TCP Service
 
 Provides a reliable service for applications that need it. Its key features are:
 
@@ -192,7 +193,7 @@ Provides a reliable service for applications that need it. Its key features are:
 - **Does NOT provide:** Guarantees on timing or minimum throughput. It also does not (by default) provide security, which is why we use HTTPS (HTTP + TLS/SSL) instead of just HTTP.
 
 
-#### Udp Service
+#### UDP Service
 
 Provides a simple, no-frills service for applications that prize speed and low overhead over reliability.
 
@@ -201,7 +202,7 @@ Provides a simple, no-frills service for applications that prize speed and low o
 - **Does NOT provide:** Reliability, flow control, congestion control, timing guarantees, throughput guarantees, security, or connection setup.
 
 ---
-### Web and Http
+### Web and HTTP
 
 The **World Wide Web** is a core application that runs on the internet.
 
@@ -218,7 +219,7 @@ The **World Wide Web** is a core application that runs on the internet.
     - **Path name:** (e.g., `/someDept/pic.gif`) The specific location of the resource on that server.
 
 
-#### Http Messages
+#### HTTP Messages
 
 HTTP (Hypertext Transfer Protocol) is the protocol of the web. It uses two main types of messages: `request` and `response`.
 
@@ -226,7 +227,7 @@ HTTP (Hypertext Transfer Protocol) is the protocol of the web. It uses two main 
 
     - This is the message sent _by the client_ (e.g., your browser) to a web server.
 
-    - It is sent in **ASCII (human-readable format)**.
+    - In HTTP/1.1 it is sent as **ASCII text (human-readable)**. HTTP/2 and HTTP/3 carry the same information in a binary format.
 
     - The message consists of one or more lines:
 
@@ -254,7 +255,7 @@ HTTP (Hypertext Transfer Protocol) is the protocol of the web. It uses two main 
 
     - **Example of a full HTTP `GET` request:**
 
-        ```bash
+        ```text
         GET /index.html HTTP/1.1\r\n
         Host: www-net.cs.umass.edu\r\n
         User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:80.0) Gecko/20100101 Firefox/80.0\r\n
@@ -281,7 +282,7 @@ HTTP (Hypertext Transfer Protocol) is the protocol of the web. It uses two main 
 ---
 ## Part 3: Common Network Diagnostic Tools
 
-Here are two essential command-line tools for checking network connections.
+Here are three essential command-line tools for checking network connections.
 
 ### `ping`
 
@@ -291,8 +292,8 @@ The `ping` command is the most basic tool to check if a host is reachable and ho
 
 **Command:**
 
-```text
-ping [www.google.com](https://www.google.com)
+```bash
+ping www.google.com
 ```
 
 **What it does:**
@@ -310,18 +311,18 @@ ping [www.google.com](https://www.google.com)
 
 The `traceroute` command (or `tracert` on Windows) shows you the complete path or "route" that your packets take to get to a destination. It lists all the routers (or "hops") your data jumps through along a way.
 
-**Use Case:** To find out _where_ a connection is- failing or slowing down.
+**Use Case:** To find out _where_ a connection is failing or slowing down.
 
 **Command:** _(Note: On some systems, it might require `sudo` to run, but try without it first.)_
 
-```text
-traceroute [www.google.com](https://www.google.com)
+```bash
+traceroute www.google.com
 ```
 
 **Example Output & Interpretation:**
 
 ```text
-traceroute to [www.google.com](https://www.google.com) (142.251.36.68), 30 hops max, 60 byte packets
+traceroute to www.google.com (142.251.36.68), 30 hops max, 60 byte packets
  1  10.58.80.79 (10.58.80.79)   5.044 ms   5.026 ms   5.017 ms
  2  192.168.0.1 (192.168.0.1)   12.690 ms   12.682 ms   12.672 ms
  3  * * *
@@ -346,7 +347,7 @@ traceroute to [www.google.com](https://www.google.com) (142.251.36.68), 30 hops 
 
 - **`192.168.0.1`**: This is the second hop, probably your home router.
 
-- **`* * *`**: As you noted, this means the router at that hop (hops 3-11) did not send a response back. This is very common; many routers are configured to ignore `traceroute` packets for security or performance reasons. It doesn't necessarily mean the route is broken.
+- **`* * *`**: The router at that hop (here, hops 3-11) did not send a response back. This is very common; many routers are configured to ignore `traceroute` packets for security or performance reasons. It doesn't necessarily mean the route is broken.
 
 - **`...`**: The packet continues to jump from router to router across the internet.
 
@@ -361,7 +362,7 @@ The `nslookup` command (which stands for "name server lookup") is used to query 
 
 **Command:**
 
-```text
+```bash
 nslookup google.com
 ```
 
@@ -397,20 +398,20 @@ Address: 2a00:1450:4001:82b::200e
 
 
 ---
-# Session 11: Application Layer and Transport Layer
+## Part 4: Application Layer and Transport Layer
 
 ### Transport Layer: Multiplexing and Demultiplexing
 
 A host (like a server or your computer) can run many different network applications at the same time (e.g., a web server, an email server, a game). The Transport Layer is responsible for making sure data from the network gets to the _correct application_.
 
-- **Socket:** An application process (like `P1` or `P2` in the diagram) uses a "door" called a **socket** to send and receive data from the Transport Layer.
+- **Socket:** An application process (say `P1` or `P2`, two programs running on the same server) uses a "door" called a **socket** to send and receive data from the Transport Layer.
 
-- **Demultiplexing (at the Receiver):** This is the job of delivering received data to the correct socket. The transport layer on the receiving machine (the server in the middle) gets an incoming segment from the network. It looks at the segment's **header info** (specifically, the **destination port number**) to determine which socket (and thus which application process, `P1` or `P2`) to deliver the data to.
+- **Demultiplexing (at the Receiver):** This is the job of delivering received data to the correct socket. The transport layer on the receiving machine gets an incoming segment from the network. It looks at the segment's **header info** (specifically, the **destination port number**) to determine which socket (and thus which application process, `P1` or `P2`) to deliver the data to.
 
-- **Multiplexing (at the Sender):** This is the process of gathering data chunks from different sockets (e.g., from `P3` and `P4` on the client machines), encapsulating them with a header (which includes the _source_ and _destination_ port numbers), and passing the segments down to the Network Layer.
+- **Multiplexing (at the Sender):** This is the process of gathering data chunks from different sockets on the same machine, encapsulating them with a header (which includes the _source_ and _destination_ port numbers), and passing the segments down to the Network Layer.
 
 
-#### Connectionless Demultiplexing (udp)
+#### Connectionless Demultiplexing (UDP)
 
 - For **UDP**, demultiplexing is simple. A UDP socket is identified only by its **destination port number**.
 
@@ -419,7 +420,7 @@ A host (like a server or your computer) can run many different network applicati
 - This means that multiple clients sending data to the _same_ destination port (e.g., a DNS server on port 53) will all have their data routed to the _same_ socket on the server.
 
 
-#### Connection-oriented Demultiplexing (tcp)
+#### Connection-oriented Demultiplexing (TCP)
 
 This is how demultiplexing works for **TCP**, which is connection-oriented.
 
@@ -440,7 +441,7 @@ This is how demultiplexing works for **TCP**, which is connection-oriented.
 - Each socket is associated with a different connecting client, and the 4-tuple (which includes the client's unique source IP and source port) is what allows the server to keep all the connections separate.
 
 
-#### Multiplexing/demultiplexing Summary
+#### Multiplexing/Demultiplexing Summary
 
 - **Multiplexing / Demultiplexing** is a general concept based on **segment/datagram header field values**.
 
@@ -483,7 +484,7 @@ The E-mail system is a major application-layer service with three main component
 
     - This is the protocol (defined in **RFC 5321**) used to _push_ email from one mail server to another, and also from a user agent to its mail server.
 
-    - As the diagram shows, SMTP is the protocol that mail servers use to communicate with each other to transfer email.
+    - SMTP is the protocol that mail servers use to communicate with each other to transfer email.
 
 
     **SMTP Details:**
@@ -509,7 +510,7 @@ The E-mail system is a major application-layer service with three main component
 
     **Example SMTP Interaction:** This example shows the three phases in action (`C:` is the client, `S:` is the server). The first part (`HELO` to `RCPT TO`) is the **handshaking**. The `DATA` section is the **message transfer**. The `QUIT` is the **closure**.
 
-    ```bash
+    ```text
     S: 220 hamburger.edu
     C: HELO crepes.fr
     S: 250 Hello crepes.fr, pleased to meet you
@@ -568,7 +569,7 @@ sequenceDiagram
 ```
 
 ---
-### Dns: a Distributed, Hierarchical Database
+### DNS: A Distributed, Hierarchical Database
 
 The Domain Name System (DNS) is a critical application-layer protocol that acts as the "phonebook of the internet."
 
@@ -585,7 +586,7 @@ The Domain Name System (DNS) is a critical application-layer protocol that acts 
     - Even though it's a core internet function, it's implemented at the "edge" (as an application) rather than in the network core.
 
 
-#### Dns Resource Records (rr)
+#### DNS Resource Records (RR)
 
 The distributed database is composed of **Resource Records (RR)**.
 
@@ -615,21 +616,21 @@ The distributed database is composed of **Resource Records (RR)**.
 
     - **`type=MX`**:
 
-        - `name`: The domain (e.g., `asu.eng.edu.eg`).
+        - `name`: The domain (e.g., `eng.asu.edu.eg`).
 
-        - `value`: The name of the SMTP **Mail Exchange** server associated with that domain (e.g., `mx.asu.eng.edu.eg`). This is the **MX Record** used in email.
+        - `value`: The name of the SMTP **Mail Exchange** server associated with that domain (e.g., `mx.eng.asu.edu.eg`). This is the **MX Record** used in email.
 
 
 The hierarchy consists of:
 
 1. **Root DNS Servers:** The very top of the hierarchy. They don't know the IP for `www.amazon.com`, but they know where to find the `.com` DNS servers (using an `NS` record).
 
-2. **Top-Level Domain (TLD) DNS Servers:** These servers handle top-level domains like `.com`, `.org`, `.edu`, and also country-specific domains like `.eg` (Egypt) or `.uk` (United Kingdom). They know where to find the authoritative servers for `amazon.com` or `asu.eng.edu.eg`.
+2. **Top-Level Domain (TLD) DNS Servers:** These servers handle top-level domains like `.com`, `.org`, `.edu`, and also country-specific domains like `.eg` (Egypt) or `.uk` (United Kingdom). They know where to find the authoritative servers for `amazon.com` or `eng.asu.edu.eg`.
 
 3. **Authoritative DNS Servers:** This is the organization's (e.g., Amazon, Google, Ain Shams University) own DNS server. It holds the actual records (like `A` records for IP addresses or `MX` records for mail) for that domain.
 
 
-#### Example 1: Finding a Web Server (a Record)
+#### Example 1: Finding a Web Server (A Record)
 
 A client wants the IP address for `www.amazon.com`. This is called an **A Record** query.
 
@@ -640,11 +641,11 @@ A client wants the IP address for `www.amazon.com`. This is called an **A Record
 3. The client queries the **`amazon.com` Authoritative Server** to get the IP address for `www.amazon.com`.
 
 
-#### Example 2: Finding a Mail Server (mx Record)
+#### Example 2: Finding a Mail Server (MX Record)
 
-This is your question. Alice's mail server wants to send an email to `mahmoud.a.rouf@asu.eng.edu.eg`.
+Alice's mail server wants to send an email to `bob@eng.asu.edu.eg`.
 
-**Important:** The server is **not** looking for an IP address for `mahmoud.a.rouf`. It is looking for the **mail server** for the domain `@asu.eng.edu.eg`. It does this by querying for an **MX (Mail Exchange) record**.
+**Important:** The server is **not** looking for an IP address for `bob`. It is looking for the **mail server** for the domain `@eng.asu.edu.eg`. It does this by querying for an **MX (Mail Exchange) record**.
 
 The process is a more complex version of the first example:
 
@@ -652,20 +653,20 @@ The process is a more complex version of the first example:
 
 2. The client queries the **`.eg` TLD Server** to find the `edu.eg` DNS server.
 
-3. The client queries the **`edu.eg` Server** to find the `eng.edu.eg` DNS server.
+3. The client queries the **`edu.eg` Server** to find the `asu.edu.eg` DNS server.
 
-4. The client queries the **`eng.edu.eg` Server** to find the **Authoritative Server** for `asu.eng.edu.eg`.
+4. The client queries the **`asu.edu.eg` Server** to find the **Authoritative Server** for `eng.asu.edu.eg`.
 
-5. The client queries the **`asu.eng.edu.eg` Authoritative Server** and asks, "What is the **MX record** for this domain?"
+5. The client queries the **`eng.asu.edu.eg` Authoritative Server** and asks, "What is the **MX record** for this domain?"
 
-6. The authoritative server responds with the name of that domain's mail server (e.g., `mx.asu.eng.edu.eg`).
+6. The authoritative server responds with the name of that domain's mail server (e.g., `mx.eng.asu.edu.eg`).
 
-7. The client must then perform a _new_ DNS lookup (an **A record** query, as in Example 1) for `mx.asu.eng.edu.eg` to get its final IP address.
+7. The client must then perform a _new_ DNS lookup (an **A record** query, as in Example 1) for `mx.eng.asu.edu.eg` to get its final IP address.
 
 8. Once Alice's mail server has this IP address, it can open the SMTP connection (as described in the e-mail section) to that IP.
 
 
-#### Dns Query Types: Iterated Query
+#### DNS Query Types: Iterated Query
 
 The process described in the examples above is called an **Iterated Query**. This is the standard way DNS resolution works.
 
@@ -719,7 +720,7 @@ sequenceDiagram
     LocalDNS-->>Host: 8. IP is 128.119.40.186
 ```
 
-#### Dns Protocol Messages
+#### DNS Protocol Messages
 
 DNS query and reply messages both use the same format, which is broken into several sections. The most important is the **message header**.
 
@@ -747,7 +748,7 @@ DNS query and reply messages both use the same format, which is broken into seve
 
 
 ---
-### P2p File Distribution: Bittorrent
+### P2P File Distribution: BitTorrent
 
 BitTorrent is a popular application-layer protocol for **P2P (peer-to-peer)** file distribution. Unlike a client-server model (where one server sends the file to everyone), in P2P, the peers (users) download the file from _each other_.
 
@@ -768,7 +769,7 @@ A peer (let's call her Alice) needs to decide which chunks to download first.
     - By requesting the rarest chunks first, she increases the availability of that chunk in the swarm, which helps the overall health and speed of the download for everyone.
 
 
-#### Sending Chunks (tit-for-tat)
+#### Sending Chunks (Tit-for-tat)
 
 Alice also needs to decide which peers to _upload_ (send) chunks to. This is based on a "tit-for-tat" strategy.
 
@@ -787,9 +788,9 @@ Alice also needs to decide which peers to _upload_ (send) chunks to. This is bas
     - This also ensures new peers can get their first chunks and join the swarm.
 
 ---
-# Session 12: Network Layer Data Plane
+## Part 5: Network Layer Data Plane
 
-## The Network Layer
+### The Network Layer
 
 The primary goal of the network layer is to understand the principles behind its services. It has two key functions, or "planes":
 
@@ -798,22 +799,22 @@ The primary goal of the network layer is to understand the principles behind its
 - **Control Plane:** This is the **network-wide logic**. It determines how a datagram is routed among all the routers along the end-to-end path from the source host to the destination host.
 
 
-This document focuses on the principles of the **data plane**.
+This part focuses on the principles of the **data plane**. Part 6 covers the control plane.
 
-### Core Function: Host-to-host Transport
+#### Core Function: Host-to-host Transport
 
 The fundamental service of the network layer is to transport a **segment** (from the transport layer) from a sending host to a receiving host. This process involves:
 
 - **Sender:** Encapsulates segments into **datagrams** (packets) by adding a network-layer header (like an IP header). It then passes the datagram down to the link layer.
 
-- **Receiver:** Receives a datagram from its link layer, strips the header, and delivers the original **segment** up to the transport layer protocol (e..g., TCP or UDP).
+- **Receiver:** Receives a datagram from its link layer, strips the header, and delivers the original **segment** up to the transport layer protocol (e.g., TCP or UDP).
 
 
 This network layer protocol runs in _every_ internet device, including both end **hosts** (laptops, phones) and **routers**.
 
-### Network Layer Service Models
+#### Network Layer Service Models
 
-This defines the services and guarantees the network layer provides to the transport layer (e..g., TCP, UDP) for the "channel" transporting datagrams.
+This defines the services and guarantees the network layer provides to the transport layer (e.g., TCP, UDP) for the "channel" transporting datagrams.
 
 This is **not** a single model. A network _could_ offer various services, either for **individual datagrams** or for a **flow of datagrams**.
 
@@ -832,11 +833,11 @@ This is **not** a single model. A network _could_ offer various services, either
     - **Restrictions on Inter-packet Spacing:** Controls the jitter, or timing, between packets in a flow.
 
 
-#### Internet's "best-effort" Service Model
+##### Internet's "Best-effort" Service Model
 
 The Internet's network architecture (using the IP protocol) provides a **"best-effort" service**.
 
-As the table from the slide shows, this model provides **no Quality of Service (QoS) guarantees**.
+This model provides **no Quality of Service (QoS) guarantees**.
 
 - **Bandwidth:** none
 
@@ -858,7 +859,7 @@ Specifically, there are **no guarantees** on:
 
 Higher-level protocols (like TCP) must be used to add reliability if it's needed.
 
-#### Reflections on the Success of Best-effort Service
+##### Reflections on the Success of Best-effort Service
 
 Despite having no guarantees, the best-effort model has been incredibly successful. This is because:
 
@@ -871,11 +872,11 @@ Despite having no guarantees, the best-effort model has been incredibly successf
 - **Congestion Control:** "Elastic" services (like file transfers or email) use congestion control (at the transport layer, e.g., TCP) to adapt to available bandwidth, which helps manage network load.
 
 
-As the slide notes, it's hard to argue with the success of this model.
+It's hard to argue with the success of this model.
 
-#### Other Service Models (providing Qos)
+##### Other Service Models (Providing QoS)
 
-While "best-effort" is the standard for the public Internet, other network architectures and protocols _can_ provide Quality of Service (QoS) guarantees. As the comparative table shows:
+While "best-effort" is the standard for the public Internet, other network architectures and protocols _can_ provide Quality of Service (QoS) guarantees:
 
 - **ATM (CBR - Constant Bit Rate):** This model, part of the ATM architecture, provides strong guarantees. It offers a **constant bandwidth rate**, and guarantees **loss** (yes, it guarantees no loss), **order**, and **timing**.
 
@@ -886,7 +887,7 @@ While "best-effort" is the standard for the public Internet, other network archi
 - **Internet (Diffserv - Differentiated Services, RFC 2475):** A model for the Internet that provides relative guarantees. It makes it **possible** to guarantee bandwidth, minimize loss, and maintain order (e.g., for high-priority traffic), but provides no guarantees on timing.
 
 
-### Forwarding (data Plane) Versus Routing (control Plane)
+#### Forwarding (Data Plane) Versus Routing (Control Plane)
 
 These are the two key functions of the network layer:
 
@@ -896,21 +897,21 @@ These are the two key functions of the network layer:
 
 - **Routing (Control Plane):** This is the _network-wide_ process to **determine the route or path taken by packets from source to destination**. This process is carried out by **routing algorithms** (which run on the control plane) to build the forwarding tables.
 
-    - **Analogy ("Taking aTrip"):** Routing is the process of planning the entire trip from your source to your destination (e.g., using a map).
+    - **Analogy ("Taking a Trip"):** Routing is the process of planning the entire trip from your source to your destination (e.g., using a map).
 
 
 There are two main control-plane approaches:
 
-1. **Traditional Routing Algorithms (Per-Router Control Plane):** The logic is implemented _in the routers themselves_. As the slide illustrates, individual routing algorithm components _in each and every router interact with each other_ in the control plane (e.g., by exchanging messages). Based on this interaction, each router independently computes and builds its own local forwarding table. The data plane then uses this local table to forward packets.
+1. **Traditional Routing Algorithms (Per-Router Control Plane):** The logic is implemented _in the routers themselves_. Individual routing algorithm components _in each and every router interact with each other_ in the control plane (e.g., by exchanging messages). Based on this interaction, each router independently computes and builds its own local forwarding table. The data plane then uses this local table to forward packets.
 
 2. **Software-Defined Networking (SDN):** The logic is implemented in _remote servers (controllers)_. A central controller computes the paths and installs the forwarding rules in the routers.
 
 
 In short: **Routing plans the overall path; forwarding executes the plan at each individual router.**
 
-### How a Router Works
+#### How a Router Works
 
-A router is a specialized computer designed for forwarding packets at high speed. As the architectural overview slide shows, a router is composed of two main planes:
+A router is a specialized computer designed for forwarding packets at high speed. It is composed of two main planes:
 
 - **Forwarding Data Plane:** These are the **hardware** components that handle the actual packet forwarding. This plane operates in the **nanosecond timeframe**.
 
@@ -953,9 +954,9 @@ It uses these layers to make its forwarding decisions. Its main components are:
 
     |Destination Address Prefix|Link Interface|
     |---|---|
-    |`11001000 00010111 00010*** *********`|0|
-    |`11001000 00010111 00011000 *********`|1|
-    |`11001000 00010111 00011*** *********`|2|
+    |`11001000 00010111 00010*** ********`|0|
+    |`11001000 00010111 00011000 ********`|1|
+    |`11001000 00010111 00011*** ********`|2|
     |`otherwise`|3|
 
     Now, let's see how this rule works with two example destination addresses:
@@ -980,12 +981,12 @@ It uses these layers to make its forwarding decisions. Its main components are:
 
         - It **also matches** `otherwise`.
 
-        - The _longest_ prefix it matches is `...00011000...` (24 bits), which is longer than the `...00011...` (20 bits) prefix.
+        - The _longest_ prefix it matches is `...00011000...` (24 bits), which is longer than the `...00011...` (21 bits) prefix.
 
-        - **Result:** The packet is forwarded to **Link Interface 1**. (As shown by the "match!" arrow in the slide).
+        - **Result:** The packet is forwarded to **Link Interface 1**.
 
 
-    ###### Hardware Implementation: TCAMs
+    ##### Hardware Implementation: TCAMs
 
     To achieve the "line speed" goal, this longest prefix match lookup cannot be done in software. It is often performed in hardware using **Ternary Content Addressable Memories (TCAMs)**.
 
@@ -1019,9 +1020,9 @@ It uses these layers to make its forwarding decisions. Its main components are:
 4. **Routing Processor (Control Plane):** The "brain" (software) that runs the control plane (routing protocols/algorithms) to create and update the forwarding table. This processor operates in milliseconds and is not directly involved in forwarding every single packet. In an SDN approach, this processor would instead communicate with the central controller.
 
 
-### Internet Network Layer: Ip, Icmp, and Routing
+#### Internet Network Layer: IP, ICMP, and Routing
 
-As the slide diagram illustrates, the Internet's network layer (which sits between the Transport and Link layers) has several key functions and protocols:
+The Internet's network layer (which sits between the Transport and Link layers) has several key functions and protocols:
 
 - **Path-Selection Algorithms (Control Plane):** These are the routing algorithms that determine the paths packets take.
 
@@ -1039,7 +1040,7 @@ As the slide diagram illustrates, the Internet's network layer (which sits betwe
         |`head len` (Header Length)|Length of the IP header in 32-bit words (e.g., a value of 5 means a 5 * 4 = 20-byte header).|
         |`type of service`|Specifies how the datagram should be handled, used for Quality of Service (e.g., `diffserv`, `ECN`).|
         |`length` (Total Datagram Length)|Total length of the _entire_ datagram (header + payload) in bytes.|
-        |`16-bit identifier`, `flgs`, `fragment offset`|Used for **fragmentation and reassembly** of large datagrams.|
+        |`16-bit identifier`, `flags`, `fragment offset`|Used for **fragmentation and reassembly** of large datagrams.|
         |`time to live (TTL)`|Remaining "hops" (routers) the packet can visit. **Decremented by one at each router** to prevent loops.|
         |`upper layer` (Protocol)|Specifies the transport layer protocol for the payload (e.g., TCP (6) or UDP (17)).|
         |`header checksum`|A value calculated from the header to detect bit errors. Recomputed at each router.|
@@ -1048,9 +1049,9 @@ As the slide diagram illustrates, the Internet's network layer (which sits betwe
         |`options (if any)`|Optional fields (e.g., record route). Not commonly used.|
         |`payload data`|The actual data (typically a TCP or UDP segment). Variable length.|
 
-    - **Overhead:** As the slide notes, there is overhead associated with this encapsulation. A typical TCP segment has a **20-byte TCP header**, and the IP datagram adds a **20-byte IP header**. This means there are **40 bytes + application layer overhead** for every segment of data sent.
+    - **Overhead:** There is overhead associated with this encapsulation. A typical TCP segment has a **20-byte TCP header**, and the IP datagram adds a **20-byte IP header**. This means there are **40 bytes + application layer overhead** for every segment of data sent.
 
-    - **Addressing:** The 32-bit IPv4 (or 128-bit IPv6) addressing scheme that gives every host a unique identifier. (We will see _why_ longest prefix matching is used when we study addressing in more detail).
+    - **Addressing:** The 32-bit IPv4 (or 128-bit IPv6) addressing scheme that gives every host a unique identifier.
 
     - **Packet Handling Conventions:** Rules for how to process and forward packets (e.g., decrementing TTL).
 
@@ -1113,7 +1114,7 @@ As the slide diagram illustrates, the Internet's network layer (which sits betwe
 - **IPv6:** A newer, 128-bit address format designed to solve the shortage of IPv4 addresses.
 
 
-### Generalized Forwarding and Sdn
+#### Generalized Forwarding and SDN
 
 This is a more advanced concept that includes models beyond traditional IP forwarding. It is the key idea in **Software-Defined Networking (SDN)**.
 
@@ -1124,7 +1125,7 @@ This is a more advanced concept that includes models beyond traditional IP forwa
 - **SDN:** As mentioned earlier, this is a control-plane approach where the routing logic is logically separated from the data plane (forwarding hardware). This allows a central "controller" to program the forwarding tables of all routers, making the network more flexible and manageable.
 
 
-### Middleboxes
+#### Middleboxes
 
 Middleboxes are network devices that perform functions beyond standard IP routing. They operate "in the middle" of the network path to monitor, filter, or transform traffic. Common examples include:
 
@@ -1135,7 +1136,7 @@ Middleboxes are network devices that perform functions beyond standard IP routin
 - **NAT gateways:** (As described above).
 
 
-### Internet Architecture
+#### Internet Architecture
 
 The Internet is not one single network; it is a "network of networks." It is a massive collection of interconnected **Autonomous Systems (ASs)**.
 
@@ -1145,56 +1146,11 @@ The Internet is not one single network; it is a "network of networks." It is a m
 
 - **Peering:** Different ASs connect to each other (often at **Internet Exchange Points (IXPs)**) to exchange traffic, forming the global Internet.
 
-# Session 13: Network Layer Control Plane
+## Part 6: Network Layer Control Plane
 
-## Network Layer Control Plane: Our Goals
+This part follows the control plane from the idea to the protocols: the two ways to organize it, how a routing algorithm picks a path, routing inside one network (OSPF), and routing between networks (BGP).
 
-### Understand Principles Behind Network Control Plane:
-
-- Traditional routing algorithms
-
-- SDN controllers
-
-- Network management, configuration
-
-
-### Instantiation, Implementation in the Internet:
-
-- OSPF, BGP
-
-- OpenFlow, ODL and ONOS controllers
-
-- Internet Control Message Protocol: ICMP
-
-- SNMP, YANG/NETCONF
-
-
-## Control Plane Roadmap
-
-- Introduction
-
-- Routing protocols
-
-    - Link state
-
-    - Distance vector
-
-- Intra-ISP routing: OSPF
-
-- Routing among ISPs: BGP
-
-- SDN control plane
-
-- Internet Control Message Protocol
-
-- Network management, configuration
-
-    - SNMP
-
-    - NETCONF/YANG
-
-
-## Introduction: Network-layer Functions
+### Introduction: Network-layer Functions
 
 There are two main network-layer functions:
 
@@ -1207,7 +1163,7 @@ There are two main network-layer functions:
     - This is part of the **Control Plane**.
 
 
-### Two Approaches to the Control Plane
+#### Two Approaches to the Control Plane
 
 There are two main approaches to structuring the network control plane:
 
@@ -1216,7 +1172,7 @@ There are two main approaches to structuring the network control plane:
 - **Logically centralized control (Software Defined Networking - SDN):** A central controller determines and distributes forwarding tables to all routers.
 
 
-### Per-router Control Plane (traditional)
+#### Per-router Control Plane (Traditional)
 
 - In this approach, individual routing algorithm components **in each and every router** interact with each other in the control plane.
 
@@ -1225,7 +1181,7 @@ There are two main approaches to structuring the network control plane:
 - These forwarding tables are then used by the data plane to forward packets.
 
 
-### Software-defined Networking (sdn) Control Plane
+#### Software-defined Networking (SDN) Control Plane
 
 - This is a logically centralized approach.
 
@@ -1236,15 +1192,15 @@ There are two main approaches to structuring the network control plane:
 - This separates the control plane (the controller) from the data plane (the routers, which just forward packets based on the tables provided).
 
 
-### Comparison: Per-router vs. Sdn Control Plane
+#### Comparison: Per-router vs. SDN Control Plane
 
 |Feature|Per-Router Control Plane (Traditional)|SDN Control Plane|
 |---|---|---|
 |**Control Logic**|Distributed; logic is inside each router.|Centralized; logic is in a remote controller.|
-|**Router Communication**|Rourouters communicate with each other to run the routing algorithm.|The controller communicates with a "Control Agent" (CA) in each router.|
+|**Router Communication**|Routers communicate with each other to run the routing algorithm.|The controller communicates with a "Control Agent" (CA) in each router.|
 |**Forwarding Table**|Computed locally by each router.|Computed centrally by the controller and installed in routers.|
 
-## Routing Protocols
+### Routing Protocols
 
 - **Routing protocol goal:** Determine "good" paths (or routes) from sending hosts to receiving hosts, through the network of routers.
 
@@ -1255,7 +1211,7 @@ There are two main approaches to structuring the network control plane:
 - Routing is considered a "top-10" networking challenge.
 
 
-### Graph Abstraction: Link Costs (a Clearer Explanation)
+#### Graph Abstraction: Link Costs (A Clearer Explanation)
 
 To figure out the "best" path, routing algorithms don't see the complex physical network. Instead, they see a simple "map" or "graph". Here’s how to understand this map:
 
@@ -1294,9 +1250,9 @@ To figure out the "best" path, routing algorithms don't see the complex physical
     - "Total cost" is simply the sum of the costs of all the roads you travel on.
 
 
-#### Visual Graph Example (mermaid)
+##### Visual Graph Example
 
-Here is a visual representation of the graph from the lecture slide. This shows the routers (nodes) and the costs of the links (edges) between them.
+This graph shows the routers (nodes) and the costs of the links (edges) between them.
 
 ```mermaid
 graph TD
@@ -1312,7 +1268,7 @@ graph TD
     end
 ```
 
-#### Simple Text-based Example
+##### Simple Text-based Example
 
 Let's make a tiny map with 4 routers: `A`, `B`, `C`, and `D`.
 
@@ -1344,7 +1300,7 @@ Let's make a tiny map with 4 routers: `A`, `B`, `C`, and `D`.
 
 The routing algorithm would **choose Path 2 (`A -> B -> D`)** because its total cost (`2`) is much lower than Path 1's total cost (`6`).
 
-## The Challenge: Making Routing Scalable
+### The Challenge: Making Routing Scalable
 
 Our study of routing so far has been idealized:
 
@@ -1353,7 +1309,7 @@ Our study of routing so far has been idealized:
 - We assumed the network is "flat" (one big network). ... This is **not true** in practice.
 
 
-### Two Major Challenges:
+#### Two Major Challenges
 
 1. **Scale:**
 
@@ -1370,7 +1326,7 @@ Our study of routing so far has been idealized:
     - Each network administrator may want to control routing _within_ its own network, using its own rules.
 
 
-## The Solution: Internet Approach to Scalable Routing
+### The Solution: Internet Approach to Scalable Routing
 
 To solve the problems of scale and administrative autonomy, the Internet aggregates routers into regions known as **"autonomous systems" (AS)** (also called "domains").
 
@@ -1393,7 +1349,7 @@ This creates two types of routing:
     - Gateway routers perform this inter-domain routing (as well as intra-domain routing).
 
 
-## Interconnected Ases and Forwarding Tables
+### Interconnected ASes and Forwarding Tables
 
 How do these two types of routing work together? The forwarding table in any given router is configured by _both_ intra-AS and inter-AS routing algorithms.
 
@@ -1402,7 +1358,7 @@ How do these two types of routing work together? The forwarding table in any giv
 - **Inter-AS & Intra-AS routing** _combine_ to determine forwarding entries for **external** destinations (destinations in other AS'es).
 
 
-## Inter-as Routing's Role in Intradomain Forwarding
+### Inter-AS Routing's Role in Intradomain Forwarding
 
 This describes _how_ an internal router knows how to forward a packet to an external destination.
 
@@ -1419,11 +1375,11 @@ This describes _how_ an internal router knows how to forward a packet to an exte
 
 (This is how an internal router, like `1d` in AS1, knows to send a packet destined for AS3 to its gateway router `1c`).
 
-## Intra-as Routing: Routing Within an As
+### Intra-AS Routing: Routing Within an AS
 
 These are the most common intra-AS routing protocols (also known as Interior Gateway Protocols or IGPs):
 
-- **RIP: Routing Information Protocol [RFC 1723]**
+- **RIP: Routing Information Protocol [RFC 2453]**
 
     - This is a classic **Distance-Vector** (DV) protocol.
 
@@ -1435,7 +1391,7 @@ These are the most common intra-AS routing protocols (also known as Interior Gat
 
     - This is also **DV based**.
 
-    - It was formerly Cisco-proprietary for decades but became an open standard in 2013.
+    - It was Cisco-proprietary for decades. Cisco opened it in 2013, and it was published as an RFC in 2016.
 
 - **OSPF: Open Shortest Path First [RFC 2328]**
 
@@ -1444,7 +1400,7 @@ These are the most common intra-AS routing protocols (also known as Interior Gat
     - The IS-IS protocol (an ISO standard, not an RFC standard) is essentially the same as OSPF.
 
 
-## Hierarchical Ospf
+### Hierarchical OSPF
 
 OSPF scales to larger networks by using a **two-level hierarchy**:
 
@@ -1452,8 +1408,34 @@ OSPF scales to larger networks by using a **two-level hierarchy**:
 
 2. **Backbone:** The central part of the AS that connects all the local areas.
 
+```mermaid
+graph TD
+    other["Other ASes"] --- boundary["Boundary<br/>router"]
 
-### How it Works:
+    subgraph backbone["Backbone"]
+        boundary --- bb["Backbone<br/>router"]
+        bb --- abr1["ABR"]
+        bb --- abr2["ABR"]
+        bb --- abr3["ABR"]
+    end
+
+    subgraph area3["Area 3"]
+        abr3 --- r3["Local<br/>routers"]
+    end
+
+    subgraph area2["Area 2"]
+        abr2 --- r2["Local<br/>routers"]
+    end
+
+    subgraph area1["Area 1"]
+        abr1 --- r1["Local<br/>routers"]
+    end
+```
+
+_ABR = Area Border Router._
+
+
+#### How It Works
 
 - **Link-State Advertisements (LSAs) are flooded only within their area or within the backbone.** This significantly reduces the amount of routing traffic and information each router needs to process.
 
@@ -1462,7 +1444,7 @@ OSPF scales to larger networks by using a **two-level hierarchy**:
 - However, a router only knows the **direction to reach other destinations** outside its area (via an Area Border Router), not the full detailed topology of other areas or external AS'es.
 
 
-### Router Roles in Hierarchical Ospf:
+#### Router Roles in Hierarchical OSPF
 
 - **Local Routers (Internal Routers):**
 
@@ -1482,7 +1464,7 @@ OSPF scales to larger networks by using a **two-level hierarchy**:
 
     - They **advertise these summarized distances into the backbone**. This prevents the entire backbone from needing to know every detail of every local area.
 
-    - In the diagram, routers connecting `area 1`, `area 2`, `area 3` to the `backbone` are Area Border Routers.
+    - In the diagram, the routers that connect `area 1`, `area 2`, and `area 3` to the `backbone` are Area Border Routers.
 
 - **Backbone Routers:**
 
@@ -1494,18 +1476,18 @@ OSPF scales to larger networks by using a **two-level hierarchy**:
 
 - **Boundary Router:**
 
-    - This is a specific type of **Backbone Router** that connects the entire OSPF AS to **other Autonomous Systems (ASes)**.
+    - This router connects the entire OSPF AS to **other Autonomous Systems (ASes)**. It usually sits in the backbone, but it does not have to.
 
     - It's responsible for inter-AS routing.
 
     - In the diagram, the router at the top that connects to "other ASes" is a Boundary Router.
 
 
-## Internet Inter-as Routing: Bgp (border Gateway Protocol)
+### Internet Inter-AS Routing: BGP (Border Gateway Protocol)
 
 BGP is the **de facto inter-domain routing protocol** and is often referred to as the "glue that holds the Internet together." It handles routing between different Autonomous Systems (ASes).
 
-#### Key Functions of Bgp:
+#### Key Functions of BGP
 
 BGP allows a subnet to advertise its existence to the rest of the Internet, essentially saying: "I am here, here is who I can reach, and how."
 
@@ -1528,7 +1510,37 @@ BGP provides each Autonomous System (AS) with the means to:
     - An AS's BGP routers will advertise the destination networks that _it_ can reach (either its own internal networks or external networks it has learned about) to its eBGP neighbors in other ASes. This allows other parts of the Internet to know how to send traffic to or through this AS.
 
 
-#### Bgp Basics: Sessions and Path Vectors
+##### BGP Basics: Sessions and Path Vectors
+
+The examples below use three networks. `AS1` and `AS2` are neighbors, `AS2` and `AS3` are neighbors, and network `X` belongs to `AS3`:
+
+```mermaid
+graph TD
+    subgraph AS1["AS1"]
+        r1a((1a)) --- r1b((1b))
+        r1a --- r1d((1d))
+        r1b --- r1c((1c))
+        r1d --- r1c
+    end
+
+    subgraph AS2["AS2"]
+        r2a((2a)) --- r2b((2b))
+        r2a --- r2d((2d))
+        r2b --- r2c((2c))
+        r2d --- r2c
+    end
+
+    subgraph AS3["AS3"]
+        r3a((3a)) --- r3b((3b))
+        r3a --- r3d((3d))
+        r3b --- r3c((3c))
+        r3d --- r3c
+        r3c --- X["Network X"]
+    end
+
+    r1c -. eBGP .- r2a
+    r2c -. eBGP .- r3a
+```
 
 - **BGP Session:** Two BGP routers (called "peers") exchange BGP messages over a semi-permanent **TCP connection**.
 
@@ -1539,7 +1551,7 @@ BGP provides each Autonomous System (AS) with the means to:
     - This is a **promise** that AS3 will forward datagrams towards X.
 
 
-#### Ebgp and Ibgp Connections
+##### eBGP and iBGP Connections
 
 - **eBGP (External BGP):**
 
@@ -1558,11 +1570,11 @@ BGP provides each Autonomous System (AS) with the means to:
     - In the diagram, the connections between `1a`, `1b`, `1c`, and `1d` are iBGP.
 
 
-#### Bgp Protocol Messages [rfc 4371]
+##### BGP Protocol Messages [RFC 4271]
 
 BGP messages are exchanged between peers over their TCP connection.
 
-- **OPEN:** Opens a TCP connection to a remote BGP peer and authenticates the sending peer.
+- **OPEN:** The first message once the TCP connection is up. It opens the BGP session and identifies the sending peer (its AS number and router ID).
 
 - **UPDATE:** This is the most important message. It **advertises a new path** (or withdraws an old, invalid path).
 
@@ -1571,7 +1583,7 @@ BGP messages are exchanged between peers over their TCP connection.
 - **NOTIFICATION:** Reports errors in a previous message or is used to close a connection.
 
 
-#### Bgp Path Advertisement & Multiple Paths
+##### BGP Path Advertisement & Multiple Paths
 
 - A gateway router may learn about **multiple paths** to the same destination.
 
@@ -1584,7 +1596,7 @@ BGP messages are exchanged between peers over their TCP connection.
 - BGP uses this information, plus policy, to **select the best path** and advertise that path to its internal routers (via iBGP).
 
 
-#### Populating Forwarding Tables (bgp + Ospf)
+##### Populating Forwarding Tables (BGP + OSPF)
 
 This is a critical concept showing how Inter-AS and Intra-AS protocols work together.
 
@@ -1603,7 +1615,7 @@ This is a critical concept showing how Inter-AS and Intra-AS protocols work toge
 4. The forwarding table at `1d` is built: `dest: X`, `interface: 1`.
 
 
-#### Hot Potato Routing
+##### Hot Potato Routing
 
 - **Scenario:** An internal router (like `2d`) learns via **iBGP** that it can route to `X` via _multiple_ gateways in its own AS (e.g., via `2a` or `2c`).
 
@@ -1618,9 +1630,9 @@ This is a critical concept showing how Inter-AS and Intra-AS protocols work toge
     - It sends the packet "out of its AS" as quickly as possible (like a "hot potato"), without worrying about the inter-domain cost (what happens _after_ it leaves the AS).
 
 ---
-# Session 14: Link Layer and Lans
+## Part 7: Link Layer and LANs
 
-## Link Layer Introduction: Terminology
+### Link Layer Introduction: Terminology
 
 Based on the introductory concepts, here are the key terms used in the Link Layer:
 
@@ -1639,7 +1651,7 @@ Based on the introductory concepts, here are the key terms used in the Link Laye
 
 > **Core Responsibility:** The Link Layer has the specific responsibility of transferring a datagram from one node to a **physically adjacent** node over a single link.
 
-## Link Layer Context
+### Link Layer Context
 
 - **Heterogeneous Links:** A datagram is transferred by _different_ link protocols over the _different_ links in its path.
 
@@ -1650,7 +1662,7 @@ Based on the introductory concepts, here are the key terms used in the Link Laye
     - _Example:_ One link might provide reliable data transfer (guaranteeing delivery), while another link in the same path may not.
 
 
-## Transportation Analogy
+### Transportation Analogy
 
 To understand the Link Layer's role, consider a trip from Princeton to Lausanne:
 
@@ -1675,11 +1687,11 @@ To understand the Link Layer's role, consider a trip from Princeton to Lausanne:
 
 _Just as a tourist switches vehicles to traverse different legs of a journey, a datagram switches link-layer protocols to traverse different links in a network._
 
-## Link Layer Services
+### Link Layer Services
 
 The Link Layer provides specific services to the Network Layer above it:
 
-### Framing & Link Access
+#### Framing & Link Access
 
 - **Encapsulation:** The layer encapsulates the datagram into a frame by adding a header and a trailer.
 
@@ -1690,7 +1702,7 @@ The Link Layer provides specific services to the Network Layer above it:
     - _Note: These are physically burned into the hardware and are different from logical IP addresses._
 
 
-### Reliable Delivery
+#### Reliable Delivery
 
 The goal is to move data between adjacent nodes without errors.
 
@@ -1703,12 +1715,12 @@ The goal is to move data between adjacent nodes without errors.
     - _Answer:_ It is much faster to correct an error locally on the specific link where it happened than to force the original sender (who could be halfway around the world) to retransmit the whole packet.
 
 
-### Flow Control
+#### Flow Control
 
 - **Pacing:** Ensures that the sending node does not overwhelm the receiving node. It manages the pace of transmission between adjacent nodes.
 
 
-### Error Detection (detailed)
+#### Error Detection (Detailed)
 
 The goal is to detect when bits have been flipped (0 to 1 or 1 to 0) during transmission.
 
@@ -1733,25 +1745,25 @@ The goal is to detect when bits have been flipped (0 to 1 or 1 to 0) during tran
     - **Trade-off:** A larger EDC field (more redundancy bits) generally yields better detection and correction capabilities.
 
 
-### Error Correction
+#### Error Correction
 
 - **Mechanism:** A step beyond detection. The receiver identifies _and corrects_ the bit error(s) without needing the sender to retransmit data.
 
 
-### Half-duplex vs. Full-duplex
+#### Half-duplex vs. Full-duplex
 
 - **Half-Duplex:** Nodes at both ends of the link can transmit, but **not at the same time** (like a walkie-talkie).
 
 - **Full-Duplex:** Nodes can transmit and receive simultaneously (like a telephone).
 
 
-## Link Layer Implementation
+### Link Layer Implementation
 
 Where does the Link Layer actually live inside a computer?
 
 - **Location:** It is implemented in **each and every host**.
 
-- **Hardware Component:** It is usually typically implemented on a chip or a separate **Network Interface Card (NIC)** (also known as a network adaptor).
+- **Hardware Component:** It is usually implemented on a chip or a separate **Network Interface Card (NIC)** (also known as a network adaptor).
 
 - **Scope:** The NIC implements both the **Link Layer** and the **Physical Layer**.
 
@@ -1766,11 +1778,11 @@ Where does the Link Layer actually live inside a computer?
     3. **Firmware:** Low-level code embedded on the hardware itself.
 
 
-## Interfaces Communicating
+### Interfaces Communicating
 
 How do the sending and receiving network interfaces actually talk to each other?
 
-### Sending Side Actions
+#### Sending Side Actions
 
 1. **Encapsulation:** The sender takes the datagram and encapsulates it in a frame.
 
@@ -1783,7 +1795,7 @@ How do the sending and receiving network interfaces actually talk to each other?
     - Flow control.
 
 
-### Receiving Side Actions
+#### Receiving Side Actions
 
 1. **Verification:** The receiver looks for errors, manages reliable data transfer, and handles flow control.
 
@@ -1792,11 +1804,11 @@ How do the sending and receiving network interfaces actually talk to each other?
 3. **Delivery:** It passes the datagram up to the upper layer (Network Layer) on the receiving side.
 
 
-## Parity Checking
+### Parity Checking
 
 A simple technique to implement error detection and correction.
 
-### Single Bit Parity
+#### Single Bit Parity
 
 This method adds a single bit to the data to detect single-bit errors.
 
@@ -1813,7 +1825,7 @@ This method adds a single bit to the data to detect single-bit errors.
 - **Limitation:** It can detect that an error occurred, but cannot tell _where_ it is (so it cannot correct it). It also fails if an even number of bits are flipped (e.g., two errors cancel each other out).
 
 
-### Two-dimensional Parity
+#### Two-dimensional Parity
 
 This is a smarter method that can **detect AND correct** errors without needing retransmission.
 
@@ -1830,25 +1842,25 @@ This is a smarter method that can **detect AND correct** errors without needing 
     3. The receiver can simply flip that bit back to its correct state.
 
 
-## Internet Checksum
+### Internet Checksum
 
 Another method for error detection, often reviewed in the context of UDP segments.
 
 - **Goal:** To detect errors (flipped bits) in a transmitted segment.
 
 
-### Sender Side:
+#### Sender Side
 
 - **Process:**
 
     1. Treats the contents of the UDP segment (including header fields and IP addresses) as a sequence of **16-bit integers**.
 
-    2. Calculates the **checksum**: This is the addition (specifically the one's complement sum) of the segment content.
+    2. Calculates the **checksum**: adds those integers up (a one's complement sum) and flips every bit of the result.
 
     3. Places this calculated value into the **UDP checksum field**.
 
 
-### Receiver Side:
+#### Receiver Side
 
 - **Process:**
 
@@ -1863,11 +1875,11 @@ Another method for error detection, often reviewed in the context of UDP segment
     - **Equal:** No error is detected. _(Note: It is still possible that errors exist, but the checksum happened to match by chance, though this is rare)._
 
 
-## Cyclic Redundancy Check (crc)
+### Cyclic Redundancy Check (CRC)
 
 A more powerful error-detection coding technique commonly used in modern networks.
 
-### Components
+#### Components
 
 - **D:** Data bits (the payload). Think of these as a binary number.
 
@@ -1876,11 +1888,11 @@ A more powerful error-detection coding technique commonly used in modern network
 - **R:** The CRC bits (calculated redundancy bits).
 
 
-### The Goal
+#### The Goal
 
 The sender wants to append `r` CRC bits (called **R**) to the data (**D**) so that the resulting bit pattern `<D,R>` is exactly divisible by **G** (using modulo-2 arithmetic).
 
-### How it Works
+#### How It Works
 
 1. **Sender:**
 
@@ -1888,7 +1900,7 @@ The sender wants to append `r` CRC bits (called **R**) to the data (**D**) so th
 
     - Transmits the combined bits `<D,R>`.
 
-    - _Formula:_ The bits to send are mathematically represented as $D \cdot 2^r \text{ XOR } R$.
+    - _Formula:_ The bits to send are mathematically represented as `D · 2^r XOR R`.
 
 2. **Receiver:**
 
@@ -1899,18 +1911,18 @@ The sender wants to append `r` CRC bits (called **R**) to the data (**D**) so th
     - **Result:** If there is a **non-zero remainder**, an error is detected. If the remainder is zero, the data is assumed correct.
 
 
-### Key Features
+#### Key Features
 
 - **Burst Error Detection:** It is very effective, capable of detecting all burst errors less than `r+1` bits in length.
 
 - **Wide Adoption:** This is the standard used in widely adopted technologies like **Ethernet** and **802.11 WiFi**.
 
 
-## Multiple Access Links & Protocols
+### Multiple Access Links & Protocols
 
 When moving frames, there are two fundamental types of links:
 
-### Point-to-point Links
+#### Point-to-point Links
 
 - **Definition:** A dedicated link between a single sender and a single receiver.
 
@@ -1921,7 +1933,7 @@ When moving frames, there are two fundamental types of links:
     - PPP (Point-to-Point Protocol) used for dial-up access.
 
 
-### Broadcast Links (shared Medium)
+#### Broadcast Links (Shared Medium)
 
 - **Definition:** Multiple nodes share a single communication channel (wire or radio frequency).
 
@@ -1938,7 +1950,7 @@ When moving frames, there are two fundamental types of links:
     - Satellite networks.
 
 
-### The Challenge: Collisions
+#### The Challenge: Collisions
 
 When using a single shared broadcast channel, we face a key problem:
 
@@ -1947,7 +1959,7 @@ When using a single shared broadcast channel, we face a key problem:
 - **Collision:** This occurs if a node receives two or more signals at the same time. The result is a garbled mess.
 
 
-### Multiple Access Protocol (map)
+#### Multiple Access Protocol (MAP)
 
 Since nodes can't just talk whenever they want, we need a system.
 
@@ -1958,7 +1970,7 @@ Since nodes can't just talk whenever they want, we need a system.
     - There is **no out-of-band channel** for coordination. You cannot use a separate wire to decide who uses the main wire; you have to use the main wire to negotiate.
 
 
-### Random Access Protocols
+#### Random Access Protocols
 
 A specific type of Multiple Access Protocol where nodes compete for the channel.
 
@@ -1985,11 +1997,11 @@ A specific type of Multiple Access Protocol where nodes compete for the channel.
     - **CSMA/CA** (Collision Avoidance)
 
 
-## Slotted Aloha
+### Slotted ALOHA
 
 One of the simplest random access protocols.
 
-### Assumptions
+#### Assumptions
 
 To make this protocol work, we assume:
 
@@ -2004,7 +2016,7 @@ To make this protocol work, we assume:
 - **Detection:** If 2 or more nodes transmit in a slot, all nodes detect the collision.
 
 
-### Operation
+#### Operation
 
 - **Transmission:** When a node has a fresh frame, it waits for the beginning of the _next_ slot.
 
@@ -2013,7 +2025,7 @@ To make this protocol work, we assume:
 - **Collision:** If a collision occurs, the node detects it. It then retransmits the frame in each subsequent slot with probability **p** until the transmission is successful.
 
 
-### Pros and Cons
+#### Pros and Cons
 
 |Pros|Cons|
 |---|---|
@@ -2021,7 +2033,7 @@ To make this protocol work, we assume:
 |**Decentralized:** Highly decentralized (only slot timing needs sync).|**Idle Slots:** Slots where no one transmits are wasted.|
 |**Simplicity:** The logic is very simple to implement.|**Synchronization:** Requires clock synchronization across nodes.|
 
-### Efficiency
+#### Efficiency
 
 Efficiency is defined as the long-run fraction of successful slots when there are many nodes, each with many frames to send.
 
@@ -2029,26 +2041,26 @@ Efficiency is defined as the long-run fraction of successful slots when there ar
 
     - Suppose **N** nodes transmit with probability **p**.
 
-    - Probability that a specific node succeeds = $p(1-p)^{N-1}$
+    - Probability that a specific node succeeds = `p × (1 − p)^(N − 1)`
 
-    - Probability that _any_ node succeeds = $N p (1-p)^{N-1}$
+    - Probability that _any_ node succeeds = `N × p × (1 − p)^(N − 1)`
 
 - **Maximum Efficiency:**
 
-    - To find the max, we find the optimal $p^*$ that maximizes the formula above.
+    - To find the max, we look for the value of `p` that maximizes the formula above.
 
-    - As $N \to \infty$, the max efficiency approaches $1/e$.
+    - As `N` grows towards infinity, the max efficiency approaches `1/e`.
 
-- **The Result:** $1/e \approx 0.37$.
+- **The Result:** `1/e` ≈ 0.37.
 
 - **Takeaway:** At best, the channel is used for useful transmissions only **37%** of the time!
 
 
-## Csma (carrier Sense Multiple Access)
+### CSMA (Carrier Sense Multiple Access)
 
 CSMA improves upon ALOHA by adding a rule of politeness: "Listen before you speak."
 
-### Simple Csma
+#### Simple CSMA
 
 - **The Golden Rule:** Listen before transmit.
 
@@ -2061,7 +2073,7 @@ CSMA improves upon ALOHA by adding a rule of politeness: "Listen before you spea
 - **Human Analogy:** Don't interrupt others! If someone is talking, wait for them to finish.
 
 
-### Csma/cd (collision Detection)
+#### CSMA/CD (Collision Detection)
 
 This is CSMA _with_ an added feature: Collision Detection.
 
@@ -2078,11 +2090,11 @@ This is CSMA _with_ an added feature: Collision Detection.
 - **Implementation Note:** Collision detection is easy in **wired** LANs (measuring signal strength) but difficult in **wireless** LANs (because the transmitter overwhelms the receiver).
 
 
-## "taking Turns" Mac Protocols
+### "Taking Turns" MAC Protocols
 
-We have looked at Channel Partitioning (efficient at high load, inefficient at low load) and Random Access (efficient at low load, inefficient at high load due to collisions). "Taking Turns" protocols try to find a balance.
+Channel Partitioning is efficient at high load and inefficient at low load. Random Access is the opposite: efficient at low load, inefficient at high load due to collisions. "Taking Turns" protocols try to find a balance.
 
-### The Trade-off Summary
+#### The Trade-off Summary
 
 - **Channel Partitioning MAC:**
 
@@ -2097,7 +2109,7 @@ We have looked at Channel Partitioning (efficient at high load, inefficient at l
     - **Cons:** At **high load**, the collision overhead becomes significant.
 
 
-### Polling
+#### Polling
 
 This protocol uses a "master" node to govern transmissions.
 
@@ -2114,7 +2126,7 @@ This protocol uses a "master" node to govern transmissions.
     - **Single Point of Failure:** If the master fails, the entire network goes down.
 
 
-### Token Passing
+#### Token Passing
 
 This protocol uses a special control message to coordinate.
 
@@ -2131,18 +2143,18 @@ This protocol uses a special control message to coordinate.
     - **Single Point of Failure:** If the token is lost, the entire network stops.
 
 
-## Summary of Mac Protocols
+### Summary of MAC Protocols
 
 A quick reference guide to the three main types of Media Access Control (MAC) protocols:
 
-### Channel Partitioning
+#### Channel Partitioning
 
 - **Method:** Divides the channel by time, frequency, or code.
 
 - **Examples:** Time Division, Frequency Division.
 
 
-### Random Access (dynamic)
+#### Random Access (Dynamic)
 
 - **Method:** Nodes compete for the channel; collisions are possible.
 
@@ -2159,7 +2171,7 @@ A quick reference guide to the three main types of Media Access Control (MAC) pr
 - **Note:** Carrier sensing is easy in wired technologies but hard in wireless ones.
 
 
-### Taking Turns
+#### Taking Turns
 
 - **Method:** Tightly coordinated access to avoid collisions and ensure fairness.
 
@@ -2170,11 +2182,11 @@ A quick reference guide to the three main types of Media Access Control (MAC) pr
     - **Token Passing:** Token passed sequentially (e.g., **FDDI**, **Token Ring**).
 
 
-## Mac Addresses
+### MAC Addresses
 
 A critical identifier used in Local Area Networks.
 
-### 32-bit Ip Address
+#### 32-bit IP Address
 
 - **Layer:** Network Layer (Layer 3).
 
@@ -2185,7 +2197,7 @@ A critical identifier used in Local Area Networks.
 - **Example:** `128.119.40.136`.
 
 
-### Mac Address
+#### MAC Address
 
 - **Also known as:** LAN address, Physical address, or Ethernet address.
 
@@ -2220,7 +2232,7 @@ A critical identifier used in Local Area Networks.
     - _Contrast:_ An IP address is **not** portable; it depends on the IP subnet to which the node is currently attached.
 
 
-### Address Coexistence
+#### Address Coexistence
 
 Every interface on a LAN has both:
 
@@ -2250,11 +2262,11 @@ Every interface on a LAN has both:
     - MAC: `0C-C4-11-6F-E3-98`
 
 
-## Arp: Address Resolution Protocol
+### ARP: Address Resolution Protocol
 
 If you know the IP address of a destination (from the Network Layer), how do you determine its MAC address (needed for the Link Layer frame)? That is the job of ARP.
 
-### The Arp Table
+#### The ARP Table
 
 Each IP node (host, router) on a LAN maintains an **ARP Table** in its memory.
 
@@ -2265,7 +2277,7 @@ Each IP node (host, router) on a LAN maintains an **ARP Table** in its memory.
 - **TTL (Time To Live):** The time after which an address mapping will be forgotten (typically 20 minutes). This allows the table to update if hardware changes.
 
 
-### Arp in Action (example)
+#### ARP in Action (Example)
 
 **Scenario:** Node **A** wants to send a datagram to Node **B**, but A's ARP table is empty.
 

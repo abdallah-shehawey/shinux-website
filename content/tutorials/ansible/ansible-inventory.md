@@ -23,7 +23,7 @@ Inventories can be:
 
 The most common format is **INI**. You can list IP addresses or Hostnames.
 
-### Simple List (ungrouped)
+### Simple List (Ungrouped)
 
 ```text
 192.168.1.50
@@ -35,7 +35,7 @@ server1.company.com
 
 Grouping allows you to run automation on specific sets of servers (e.g., only Webservers or only Databases).
 
-```json
+```ini
 [web]
 192.168.1.10
 192.168.1.11
@@ -44,7 +44,7 @@ Grouping allows you to run automation on specific sets of servers (e.g., only We
 192.168.1.20
 ```
 
-## Connection Parameters (the "cheat Sheet")
+## Connection Parameters (The "Cheat Sheet")
 
 You can define how Ansible connects to each host using special variables directly in the inventory line.
 
@@ -57,7 +57,7 @@ You can define how Ansible connects to each host using special variables directl
 |`ansible_connection`|Connection type (ssh, winrm, local).|`ansible_connection=local`|
 |`ansible_ssh_pass`|SSH Password (if not using keys - _Not Recommended_).|`ansible_ssh_pass=Secret123`|
 
-### Example with Parameters (inline)
+### Example with Parameters (Inline)
 
 ```ini
 [web]
@@ -83,7 +83,7 @@ ansible_ssh_private_key_file=~/ansible-project/your-key.pem
 
 _Now, both IPs automatically inherit the user and key settings._
 
-## Nested Groups (groups of Groups)
+## Nested Groups (Groups of Groups)
 
 You can create a "Super Group" that contains other groups using the `:children` suffix. This is useful if you want to target your entire application stack (Web + DB) at once.
 
@@ -116,19 +116,19 @@ Once your file is created, use the `ansible` ad-hoc command to verify Ansible ca
 
 **List all hosts in the inventory:**
 
-```text
+```bash
 ansible all --list-hosts
 ```
 
 **Ping a specific group:**
 
-```text
+```bash
 ansible web -m ping
 ```
 
 **Ping a parent group (Children):**
 
-```text
+```bash
 ansible mysite -m ping
 ```
 

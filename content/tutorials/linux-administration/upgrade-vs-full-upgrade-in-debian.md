@@ -1,8 +1,8 @@
 ---
-title: Difference Between apt Upgrade and apt Full-upgrade
+title: Difference Between apt upgrade and apt full-upgrade
 description: >-
-  In Debian-based systems (Ubuntu, Debian, Kali, Mint), package upgrades are
-  handled using the apt command. Two common commands are:
+  What apt upgrade and apt full-upgrade each do on Debian-based systems, which
+  of them may remove packages, and when to use one over the other.
 order: 907
 tags:
   - linux
@@ -11,7 +11,7 @@ author: abdallah-shehawey
 ---
 In Debian-based systems (Ubuntu, Debian, Kali, Mint), package upgrades are handled using the `apt` command. Two common commands are:
 
-```text
+```bash
 apt upgrade
 apt full-upgrade
 ```
@@ -20,18 +20,18 @@ While both commands upgrade packages, they behave differently when dealing with 
 
 ---
 
-## `apt Upgrade`
+## `apt upgrade`
 
-### **safe Upgrade (does Not Remove Packages)**
+### Safe Upgrade (Does Not Remove Packages)
 
 - Upgrades installed packages **only if the upgrade does not require removing any other package**.
 
-- If a package upgrade requires adding or removing dependencies, `apt upgrade` **will not perform the upgrade**.
+- If an upgrade needs a new dependency, `apt upgrade` installs it. If it needs to **remove** a package, `apt upgrade` holds that upgrade back.
 
 - Suitable for everyday use.
 
 
-### **key Characteristics:**
+### Key Characteristics
 
 - No package removals.
 
@@ -42,18 +42,18 @@ While both commands upgrade packages, they behave differently when dealing with 
 
 ---
 
-## `apt Full-upgrade`
+## `apt full-upgrade`
 
-### **smart / Aggressive Upgrade (can Remove Packages)**
+### Smart / Aggressive Upgrade (Can Remove Packages)
 
 - Upgrades packages **even if doing so requires removing old packages or installing new dependencies**.
 
-- Used when major dependency changes occur (kernel upgrades, big version jumps, new meta-packages, etc.).
+- Used when major dependency changes occur (big version jumps, replaced or renamed packages, etc.).
 
 - Equivalent to the older command: `apt-get dist-upgrade`.
 
 
-### **key Characteristics:**
+### Key Characteristics
 
 - May install new dependencies.
 
@@ -89,7 +89,7 @@ Imagine package `A` needs a new dependency `B`, but installing `B` requires remo
 
 ## When to Use Each
 
-### Use **`apt Upgrade`** When:
+### Use `apt upgrade` When
 
 - Doing routine updates.
 
@@ -98,15 +98,13 @@ Imagine package `A` needs a new dependency `B`, but installing `B` requires remo
 - Stability is more important than having the newest version.
 
 
-### Use **`apt Full-upgrade`** When:
+### Use `apt full-upgrade` When
 
 - Big system upgrades.
 
-- Kernel upgrades.
-
 - Meta-package or dependency structure changes.
 
-- Upgrading to a new Ubuntu release.
+- Upgrading to a new Debian release (on Ubuntu, use `do-release-upgrade`).
 
 
 ---

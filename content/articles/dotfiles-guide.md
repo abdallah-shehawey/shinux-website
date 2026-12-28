@@ -21,7 +21,7 @@ A list of the essential software I use, along with their installation commands o
 
 | Application              | Install Command / Source                                                           | Notes                                 |
 | ------------------------ | ------------------------------------------------------------------------------------ | -------------------------------------- |
-| **WhatsApp**             | `flatpak install flathub io.github.mimbrero.WhatsAppDesktop`                       | Unofficial Flatpak version            |
+| **WhatsApp**             | `sudo apt install whatsapp-desktop` from the [shinux repository](/articles/shinux-package-repository) | My own client, unofficial             |
 | **Telegram**             | `flatpak install flathub org.telegram.desktop`                                     | Official Version                      |
 | **Discord**              | Official Website (`.deb`)                                                          |                                        |
 | **STM32CubeIDE**         | Official Website                                                                    | IDE for STM32 development             |
@@ -145,7 +145,7 @@ sudo chmod -x /etc/grub.d/20_memtest86+
 sudo chmod -x /etc/grub.d/30_uefi-firmware
 ```
 
-#### Then update GRUB to apply
+### Then update GRUB to apply
 
 ```bash
 sudo update-grub
@@ -171,7 +171,7 @@ Disable the service that waits for the network to be configured on startup.
    sudo systemctl enable NetworkManager-wait-online.service
    ```
 
-#### How to analyze boot time
+### How to analyze boot time
 
 1. **Get the total boot time:**
 

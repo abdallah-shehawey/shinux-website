@@ -85,7 +85,7 @@ They're always there as long as the kernel is running, don't depend on fancy equ
 
 Now imagine an open-office space where people sit anywhere with laptops connecting to internal systems over the network. In Linux, the laptops are terminal emulators or SSH clients, and each time you open one, the system gives you a new virtual plug into the system: `/dev/pts/0`, `/dev/pts/1`, `/dev/pts/2`.
 
-These are created only when needed and depend on software — a GUI for local terminals, or SSH/container runtime for remote sessions. If the GUI crashes, all these sessions disappear, but the control room (TTYs) keeps working.
+These are created only when needed and depend on software — a GUI for local terminals, or SSH/container runtime for remote sessions. If the GUI crashes, its terminals disappear with it, but the control room (TTYs) keeps working.
 
 ### Side by side
 

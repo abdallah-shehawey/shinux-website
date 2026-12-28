@@ -15,7 +15,7 @@ This guide covers everything from installation and basic concepts to managing yo
 
 ### Download Git
 
-You can download Git for any Operating System (Windows, macOS, Linux) from the official website: 🔗 [git-scm.com/install](https://git-scm.com/install/ "null")
+You can download Git for any Operating System (Windows, macOS, Linux) from the official website: 🔗 [git-scm.com/install](https://git-scm.com/install/)
 
 ### Verify Installation
 
@@ -29,16 +29,16 @@ git --version
 
 Git requires an identity (email and username) to be attached to every **Commit** you make. You can set this at two different levels:
 
-### Global Configuration (system-wide)
+### Global Configuration (Your User Account)
 
-This sets a default identity for **all projects** on your computer.
+This sets a default identity for **all your projects** on this computer.
 
 ```bash
 git config --global user.email "example@gmail.com"
 git config --global user.name "username"
 ```
 
-### Local Configuration (repository Level)
+### Local Configuration (Repository Level)
 
 Use this if you want to use a different identity for a **specific repository** (e.g., using a work email for a specific folder). _Note: You must run these commands inside that specific project folder._
 
@@ -67,7 +67,7 @@ When you start a project with Git, your folder is called the **Working Directory
 
 ### Snapshots & Commits
 
-- **Snapshot:** Instead of saving a full copy of your project every time, Git takes a "Snapshot" of your files. It only saves the **new changes** made in every file across all snapshots, making it very efficient.
+- **Snapshot:** Every time you save, Git takes a "Snapshot" of all your files. A file that did not change is not stored again: the new snapshot just points to the copy Git already has, which makes it very efficient.
 
 - **Commit:** When you want to save a snapshot of your work, it is called a **Commit**. This acts as a permanent record in your project's history.
 

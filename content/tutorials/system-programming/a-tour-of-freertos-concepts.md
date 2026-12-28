@@ -1,9 +1,9 @@
 ---
-title: A Tour of Freertos Concepts
+title: A Tour of FreeRTOS Concepts
 description: >-
-  Two ideas trip up almost everyone new to RTOS programming: what a "context
-  switch" actually moves in memory, and when to reach for a mutex versus a
-  semaphore. Both are concrete enough to walk through…
+  The two ideas that trip up almost everyone new to RTOS programming: what a
+  context switch actually moves in memory, and when to reach for a mutex
+  versus a semaphore.
 order: 13
 tags:
   - systems
@@ -35,7 +35,7 @@ These three FreeRTOS primitives look similar (all are "take"/"give" objects with
 
 ### Mutex Protecting a Shared Resource
 
-- **Strict ownership**: only the task that took the mutex is allowed to give it back. FreeRTOS enforces this — another task calling `xSemaphoreGive()` on a mutex it doesn't hold fails.
+- **Strict ownership**: only the task that took the mutex is allowed to give it back. FreeRTOS checks this with `configASSERT()`, so when assertions are enabled, a task that calls `xSemaphoreGive()` on a mutex another task holds stops right there.
 - **Priority inheritance**: if a low-priority task is holding the mutex and a high-priority task blocks waiting for it, FreeRTOS temporarily boosts the holder's priority so it can finish and release the mutex sooner — this specifically prevents **priority inversion**, where a high-priority task is stuck behind a low-priority one indefinitely while an unrelated medium-priority task keeps preempting the holder.
 - **Use it for**: protecting a shared peripheral (I2C/SPI/UART bus), thread-safe access to a global variable, or any read-modify-write critical section.
 
@@ -47,7 +47,7 @@ These three FreeRTOS primitives look similar (all are "take"/"give" objects with
 
 ### Counting Semaphore Managing a Pool
 
-- **Take** decrements the count and blocks if it's already `0`; **give** increments it and fails (or blocks, depending on how it's used) if it's already at its max.
+- **Take** decrements the count and blocks if it's already `0`; **give** increments it and fails, without ever blocking, if it's already at its max.
 - Unlike a binary semaphore, a counting semaphore actually **counts** — giving it multiple times before anything takes it accumulates, up to its configured maximum.
 - **Use it for**: managing a fixed-size resource pool (a set of DMA channels, a set of network buffers) where multiple tasks need to check a resource out and back in, or for counting bursty events (button presses) that should each be processed once, even if several arrive before a task gets around to handling the first one.
 

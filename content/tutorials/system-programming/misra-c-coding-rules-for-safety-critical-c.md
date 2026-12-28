@@ -1,16 +1,16 @@
 ---
-title: 'Misra C: Coding Rules for Safety-critical C'
+title: 'MISRA C: Coding Rules for Safety-Critical C'
 description: >-
-  MISRA C (from the Motor Industry Software Reliability Association) is a set of
-  coding guidelines aimed at one goal: making C — a language full of undefined
-  and implementation-defined behavior —…
+  MISRA C makes a language full of undefined behavior predictable enough for
+  safety-critical software. The rules worth knowing, with what to avoid and
+  what to write instead.
 order: 5
 tags:
   - systems
 draft: false
 author: abdallah-shehawey
 ---
-MISRA C (from the Motor Industry Software Reliability Association) is a set of coding guidelines aimed at one goal: making C — a language full of undefined and implementation-defined behavior — predictable and analyzable enough to trust in safety-critical software. It's the de facto standard in automotive (AUTOSAR), medical devices, aerospace, and industrial controllers. The current editions in active use are MISRA C:2012 (still the most common in industry) and MISRA C:2023.
+MISRA C (from the Motor Industry Software Reliability Association) is a set of coding guidelines aimed at one goal: making C — a language full of undefined and implementation-defined behavior — predictable and analyzable enough to trust in safety-critical software. It's the de facto standard in automotive (AUTOSAR), medical devices, aerospace, and industrial controllers. MISRA C:2012 is still the most common edition in industry; MISRA C:2023 and MISRA C:2025 are the newer ones.
 
 Rules fall into three severities: **Mandatory** (must never be violated), **Required** (should not be violated), and **Advisory** (recommended). In practice, no real project follows every rule 100% — deviations get documented in a **MISRA Deviation Report**, and that's completely normal.
 
@@ -18,19 +18,22 @@ The rules below are the ones that come up constantly in practice.
 
 ## No Implicit Type Conversion
 
-```ini
-// avoid
+```c
+// avoid — silently becomes 44
 uint8_t x = 300;
 
-// prefer
-uint8_t x = (uint8_t)300;
+// prefer a type that can hold the value
+uint16_t x = 300U;
+
+// when narrowing is really intended, make it visible
+uint8_t low = (uint8_t)(x & 0xFFU);
 ```
 
-An explicit cast makes truncation/overflow a deliberate decision instead of a silent accident, and documents intent.
+An explicit cast makes truncation a deliberate decision instead of a silent accident, and documents intent. It doesn't make a value fit, so the first fix is always the right type.
 
 ## Use Fixed-width Integer Types
 
-```text
+```c
 // avoid — size is compiler-dependent
 int x;
 
@@ -42,7 +45,7 @@ Embedded code in particular can't afford `int` meaning something different on a 
 
 ## Every Variable is Initialized
 
-```ini
+```c
 // avoid
 int x;
 if (x > 5) { ... }
@@ -55,7 +58,7 @@ Reading an uninitialized variable is undefined behavior, not "probably zero."
 
 ## No Reliance on Undefined Behavior
 
-```ini
+```c
 int x = 10 / 0;    // division by zero
 *p = 5;             // NULL pointer dereference
 x = i++ + i++;      // multiple unsequenced side effects on i
@@ -65,7 +68,7 @@ The compiler is free to generate literally anything for these — including code
 
 ## One Side Effect Per Expression
 
-```ini
+```c
 // avoid
 a = i++ + i++;
 
@@ -78,7 +81,7 @@ a += i;
 
 ## Always Brace Compound Statements
 
-```text
+```c
 // avoid — z++ isn't actually part of the if
 if (x > 0)
     y++;
@@ -93,7 +96,9 @@ if (x > 0)
 
 ## Every `if` Gets an `else`; Every `switch` Gets a `default`
 
-```ini
+The rule itself covers `if … else if` chains, which must end with an `else`. Many teams apply it to every `if`:
+
+```c
 if (status == OK)
 {
     handle_ok();
@@ -104,7 +109,7 @@ else
 }
 ```
 
-```text
+```c
 switch (state)
 {
     case INIT: break;
@@ -140,7 +145,7 @@ Recursion depth isn't statically boundable in the general case, which means unpr
 
 ## One Return Statement Per Function
 
-```ini
+```c
 // avoid
 if (x) return 1;
 return 0;
@@ -162,7 +167,7 @@ Every function must be declared (usually in a header) before it's used — no im
 
 ## No Magic Numbers
 
-```text
+```c
 // avoid
 if (speed > 120) { ... }
 
@@ -173,7 +178,7 @@ if (speed > MAX_SPEED) { ... }
 
 ## Explicit Boolean Expressions
 
-```ini
+```c
 // avoid
 if (x) { ... }
 
@@ -185,7 +190,7 @@ Makes the comparison's intent explicit instead of relying on implicit truthiness
 
 ## Prefer `const` Wherever Possible
 
-```ini
+```c
 const uint32_t MAX_SIZE = 64U;
 ```
 
@@ -195,13 +200,13 @@ Protects data from accidental modification and gives the compiler more room to o
 
 Required for anything the compiler can't assume is stable across reads — hardware registers and variables shared with an ISR:
 
-```ini
+```c
 volatile uint32_t * const GPIO_ODR = (uint32_t *)0x40020014;
 ```
 
 ## Restricted Pointer Arithmetic
 
-```ini
+```c
 // avoid
 ptr = ptr + 5;
 
@@ -226,12 +231,15 @@ No function definitions in headers, and always guard against multiple inclusion.
 
 ## No Macro Side Effects
 
-```text
+```c
 // avoid — SQR(a+b) expands to a+b*a+b, not (a+b)*(a+b)
 #define SQR(x) x*x
 
-// prefer
+// better, but x is still evaluated twice, so SQR(i++) is undefined behavior
 #define SQR(x) ((x) * (x))
+
+// prefer a function
+static inline uint32_t sqr(uint32_t x) { return x * x; }
 ```
 
 ## Use the Standard Library Carefully
@@ -240,14 +248,14 @@ Some standard functions are restricted or forbidden in safety-critical code — 
 
 ## Never Silently Mix Signed and Unsigned Types
 
-```text
+```c
 // avoid
 uint32_t a;
 int32_t b;
 if (a > b) { ... }
 
-// prefer
-if (a > (uint32_t)b) { ... }
+// prefer — a negative b would turn into a huge unsigned number, so test it first
+if ((b < 0) || (a > (uint32_t)b)) { ... }
 ```
 
 ## Limit Variable Scope

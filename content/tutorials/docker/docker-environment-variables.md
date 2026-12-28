@@ -1,9 +1,8 @@
 ---
-title: 'Docker Environment Variables: the Ultimate Guide'
+title: 'Docker Environment Variables: The Ultimate Guide'
 description: >-
-  This guide is designed to take you from a beginner to an expert in handling
-  Environment Variables in Docker. It covers how to inject configuration data
-  into containers without changing the source…
+  Environment variables in Docker, from beginner to expert: how to inject
+  configuration into containers without changing the source code.
 order: 2
 tags:
   - devops
@@ -20,7 +19,7 @@ Before diving into commands, you must understand the **"Why"**. Imagine you have
 
 - **Environment Variables:** You write the code to look for a variable (e.g., `DB_PASSWORD`). You pass the actual password only when you run the container. **This is the Docker way.**
 
-## Passing Variables: the `-e` Flag
+## Passing Variables: The `-e` Flag
 
 The most common way to pass a variable is using the `-e` (or `--env`) flag during `docker run`.
 
@@ -28,7 +27,7 @@ The most common way to pass a variable is using the `-e` (or `--env`) flag durin
 
 **Command:**
 
-```ini
+```bash
 docker run -e APP_COLOR=blue simple-webapp
 ```
 
@@ -36,7 +35,7 @@ docker run -e APP_COLOR=blue simple-webapp
 
 **Command:**
 
-```ini
+```bash
 docker run -e APP_COLOR=green -e DEBUG_MODE=true simple-webapp
 ```
 
@@ -44,7 +43,7 @@ docker run -e APP_COLOR=green -e DEBUG_MODE=true simple-webapp
 
 If you already have a variable exported in your current terminal (Host machine), you can pass it directly without typing the value. **Command:**
 
-```ini
+```bash
 export API_KEY=123456
 docker run -e API_KEY my-script
 ```
@@ -71,9 +70,9 @@ DB_USER=root
 DB_PASS=secret
 ```
 
-**Step 2: Run Docker with the file** **Command:**
+**Step 2: Run Docker with the file**
 
-```text
+```bash
 docker run --env-file .env simple-webapp
 ```
 
@@ -81,15 +80,15 @@ docker run --env-file .env simple-webapp
 
 |Argument|Importance|Description|
 |---|---|---|
-|`--env-file`|**High**|Reads a local text file and injects all variables defined in it into the container. Keeps your CLI command clean and secure.|
+|`--env-file`|**High**|Reads a local text file and injects all variables defined in it into the container. Keeps your command short, and keeps passwords out of your shell history.|
 
-## Inspecting Variables: `docker Inspect`
+## Inspecting Variables: `docker inspect`
 
-How do you check if the variables were successfully passed to a container? You use the `inspect` command (as shown in your screenshots).
+How do you check if the variables were successfully passed to a container? You use the `inspect` command.
 
 **Command:**
 
-```text
+```bash
 docker inspect <container_id_or_name>
 ```
 
@@ -97,7 +96,7 @@ docker inspect <container_id_or_name>
 
 **Example Snippet (from `docker inspect`):**
 
-```ini
+```json
 "Config": {
     "Hostname": "35505f7810d1",
     "Env": [
@@ -118,7 +117,7 @@ Sometimes `inspect` isn't enough. You want to see what the running container _ac
 
 **Command:**
 
-```text
+```bash
 docker exec -it <container_id> env
 # OR
 docker exec -it <container_id> printenv
@@ -126,11 +125,11 @@ docker exec -it <container_id> printenv
 
 - **Explanation:** This runs the Linux command `env` or `printenv` _inside_ the container, listing all active variables immediately.
 
-## Dockerfile: `env` vs `arg` (crucial Concept)
+## Dockerfile: `ENV` vs `ARG` (Crucial Concept)
 
 When building images, there are two ways to set variables. This is a common interview question and a source of confusion.
 
-### `env` (environment Variable)
+### `ENV` (Environment Variable)
 
 - **Usage:** `ENV APP_PORT=8080`
 
@@ -138,7 +137,7 @@ When building images, there are two ways to set variables. This is a common inte
 
 - **Overridable:** Yes, using `docker run -e APP_PORT=9090`.
 
-### `arg` (build Argument)
+### `ARG` (Build Argument)
 
 - **Usage:** `ARG VERSION=1.0`
 
@@ -146,11 +145,18 @@ When building images, there are two ways to set variables. This is a common inte
 
 - **Overridable:** Yes, using `docker build --build-arg VERSION=2.0 .`
 
-**Summary Table:** | Instruction | Available at Build Time? | Available at Run Time? | Used for... | | :--- | :---: | :---: | :--- | | `ARG` | ✅ YES | ❌ NO | Version numbers, installer options. | | `ENV` | ✅ YES | ✅ YES | DB Hosts, API Keys, App Configuration. |
+**Summary Table:**
 
-## Real World Scenario: the Python Flask App
+| Instruction | Available at Build Time? | Available at Run Time? | Used for... |
+| :--- | :---: | :---: | :--- |
+| `ARG` | ✅ YES | ❌ NO | Version numbers, installer options. |
+| `ENV` | ✅ YES | ✅ YES | DB hosts, ports, app configuration. |
 
-This example is based on the "Simple WebApp" from your PDF.
+> **Never put a secret in either one.** The values stay inside the image, and anyone who has the image can read them with `docker history` or `docker inspect`. Pass passwords and API keys when you run the container.
+
+## Real World Scenario: The Python Flask App
+
+A small Flask web app whose background color comes from an environment variable, so one image can run in any color.
 
 ### The Python Code (`app.py`)
 
@@ -173,9 +179,21 @@ if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080)
 ```
 
+### The Template (`templates/hello.html`)
+
+Flask looks for its pages in a folder named `templates` next to `app.py`.
+
+```html
+<!doctype html>
+<title>Hello</title>
+<body style="background-color: {{ color }}">
+  <h1>Hello from Docker!</h1>
+</body>
+```
+
 ### The Dockerfile
 
-```bash
+```dockerfile
 FROM python:3.6-alpine
 
 # Install Flask
@@ -193,7 +211,7 @@ ENTRYPOINT ["python", "/opt/app.py"]
 
 **Scenario 1: Default (Red)**
 
-```text
+```bash
 docker run -d -p 8080:8080 simple-webapp
 ```
 
@@ -201,7 +219,7 @@ docker run -d -p 8080:8080 simple-webapp
 
 **Scenario 2: Blue Override**
 
-```ini
+```bash
 docker run -d -p 8081:8080 -e APP_COLOR=blue simple-webapp
 ```
 
@@ -209,6 +227,6 @@ docker run -d -p 8081:8080 -e APP_COLOR=blue simple-webapp
 
 **Scenario 3: Green Override**
 
-```ini
+```bash
 docker run -d -p 8082:8080 -e APP_COLOR=green simple-webapp
 ```

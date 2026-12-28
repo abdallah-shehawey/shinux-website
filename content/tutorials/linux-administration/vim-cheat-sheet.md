@@ -1,6 +1,9 @@
 ---
 title: Vim Cheat Sheet
-description: ''
+description: >-
+  Vim commands in tables you can scan: movement, insert and visual mode,
+  editing, registers, marks and macros, search and replace, tabs, buffers, and
+  windows.
 order: 905
 tags:
   - linux
@@ -209,10 +212,10 @@ author: abdallah-shehawey
 |`:marks`|List of marks|
 |`ma`|Set current position for mark A|
 |`` `a ``|Jump to position of mark A|
-|`y` `a`|Yank text to position of mark A|
+|`` y`a ``|Yank text to position of mark A|
 |`` `0 ``|Go to position where Vim was last exited|
-|`` `.` ``|Go to position of last change|
-|``|Go to position before last jump|
+|`` `. ``|Go to position of last change|
+|``` `` ```|Go to position before last jump|
 |`:ju[mps]`|List of jumps|
 |`:changes`|List of changes|
 |`Ctrl` + `i`|Go to newer position in jump list|
@@ -234,7 +237,8 @@ author: abdallah-shehawey
 |`yw`|Yank (copy) characters to start of next word|
 |`yiw`|Yank (copy) word under the cursor|
 |`yaw`|Yank (copy) word under the cursor and space|
-|`y$` or `Y`|Yank (copy) to end of line|
+|`y$`|Yank (copy) to end of line|
+|`Y`|Yank (copy) the whole line; in Neovim, to end of line|
 |`p`|Put (paste) after cursor|
 |`P`|Put (paste) before cursor|
 |`gp`|Put (paste) after cursor and leave cursor after new text|

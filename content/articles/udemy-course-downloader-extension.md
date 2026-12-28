@@ -34,5 +34,5 @@ author: abdallah-shehawey
 
 ## 🔗 رابط إضافة متصفح Chrome / Edge
 
-👉 **إضافة Udemy Course Downloader الرسمية:**  
+👉 **صفحة إضافة Udemy Course Downloader** (إضافة مستقلة، مش تبع Udemy):  
 [تحميل الأداة من Chrome Web Store](https://chromewebstore.google.com/detail/udemy-course-downloader/keecljniihoildjbfabikmhhllbgiheh)

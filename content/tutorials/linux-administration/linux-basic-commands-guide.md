@@ -1,9 +1,9 @@
 ---
 title: Linux Basic Commands Guide
 description: >-
-  Welcome to the Linux Basic Commands Guide! This repository serves as a
-  comprehensive resource for beginners and those who want to refresh their
-  knowledge of essential Linux commands. Whether you're…
+  The essential Linux commands, grouped by job: files and directories,
+  permissions, networking, searching, packages, processes, disks, and users —
+  with explanations and practical examples.
 order: 3
 tags:
   - linux
@@ -12,7 +12,7 @@ author: abdallah-shehawey
 ---
 ## Overview
 
-Welcome to the **Linux Basic Commands Guide**! This repository serves as a comprehensive resource for beginners and those who want to refresh their knowledge of essential Linux commands. Whether you're new to Linux or aiming to strengthen your command-line skills, this guide provides clear explanations, categorized commands, and practical examples.
+Welcome to the **Linux Basic Commands Guide**! It is a comprehensive resource for beginners and those who want to refresh their knowledge of essential Linux commands. Whether you're new to Linux or aiming to strengthen your command-line skills, this guide provides clear explanations, categorized commands, and practical examples.
 
 ---
 
@@ -103,7 +103,7 @@ Master the creation, copying, moving, and deletion of files and directories.
 
 ### Examples
 
-```text
+```bash
 mkdir projects
 cp ~/Downloads/report.txt ~/Documents/projects/
 cp -r ~/Downloads/photos ~/Documents/projects/
@@ -158,7 +158,7 @@ Get insights into CPU, memory, disks, and running processes.
 
 ### Examples
 
-```text
+```bash
 uname -a
 top
 df -h
@@ -179,7 +179,7 @@ Control file access using permissions and ownership.
 
 ### Examples
 
-```text
+```bash
 chmod u+x script.sh
 chmod g+rw data.txt
 chown alice report.pdf
@@ -208,7 +208,7 @@ Diagnose and manage networking.
 
 ### Examples
 
-```text
+```bash
 ping example.com
 ip addr show
 ssh user@server
@@ -282,7 +282,7 @@ Monitor and control running processes.
 
 ### Examples
 
-```text
+```bash
 ps aux
 kill 1234
 killall firefox
@@ -306,7 +306,7 @@ Handle partitions, disks, and filesystems.
 
 ### Examples
 
-```text
+```bash
 lsblk
 sudo mount /dev/sdb1 /mnt
 sudo umount /mnt

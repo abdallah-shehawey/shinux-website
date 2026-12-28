@@ -1,9 +1,9 @@
 ---
 title: Ansible Playbook Guide (playbook.yml)
 description: >-
-  This document provides a comprehensive and detailed explanation of Ansible
-  Playbooks. It breaks down the syntax, logic, execution methods, and every
-  single module used, designed to be a reference for…
+  Ansible Playbooks explained in full: the syntax, the logic, the ways to run
+  them, and what every module used does. A reference for beginners and pros
+  alike.
 order: 5
 tags:
   - devops
@@ -14,7 +14,7 @@ This document provides a **comprehensive and detailed explanation** of Ansible P
 
 ## Section 1: Introduction & Anatomy
 
-### Why Use Ansible? (the Benefits)
+### Why Use Ansible? (The Benefits)
 
 Based on core principles, here is why Ansible is powerful:
 
@@ -42,7 +42,7 @@ An Ansible Playbook is a **YAML** file that describes a set of automation steps.
 
 3. **Indentation**: **Critical in YAML.** Use 2 spaces for indentation. Never use tabs.
 
-### The "play" Hierarchy
+### The "Play" Hierarchy
 
 A Playbook contains one or more **Plays**.
 
@@ -54,11 +54,11 @@ A Playbook contains one or more **Plays**.
 
   - **Tasks**: _What_ are we doing? (The actual steps).
 
-## Section 2: Local Automation Example (understanding Syntax)
+## Section 2: Local Automation Example (Understanding Syntax)
 
 This play runs locally on your machine, not on a remote server. It's great for testing.
 
-```text
+```yaml
 ---
 - name: Play 1 - Local Automation
   hosts: localhost
@@ -107,7 +107,7 @@ This play runs locally on your machine, not on a remote server. It's great for t
 
     - Takes a script from your **local** machine (Control Node), copies it to the **remote** node, runs it, and then deletes it.
 
-## Section 3: the Logic of "cleanup" (decommissioning)
+## Section 3: The Logic of "Cleanup" (Decommissioning)
 
 This example teaches you how to logically remove software. You can't just delete files; you must stop the process first.
 
@@ -175,7 +175,7 @@ This section explains the most used modules in real-world DevOps scenarios.
 
 ### Web & Services
 
-#### **1. Install Apache (httpd)**
+#### 1. Install Apache (httpd)
 
 ```yaml
 - name: Install Apache Web Server
@@ -194,7 +194,7 @@ This section explains the most used modules in real-world DevOps scenarios.
         enabled: true       # Ensures it starts automatically after reboot.
 ```
 
-#### **2. Restart Ssh Service (handler Pattern)
+#### 2. Restart SSH Service
 
 ```yaml
 - name: Restart SSH service
@@ -204,12 +204,12 @@ This section explains the most used modules in real-world DevOps scenarios.
     - name: Restart sshd
       service:
         name: sshd
-        state: restarted    # Stops and Start the service.
+        state: restarted    # Stops and starts the service.
 ```
 
-- _Use Case:_ You typically run this after modifying `/etc/ssh/sshd_config`.
+- _Use Case:_ You typically run this after modifying `/etc/ssh/sshd_config`. Inside a bigger playbook, make it a **handler**, so SSH restarts only when the file really changed.
 
-#### **3. Configure Firewall (firewalld)
+#### 3. Configure Firewall (firewalld)
 
 ```yaml
 - name: Open port 80 in firewalld
@@ -226,7 +226,7 @@ This section explains the most used modules in real-world DevOps scenarios.
 
 - _Note:_ Without `immediate: yes`, the rule would only apply after a firewall reload or reboot.
 
-#### **4. Start and Enable a Service (general)
+#### 4. Start and Enable a Service (General)
 
 ```yaml
 - name: Start and enable firewalld
@@ -242,7 +242,7 @@ This section explains the most used modules in real-world DevOps scenarios.
 
 ### User & Access Management
 
-#### **5. Create a User
+#### 5. Create a User
 
 ```yaml
 - name: Create a user called devops
@@ -257,7 +257,7 @@ This section explains the most used modules in real-world DevOps scenarios.
         append: yes         # CRITICAL: If 'no', it removes user from all other groups!
 ```
 
-#### **6. Delete a User (deep Clean)
+#### 6. Delete a User (Deep Clean)
 
 ```yaml
 - name: Remove user 'testuser'
@@ -273,7 +273,7 @@ This section explains the most used modules in real-world DevOps scenarios.
 
 - _Why `remove: yes`?_ By default, Linux deletes the user account but keeps their files in `/home`. This flag ensures a clean wipe.
 
-#### **7. Set Hostname
+#### 7. Set Hostname
 
 ```yaml
 - name: Set system hostname
@@ -287,7 +287,7 @@ This section explains the most used modules in real-world DevOps scenarios.
 
 ### File & Directory Management
 
-#### **8. Copy a File (push)
+#### 8. Copy a File (Push)
 
 ```yaml
 - name: Copy index.html to web server
@@ -300,9 +300,9 @@ This section explains the most used modules in real-world DevOps scenarios.
         dest: /var/www/html/index.html # Destination on REMOTE server.
 ```
 
-#### **9. Create a Directory
+#### 9. Create a Directory
 
-```bash
+```yaml
 - name: Create directory on remote host
   hosts: all
   become: true
@@ -314,7 +314,7 @@ This section explains the most used modules in real-world DevOps scenarios.
         mode: '0755'        # rwxr-xr-x permissions.
 ```
 
-#### **10. Set File Permissions & Ownership
+#### 10. Set File Permissions & Ownership
 
 ```yaml
 - name: Set permissions on a config file
@@ -330,7 +330,7 @@ This section explains the most used modules in real-world DevOps scenarios.
         state: file
 ```
 
-#### **11. Remove a Directory
+#### 11. Remove a Directory
 
 ```yaml
 - name: Remove temporary directory
@@ -343,7 +343,7 @@ This section explains the most used modules in real-world DevOps scenarios.
         state: absent       # Recursively deletes directory and contents.
 ```
 
-#### **12. Modify File Content (idempotent Edit)
+#### 12. Modify File Content (Idempotent Edit)
 
 ```yaml
 - name: Add banner to /etc/motd
@@ -358,7 +358,7 @@ This section explains the most used modules in real-world DevOps scenarios.
 
 - _Magic:_ `lineinfile` checks if the line exists first. If it does, it does nothing (Idempotent). If not, it adds it.
 
-#### **13. Create an Empty File (touch)
+#### 13. Create an Empty File (touch)
 
 ```yaml
 - name: Create a log file
@@ -374,7 +374,7 @@ This section explains the most used modules in real-world DevOps scenarios.
 
 ### System Configuration
 
-#### **14. Install Epel Repository
+#### 14. Install EPEL Repository
 
 ```yaml
 - name: Install EPEL repository
@@ -387,9 +387,9 @@ This section explains the most used modules in real-world DevOps scenarios.
         state: present
 ```
 
-- _Why?_ Amazon Linux and CentOS often need "Extra Packages for Enterprise Linux" (EPEL) to install common tools like Nginx or htop.
+- _Why?_ CentOS, Rocky Linux and AlmaLinux need "Extra Packages for Enterprise Linux" (EPEL) to install common tools like `htop`. EPEL doesn't support Amazon Linux 2023.
 
-#### **15. Mount a Volume
+#### 15. Mount a Volume
 
 ```yaml
 - name: Mount a filesystem
@@ -404,7 +404,7 @@ This section explains the most used modules in real-world DevOps scenarios.
         state: mounted      # Mounts NOW + Adds to /etc/fstab (Persist).
 ```
 
-#### **16. Set System Timezone
+#### 16. Set System Timezone
 
 ```yaml
 - name: Set timezone to UTC
@@ -418,7 +418,7 @@ This section explains the most used modules in real-world DevOps scenarios.
 
 - _Why?_ Servers should always be in UTC to avoid log confusion across timezones.
 
-#### **17. Add Dns Resolver
+#### 17. Add DNS Resolver
 
 ```yaml
 - name: Add DNS server to resolv.conf
@@ -431,7 +431,9 @@ This section explains the most used modules in real-world DevOps scenarios.
         line: "nameserver 8.8.8.8"
 ```
 
-#### **18. Create a Swap File
+- _Note:_ On most modern systems NetworkManager or systemd-resolved writes this file and will overwrite your line. There, set the DNS server in that service instead.
+
+#### 18. Create a Swap File
 
 This task involves multiple steps using `command` and `file`.
 
@@ -452,14 +454,16 @@ This task involves multiple steps using `command` and `file`.
 
     - name: Make it swap
       command: mkswap /swapfile
-      when: ansible_facts['swapfree_mb'] == 0 # Conditional execution
+      when: ansible_facts['swaptotal_mb'] == 0 # Only if the server has no swap yet
 
     - name: Enable swap
       command: swapon /swapfile
-      when: ansible_facts['swapfree_mb'] == 0
+      when: ansible_facts['swaptotal_mb'] == 0
 ```
 
-#### **19. Reboot the Server
+- _Note:_ `swapon` lasts until the next reboot. To keep the swap file, add the line `/swapfile none swap sw 0 0` to `/etc/fstab` with `lineinfile`.
+
+#### 19. Reboot the Server
 
 ```yaml
 - name: Reboot server after changes
@@ -481,13 +485,13 @@ This section covers critical options for running playbooks efficiently and safel
 
 - **Syntax Check**: Checks for YAML errors without running.
 
-```text
+```bash
 ansible-playbook playbook.yml --syntax-check
 ```
 
 - **Dry Run / Check Mode**: Simulates execution.
 
-```text
+```bash
 ansible-playbook playbook.yml -C
 ```
 
@@ -501,13 +505,13 @@ ansible-playbook playbook.yml -C
 
 - **Limit**: Run only on specific hosts/groups.
 
-```text
+```bash
 ansible-playbook playbook.yml --limit db
 ```
 
 - **Forks**: Control parallelism (default is 5).
 
-```text
+```bash
 ansible-playbook playbook.yml --forks 20
 ```
 
@@ -515,11 +519,11 @@ ansible-playbook playbook.yml --forks 20
 
 As your infrastructure grows, putting everything in one file becomes messy. Here are the methods to manage complex workflows.
 
-### Method 1: Multi-play in One Yaml File
+### Method 1: Multi-play in One YAML File
 
 You can define multiple plays in a single file (`multi_playbook.yml`), each targeting different groups.
 
-```text
+```yaml
 # Play 1: Target Web Servers
 - name: Install Apache on web servers
   hosts: web
@@ -541,13 +545,13 @@ You can define multiple plays in a single file (`multi_playbook.yml`), each targ
         state: present
 ```
 
-### Method 2: the Master Playbook (`import_playbook`)
+### Method 2: The Master Playbook (`import_playbook`)
 
 Use this to statically include other playbooks. It acts as a "Parent" playbook that calls "Child" playbooks.
 
 **File: `site.yml`**
 
-```text
+```yaml
 ---
 - import_playbook: web.yml
 - import_playbook: db.yml
@@ -555,7 +559,7 @@ Use this to statically include other playbooks. It acts as a "Parent" playbook t
 
 **Execution:**
 
-```text
+```bash
 ansible-playbook site.yml
 ```
 
@@ -625,7 +629,7 @@ Tags allow you to run specific parts of a large playbook without running everyth
 
 **Execution:** Run ONLY the web parts:
 
-```text
+```bash
 ansible-playbook site.yml --tags web
 ```
 
@@ -644,7 +648,7 @@ ansible-playbook firewall.yml
 
 **One-Liner:**
 
-```text
+```bash
 ansible-playbook web.yml && ansible-playbook db.yml
 ```
 

@@ -24,7 +24,7 @@ It is the main configuration file for Ansible. It allows you to customize defaul
 
 - SSH connection settings (timeouts, key checking).
 
-## Configuration File Precedence (order of Operations)
+## Configuration File Precedence (Order of Operations)
 
 Ansible looks for a configuration file in the following order. It uses the **first one it finds** and ignores the rest.
 
@@ -50,27 +50,27 @@ You can verify which configuration file Ansible is currently using by running th
 
 **Scenario A: Project Config Found (Recommended)** If you are in a directory that contains an `ansible.cfg`:
 
-```text
+```bash
 ansible --version
 ```
 
 **Output:**
 
-```ini
+```text
 ansible [core 2.18.12]
   config file = /home/user/ansible-project/ansible.cfg
 ```
 
 **Scenario B: Default Config Found** If no local file exists:
 
-```ini
+```text
 ansible [core 2.18.12]
   config file = /etc/ansible/ansible.cfg
 ```
 
 **Scenario C: No Config Found** If no file exists in any search path:
 
-```ini
+```text
 config file = None
 ```
 
@@ -82,7 +82,7 @@ Here is a standard template for a project-level `ansible.cfg`.
 
 General settings for Ansible execution.
 
-```bash
+```ini
 [defaults]
 # Location of the inventory file
 inventory = ./hosts
@@ -96,8 +96,8 @@ host_key_checking = False
 # Disable creation of .retry files when a job fails
 retry_files_enabled = False
 
-# for remove the warning that come after run playbook or module from another machine
-interpreter_python=auto_silent
+# Hide the warning about the Python interpreter found on the managed node
+interpreter_python = auto_silent
 
 # SSH Connection timeout in seconds
 timeout = 30
@@ -139,7 +139,7 @@ Ansible comes with built-in documentation for all modules. This is your offline 
 
 - **Advanced Search (Filter for specific info like "AUTHOR"):**
 
-    ```
+    ```bash
     ansible-doc user | grep -i -A 2 "AUTHOR"
     ```
 

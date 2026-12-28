@@ -1,5 +1,5 @@
 ---
-title: Downloading Media with Yt-dlp
+title: Downloading Media with yt-dlp
 description: >-
   yt-dlp is an actively-maintained fork of youtube-dl for downloading video and
   audio from YouTube and hundreds of other sites, with better performance and
@@ -13,7 +13,7 @@ draft: false
 author: abdallah-shehawey
 ---
 
-`yt-dlp` is an advanced command-line tool for downloading videos and audio from YouTube, Zoom, Teams, Google Drive, and hundreds of other sites — a feature-rich fork of `youtube-dl` with frequent updates and better performance. This guide covers installing it on Ubuntu/Debian, Fedora, and Windows, along with essential usage examples.
+`yt-dlp` is an advanced command-line tool for downloading videos and audio from YouTube, Zoom, SharePoint (where Teams keeps its meeting recordings), Google Drive, and hundreds of other sites — a feature-rich fork of `youtube-dl` with frequent updates and better performance. This guide covers installing it on Ubuntu/Debian, Fedora, and Windows, along with essential usage examples.
 
 ## Install on Ubuntu / Debian
 
@@ -26,20 +26,22 @@ sudo apt update
 sudo apt install yt-dlp -y
 ```
 
-### Method 2: via pip (latest features)
+### Method 2: via pipx (latest features)
 
-Requires Python 3. Best for getting the absolute latest features:
+Requires Python 3. Best for getting the absolute latest features. Current Ubuntu and Debian releases refuse system-wide `pip` installs, so use `pipx`, which gives the tool an environment of its own:
 
 ```bash
-python3 -m pip install -U yt-dlp
+sudo apt install pipx -y
+pipx ensurepath                  # once, then open a new terminal
+pipx install "yt-dlp[default]"
 ```
 
 ### Method 3: standalone binary (recommended)
 
-Downloads the binary directly — ideal if you don't want dependency management:
+Downloads the binary directly — ideal if you don't want dependency management. This is the x86-64 build; on ARM64 the file is called `yt-dlp_linux_aarch64`:
 
 ```bash
-sudo wget https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp -O /usr/local/bin/yt-dlp
+sudo wget https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux -O /usr/local/bin/yt-dlp
 sudo chmod +x /usr/local/bin/yt-dlp
 ```
 
@@ -60,7 +62,7 @@ sudo dnf install yt-dlp -y
 ### Method 2: standalone binary (latest version)
 
 ```bash
-sudo wget https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp -O /usr/local/bin/yt-dlp
+sudo wget https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux -O /usr/local/bin/yt-dlp
 sudo chmod +x /usr/local/bin/yt-dlp
 ```
 
@@ -89,6 +91,11 @@ yt-dlp --version
 choco install yt-dlp -y
 ```
 
+## Two Helpers to Install Next to It
+
+- **ffmpeg** merges the separate video and audio streams of the best formats, and converts audio to MP3. Install it with `sudo apt install ffmpeg` on Ubuntu/Debian or `sudo dnf install ffmpeg-free` on Fedora.
+- **A JavaScript runtime** is needed for YouTube. The recommended one is [Deno](https://docs.deno.com/runtime/getting_started/installation/); `yt-dlp` uses it as soon as it is on your `PATH`.
+
 ## Quick Usage Examples
 
 Download best quality video:
@@ -106,16 +113,19 @@ yt-dlp -x --audio-format mp3 "https://www.youtube.com/watch?v=VIDEO_ID"
 Download a full playlist:
 
 ```bash
-yt-dlp -f best "PLAYLIST_URL"
+yt-dlp "PLAYLIST_URL"
 ```
 
-## Keeping it Updated
+## Keeping It Updated
 
-If you installed via the standalone binary or pip, update easily:
+Update it the same way you installed it:
 
 ```bash
-yt-dlp -U
+sudo yt-dlp -U         # standalone binary in /usr/local/bin
+pipx upgrade yt-dlp    # pipx
 ```
+
+A version from `apt` or `dnf` updates with the rest of the system.
 
 > **Notes:**
 >

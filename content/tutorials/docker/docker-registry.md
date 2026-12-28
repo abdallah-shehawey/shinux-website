@@ -1,5 +1,5 @@
 ---
-title: 'Docker Registry: the Ultimate Master Guide'
+title: 'Docker Registry: The Ultimate Master Guide'
 description: >-
   This guide covers everything about storing and sharing Docker Images. It
   explains Public Registries (like Docker Hub), how to decipher complex image
@@ -30,7 +30,7 @@ When you run `docker run nginx`, Docker assumes you mean the default public regi
 
 An image name is actually a URL path. Let's break down the full structure: `REGISTRY / USER_OR_ACCOUNT / IMAGE_NAME : TAG`
 
-### Example A: Docker Hub (implicit)
+### Example A: Docker Hub (Implicit)
 
 **Command:** `docker run nginx`
 
@@ -42,7 +42,7 @@ An image name is actually a URL path. Let's break down the full structure: `REGI
 
 - **Image:** `nginx`.
 
-### Example B: Docker Hub (user Image)
+### Example B: Docker Hub (User Image)
 
 **Command:** `docker run mmumshad/simple-webapp`
 
@@ -52,17 +52,17 @@ An image name is actually a URL path. Let's break down the full structure: `REGI
 
 - **Image:** `simple-webapp`
 
-### Example C: Google Container Registry (gcr)
+### Example C: Google Container Registry (GCR)
 
 **Image:** `gcr.io/kubernetes-e2e-test-images/dnsutils`
 
-- **Registry:** `gcr.io` (Google's Registry).
+- **Registry:** `gcr.io` (Google's registry, now served by Google Artifact Registry).
 
 - **Account:** `kubernetes-e2e-test-images` (Project name).
 
 - **Image:** `dnsutils`.
 
-## Working with Docker Hub (public)
+## Working with Docker Hub (Public)
 
 To upload your own images to Docker Hub, you need to authenticate.
 
@@ -70,11 +70,11 @@ To upload your own images to Docker Hub, you need to authenticate.
 
 **Command:**
 
-```text
+```bash
 docker login
 ```
 
-- **Action:** Prompts for Username and Password.
+- **Action:** Signs you in to Docker Hub. It shows a one-time code to enter in your browser. If you prefer the terminal, `docker login -u <username>` asks for your password or an access token instead.
 
 - **Important Warning:** On Linux systems without a credentials store, Docker might warn you:
 
@@ -82,11 +82,11 @@ docker login
 
   - **Meaning:** If someone hacks your laptop and reads this file, they get your password. Use "Docker Credential Helpers" for production security.
 
-### Tagging (renaming)
+### Tagging (Renaming)
 
 Before pushing, the image **must** start with your Docker ID. **Command:**
 
-```text
+```bash
 docker tag my-image:latest registry-user/my-image:v1
 ```
 
@@ -94,15 +94,15 @@ docker tag my-image:latest registry-user/my-image:v1
 
 - `registry-user`: Your Docker Hub username.
 
-### Pushing (uploading)
+### Pushing (Uploading)
 
 **Command:**
 
-```text
+```bash
 docker push registry-user/my-image:v1
 ```
 
-## Private Registry (self-hosted)
+## Private Registry (Self-hosted)
 
 Sometimes companies don't want to upload their code to the public Docker Hub. They want a **Private Registry** inside their own company network.
 
@@ -112,7 +112,7 @@ Good news: The Registry itself is just a Docker Container!
 
 **Command:**
 
-```text
+```bash
 docker run -d -p 5000:5000 --name registry registry:2
 ```
 
@@ -132,7 +132,7 @@ To push to this private registry, you must rename the image to include the **Add
 
 **Command:**
 
-```text
+```bash
 docker image tag my-image localhost:5000/my-image
 ```
 
@@ -142,23 +142,23 @@ docker image tag my-image localhost:5000/my-image
 
 **Command:**
 
-```text
+```bash
 docker push localhost:5000/my-image
 ```
 
 - **Action:** Uploads the layers to your local registry container running on port 5000.
 
-### Step 4: Pulling (downloading)
+### Step 4: Pulling (Downloading)
 
 **From the same machine:**
 
-```text
+```bash
 docker pull localhost:5000/my-image
 ```
 
 **From another machine (e.g., Server IP 192.168.56.100):**
 
-```text
+```bash
 docker pull 192.168.56.100:5000/my-image
 ```
 
@@ -174,4 +174,10 @@ By default, Docker enforces **HTTPS** (TLS) for all registries. If you set up a 
 {
   "insecure-registries" : ["192.168.56.100:5000"]
 }
+```
+
+Then restart Docker so it reads the file again:
+
+```bash
+sudo systemctl restart docker
 ```

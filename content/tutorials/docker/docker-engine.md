@@ -1,9 +1,9 @@
 ---
-title: 'Docker Engine: the Ultimate Deep Dive'
+title: 'Docker Engine: The Ultimate Deep Dive'
 description: >-
-  This guide takes you "under the hood" of Docker. It explains the architecture
-  of the Docker Engine, how to manage remote engines, and the Linux technologies
-  (Namespaces & Cgroups) that make…
+  Under the hood of Docker: the architecture of the Docker Engine, managing
+  remote engines, and the Linux namespaces and cgroups that make containers
+  possible.
 order: 9
 tags:
   - devops
@@ -46,13 +46,13 @@ However, you can configure your Laptop's CLI to talk to a **Remote Server's Daem
 
 ### Command: Connect to Remote Engine
 
-```ini
+```bash
 docker -H=remote-docker-engine:2375 run nginx
 ```
 
 **OR (using IP):**
 
-```ini
+```bash
 docker -H=10.123.2.1:2375 run nginx
 ```
 
@@ -74,7 +74,7 @@ docker -H=10.123.2.1:2375 run nginx
 
 How does Docker isolate containers? It uses native **Linux Kernel** features. It doesn't use magic; it uses **Namespaces**.
 
-### A. Namespaces (isolation)
+### A. Namespaces (Isolation)
 
 Namespaces trick the process into thinking it has its own dedicated computer. It limits what a process can **SEE**.
 
@@ -92,13 +92,13 @@ Namespaces trick the process into thinking it has its own dedicated computer. It
 
 4. **IPC Namespace (InterProcess Communication):**
 
-    - Prevents processes in one container from reading memory of processes in another container.
+    - Gives the container its own shared memory, semaphores, and message queues, so processes in different containers cannot use each other's.
 
 5. **UTS Namespace:**
 
     - Allows the container to have its own Hostname.
 
-### B. the Pid Matrix (host vs Container)
+### B. The PID Matrix (Host vs Container)
 
 This is a classic interview concept.
 
@@ -106,13 +106,13 @@ This is a classic interview concept.
 
 - `nginx` thinks it is **PID 1**.
 
-- It sees only itself.
+- It sees only the processes of its own container.
 
 **On the Linux Host (Parent System):**
 
 - The `nginx` process is actually visible as **PID 3456** (for example).
 
-- It is just a child process of the Docker Daemon.
+- It is just an ordinary process there. Its parent is a small helper that Docker starts for every container, called `containerd-shim`.
 
 ## Resource Management: Control Groups (cgroups)
 
@@ -120,11 +120,11 @@ If Namespaces limit what a container can **SEE**, Control Groups (cgroups) limit
 
 Without cgroups, a single container could consume 100% of your CPU and crash your server.
 
-### A. Limiting Cpu
+### A. Limiting CPU
 
 **Command:**
 
-```ini
+```bash
 docker run --cpus=.5 ubuntu
 ```
 
@@ -134,10 +134,10 @@ docker run --cpus=.5 ubuntu
 
 - **Importance:** Ensures this container never slows down other critical applications by eating all processing power.
 
-### B. Limiting Memory (ram)
+### B. Limiting Memory (RAM)
 
 **Command:**
 
-```ini
+```bash
 docker run --memory=100m ubuntu
 ```

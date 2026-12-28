@@ -16,7 +16,7 @@ Ad-Hoc commands are quick, "one-liner" tasks used to perform a single action on 
 
 **Basic Syntax:**
 
-```text
+```bash
 ansible [group/host] -m [module] -a "[arguments]" -b
 ```
 
@@ -36,7 +36,7 @@ ansible [group/host] -m [module] -a "[arguments]" -b
 
 Checks if Ansible can connect to the hosts via SSH and find the Python interpreter.
 
-```text
+```bash
 ansible all -m ping
 ```
 
@@ -44,27 +44,27 @@ ansible all -m ping
 
 ### Check System Uptime
 
-```text
+```bash
 ansible all -m command -a "uptime"
 ```
 
-- **Module `command`**: The default module. It runs simple commands but **doesn't support** variables like `$HOME` or operations like `|` (pipe) or `>`.
+- **Module `command`**: The default module. It runs the command directly, without a shell, so operations like `|` (pipe) and `>` or wildcards like `*` **don't work**. When you need them, use the `shell` module.
 
-### Gather Facts (system Details)
+### Gather Facts (System Details)
 
 Collects detailed info (IP, OS version, CPU, Memory) about remote hosts.
 
-```text
+```bash
 ansible all -m setup
 ```
 
 **Filter Specific Facts:** To see only specific info (e.g., only IP addresses):
 
-```ini
-ansible all -m setup -a "filter=ansible_default_ipv4.address"
+```bash
+ansible all -m setup -a "filter=ansible_default_ipv4"
 ```
 
-- **Argument `filter`**: Limits the massive output to just what you need.
+- **Argument `filter`**: Limits the massive output to just what you need. It matches the names of top-level facts only, so `ansible_default_ipv4` works but `ansible_default_ipv4.address` returns nothing.
 
 ## Package Management (yum/dnf/apt)
 
@@ -72,7 +72,7 @@ ansible all -m setup -a "filter=ansible_default_ipv4.address"
 
 Installs Nginx using the `yum` module.
 
-```ini
+```bash
 ansible all -m yum -a "name=nginx state=present" -b
 ```
 
@@ -84,7 +84,7 @@ ansible all -m yum -a "name=nginx state=present" -b
 
 ### Remove a Package
 
-```ini
+```bash
 ansible all -m yum -a "name=httpd state=absent" -b
 ```
 
@@ -92,7 +92,7 @@ ansible all -m yum -a "name=httpd state=absent" -b
 
 ### Upgrade All Packages
 
-```ini
+```bash
 ansible all -m yum -a "name=* state=latest" -b
 ```
 
@@ -106,7 +106,7 @@ ansible all -m yum -a "name=* state=latest" -b
 
 Starts Nginx and ensures it runs on boot.
 
-```ini
+```bash
 ansible all -m service -a "name=nginx state=started enabled=yes" -b
 ```
 
@@ -118,13 +118,13 @@ ansible all -m service -a "name=nginx state=started enabled=yes" -b
 
 Useful after configuration changes.
 
-```ini
+```bash
 ansible all -m service -a "name=nginx state=restarted" -b
 ```
 
 ### Stop a Service
 
-```ini
+```bash
 ansible all -m service -a "name=nginx state=stopped" -b
 ```
 
@@ -132,7 +132,7 @@ ansible all -m service -a "name=nginx state=stopped" -b
 
 ### Create a Directory
 
-```ini
+```bash
 ansible all -m file -a "path=/tmp/testdir state=directory mode=0755"
 ```
 
@@ -142,7 +142,7 @@ ansible all -m file -a "path=/tmp/testdir state=directory mode=0755"
 
 ### Create an Empty File (touch)
 
-```ini
+```bash
 ansible all -m file -a "path=/tmp/demo.txt state=touch"
 ```
 
@@ -152,7 +152,7 @@ ansible all -m file -a "path=/tmp/demo.txt state=touch"
 
 Uploads a file from your Controller to the Managed Nodes.
 
-```ini
+```bash
 ansible all -m copy -a "src=./local_file.txt dest=/tmp/remote_file.txt"
 ```
 
@@ -164,15 +164,17 @@ ansible all -m copy -a "src=./local_file.txt dest=/tmp/remote_file.txt"
 
 Downloads a file from Managed Nodes to your Controller (Backup).
 
-```ini
-ansible all -m fetch -a "src=/etc/hosts dest=./backups flat=yes"
+```bash
+ansible all -m fetch -a "src=/etc/hosts dest=./backups"
 ```
 
-- **`flat=yes`**: Saves the file directly in the destination folder without creating a directory tree for every host.
+- **Result**: Every host gets its own folder, so the copies never overwrite each other: `./backups/<host>/etc/hosts`.
 
-### Change Permissions/ownership
+- **`flat=yes`**: Saves the file directly in the destination folder, without that directory tree. Use it with a single host and end the path with `/` (`dest=./backups/`). With several hosts, each one would overwrite the copy of the one before it.
 
-```ini
+### Change Permissions/Ownership
+
+```bash
 ansible all -m file -a "path=/tmp/demo.txt owner=ec2-user group=ec2-user mode=0644" -b
 ```
 
@@ -180,7 +182,7 @@ ansible all -m file -a "path=/tmp/demo.txt owner=ec2-user group=ec2-user mode=06
 
 ### Delete a File or Directory
 
-```ini
+```bash
 ansible all -m file -a "path=/tmp/file.txt state=absent"
 ```
 
@@ -192,19 +194,19 @@ ansible all -m file -a "path=/tmp/file.txt state=absent"
 
 Adds a line to a file if it doesn't exist.
 
-```ini
-ansible all -m lineinfile -a "path=/etc/motd line='Welcome to the server!'" -b
+```bash
+ansible all -m lineinfile -a "path=/etc/motd line='Welcome to the server'" -b
 ```
 
-### Replace a Line (regex)
+### Replace a Line (Regex)
 
 Search for a line and replace it (e.g., Disabling Root Login in SSH).
 
-```ini
-ansible all -m lineinfile -a "path=/etc/ssh/sshd_config regexp='^PermitRootLogin' line='PermitRootLogin no'" -b
+```bash
+ansible all -m lineinfile -a "path=/etc/ssh/sshd_config regexp='^#?PermitRootLogin' line='PermitRootLogin no'" -b
 ```
 
-- **`regexp`**: Regular expression to find the line.
+- **`regexp`**: Regular expression to find the line. The `#?` also matches the line while it is commented out, which is how it ships by default.
 
 - **`line`**: The text that should replace the found line.
 
@@ -212,13 +214,13 @@ ansible all -m lineinfile -a "path=/etc/ssh/sshd_config regexp='^PermitRootLogin
 
 ### Create a Group
 
-```ini
+```bash
 ansible all -m group -a "name=devops state=present" -b
 ```
 
 ### Create a User
 
-```ini
+```bash
 ansible all -m user -a "name=devops state=present" -b
 ```
 
@@ -226,7 +228,7 @@ ansible all -m user -a "name=devops state=present" -b
 
 Adds user `devops` to group `wheel` (sudoers) without removing them from other groups.
 
-```ini
+```bash
 ansible all -m user -a "name=devops groups=wheel append=yes" -b
 ```
 
@@ -234,7 +236,7 @@ ansible all -m user -a "name=devops groups=wheel append=yes" -b
 
 ## Shell & Script Execution
 
-### Shell Module (complex Commands)
+### Shell Module (Complex Commands)
 
 Use `shell` when you need pipes `|`, redirects `>`, or wildcards `*`.
 
@@ -244,7 +246,7 @@ ansible all -m shell -a "ls /var/log/*.log"
 
 - **Difference**: The `command` module would fail here because it doesn't understand `*`.
 
-### Script Module (run Local Scripts Remotely)
+### Script Module (Run Local Scripts Remotely)
 
 Executes a script located on your **Controller** machine on the **Remote** nodes. It copies it automatically, runs it, and then deletes it.
 
@@ -259,6 +261,6 @@ sudo systemctl enable httpd
 
 **2. Run it via Ansible:**
 
-```text
+```bash
 ansible all -m script -a "./deploy.sh"
 ```

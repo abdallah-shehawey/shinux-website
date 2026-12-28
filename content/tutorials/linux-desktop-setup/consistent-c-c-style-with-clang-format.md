@@ -1,9 +1,9 @@
 ---
-title: Consistent C/c++ Style with Clang-format
+title: Consistent C/C++ Style with clang-format
 description: >-
-  clang-format enforces a single, consistent C/C++ style automatically, instead
-  of relying on everyone to format code by hand the same way. This covers
-  installing it, setting up a global style config,…
+  Let clang-format enforce one consistent C/C++ style for you: install it, set
+  up a global style config, and wire it into VS Code or Windsurf so it runs on
+  every save.
 order: 8
 tags:
   - linux
@@ -14,7 +14,7 @@ author: abdallah-shehawey
 
 ## Installation
 
-```text
+```bash
 # Ubuntu / Debian
 sudo apt install clang-format
 
@@ -24,19 +24,19 @@ sudo dnf install clang-tools-extra
 
 Verify:
 
-```text
+```bash
 clang-format --version
 ```
 
 ## Global Configuration
 
-A `.clang-format` file in the home directory applies to every project that doesn't have its own:
+A `.clang-format` file in the home directory applies to every project below it that doesn't have its own:
 
-```text
+```bash
 nvim ~/.clang-format
 ```
 
-```text
+```yaml
 BasedOnStyle: Microsoft
 IndentWidth: 2
 TabWidth: 2
@@ -61,7 +61,7 @@ This configuration enforces:
 - Allman-style braces (opening brace on its own line)
 - No collapsed single-line functions, even short ones
 
-## Editor Integration (vs Code / Windsurf)
+## Editor Integration (VS Code / Windsurf)
 
 Install the **Clang-Format** extension by **xaver** (extension ID `xaver.clang-format`), then add to `settings.json` (`Ctrl+Shift+P` → *Preferences: Open Settings (JSON)*):
 
@@ -88,5 +88,5 @@ With this in place, `clang-format` runs on both C and C++ files automatically on
 >
 > - A `.clang-format` file in a project root overrides the global `~/.clang-format`.
 > - No symlinks or system-wide config copies are needed — `clang-format.style: "file"` handles discovery.
-> - Avoid the deprecated `_clang-format` filename; use `.clang-format`.
+> - `_clang-format` is accepted as a filename too, but `.clang-format` is the usual one; keep to a single name.
 > - The same setup works unchanged across Ubuntu, Fedora, and RHEL.

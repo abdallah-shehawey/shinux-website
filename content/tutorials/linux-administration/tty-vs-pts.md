@@ -1,17 +1,20 @@
 ---
-title: Detailed Explanation of Tty and Pts in Linux
-description: 'In modern Linux systems:'
+title: Detailed Explanation of TTY and PTS in Linux
+description: >-
+  What a TTY and a PTS really are in Linux, how they differ, and an
+  office-building analogy that follows a session step by step from boot to an
+  open terminal.
 order: 904
 tags:
   - linux
 draft: false
 author: abdallah-shehawey
 ---
-## What is Tty?
+## What is TTY?
 
 **TTY** originally stands for **Teletypewriter**. Historically, it referred to physical machines (keyboards + printers) used to interact with computers. Although physical teletypes are gone, the term is still used in Linux to describe **kernel-managed terminals**.
 
-### Modern Tty (linux Context)
+### Modern TTY (Linux Context)
 
 In modern Linux systems:
 
@@ -35,7 +38,7 @@ These are commonly mapped as:
 - and so on
 
 
-### Characteristics of Tty
+### Characteristics of TTY
 
 - Works **without a graphical interface**
 
@@ -46,7 +49,7 @@ These are commonly mapped as:
 - Each TTY runs a login service (usually `getty`)
 
 
-### Common Tty Use Cases
+### Common TTY Use Cases
 
 - Logging in when the desktop environment fails
 
@@ -57,11 +60,11 @@ These are commonly mapped as:
 
 ---
 
-## What is Pts?
+## What is PTS?
 
 **PTS** stands for **Pseudo-Terminal Slave**. It represents a **software-emulated terminal** used by terminal emulators and remote connections.
 
-### How Pts Works
+### How PTS Works
 
 A pseudo-terminal consists of two parts:
 
@@ -81,7 +84,7 @@ When you open a terminal window:
     - `/dev/pts/1`
 
 
-### Characteristics of Pts
+### Characteristics of PTS
 
 - Created **dynamically** when needed
 
@@ -92,7 +95,7 @@ When you open a terminal window:
 - Depends on user-space processes, not kernel virtual consoles
 
 
-### Common Pts Use Cases
+### Common PTS Use Cases
 
 - GNOME Terminal, Konsole, Alacritty
 
@@ -119,13 +122,13 @@ When you open a terminal window:
 
 Check current terminal:
 
-```text
+```bash
 tty
 ```
 
 List logged-in users:
 
-```text
+```bash
 who
 ```
 
@@ -148,9 +151,9 @@ Example output:
 
 ---
 
-# Tty vs Pts Step-by-step with Real-life Analogy
+## TTY vs PTS Step-by-step with Real-life Analogy
 
-## Imagine a Big Office Building (your Computer)
+### Imagine a Big Office Building (Your Computer)
 
 - The **building** = your **computer** (hardware + OS)
 
@@ -166,9 +169,9 @@ You have two ways to work inside this building:
 
 ---
 
-## What is a Tty in This Analogy?
+### What is a TTY in This Analogy?
 
-### Fixed Control Room Desks (tty)
+#### Fixed Control Room Desks (TTY)
 
 - The building has several **fixed desks** in a **control room**.
 
@@ -192,7 +195,7 @@ In Linux:
     - `Ctrl + Alt + F1..F6`
 
 
-### Properties (why Theyre Special)
+#### Properties (Why They're Special)
 
 - Always there as long as the building (kernel) is running
 
@@ -205,9 +208,9 @@ In Linux:
 
 ---
 
-## What is a Pts in This Analogy?
+### What is a PTS in This Analogy?
 
-### Flexible Coworking Laptops (pts)
+#### Flexible Coworking Laptops (PTS)
 
 Now imagine a large open-office space:
 
@@ -231,7 +234,7 @@ In Linux:
 
 These are **PTS devices** = Pseudo-Terminal Slaves.
 
-### Properties
+#### Properties
 
 - Created **only when needed** (when you open a terminal / SSH session)
 
@@ -242,11 +245,11 @@ These are **PTS devices** = Pseudo-Terminal Slaves.
     - SSH / container runtime (for remote / Docker)
 
 
-> If the GUI crashes, all these laptop sessions disappear — but the control room (TTYs) is still working.
+> If the GUI crashes, the terminals inside it disappear with it — but the control room (TTYs) is still working.
 
 ---
 
-## Side-by-side in the Analogy
+### Side-by-side in the Analogy
 
 |Real-Life Analogy|Linux Concept|
 |---|---|
@@ -260,7 +263,7 @@ These are **PTS devices** = Pseudo-Terminal Slaves.
 
 ---
 
-## When Do You Actually See Them?
+### When Do You Actually See Them?
 
 - Log in on a black full-screen console → **you are on a TTY**
 
@@ -280,11 +283,11 @@ So:
 
 ---
 
-# Process Flow: Kernel → Getty → Shell → Gui → Terminal
+## Process Flow: Kernel → Getty → Shell → GUI → Terminal
 
 Below is a simplified flow of what happens from boot to you typing in a terminal.
 
-## Boot and Kernel
+### Boot and Kernel
 
 1. You power on the machine.
 
@@ -299,7 +302,7 @@ Below is a simplified flow of what happens from boot to you typing in a terminal
     - Starts **PID 1** (usually `systemd`)
 
 
-```json
+```text
 [Power On]
     ↓
 [Bootloader]
@@ -311,7 +314,7 @@ Below is a simplified flow of what happens from boot to you typing in a terminal
 
 ---
 
-## Systemd Starts Getty on Ttys
+### systemd Starts Getty on TTYs
 
 `systemd` (or older `init`) starts **getty** services on several TTYs:
 
@@ -324,7 +327,7 @@ Below is a simplified flow of what happens from boot to you typing in a terminal
 
 Each `getty` is attached to a device like `/dev/tty1`.
 
-```json
+```text
 [systemd]
    ├─ getty@tty1 → /dev/tty1
    ├─ getty@tty2 → /dev/tty2
@@ -342,7 +345,7 @@ Each `getty` is attached to a device like `/dev/tty1`.
 
 ---
 
-## Login and Shell on Tty
+### Login and Shell on TTY
 
 When you enter username + password:
 
@@ -363,7 +366,7 @@ Now you are **logged in on a TTY**, directly talking to the kernel via the TTY d
 
 ---
 
-## Starting the Gui From a Tty
+### Starting the GUI From a TTY
 
 From a TTY session (text only), you might run:
 
@@ -376,7 +379,7 @@ From a TTY session (text only), you might run:
 
 Flow:
 
-```json
+```text
 [Kernel]
   ↓
 [systemd]
@@ -395,7 +398,7 @@ The display manager:
 
 ---
 
-## Opening a Terminal Emulator (creating a Pts)
+### Opening a Terminal Emulator (Creating a PTS)
 
 Inside the GUI (GNOME, KDE, etc.):
 
@@ -410,7 +413,7 @@ Inside the GUI (GNOME, KDE, etc.):
 3. The terminal emulator starts your **shell** (bash/zsh) attached to the PTS.
 
 
-```json
+```text
 [GUI Desktop]
    ↓ (launch)
 [Terminal Emulator (e.g., gnome-terminal)]
@@ -431,7 +434,7 @@ When you type:
 
 ---
 
-## Big Picture Diagram
+### Big Picture Diagram
 
 ```text
            ┌───────────────────────────────────────────┐
@@ -472,7 +475,7 @@ When you type:
 
 ---
 
-## Summary in One Sentence
+### Summary in One Sentence
 
 - **TTY**: direct login on kernel virtual consoles — exists even without GUI.
 

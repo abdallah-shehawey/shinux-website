@@ -1,5 +1,5 @@
 ---
-title: Motion Detection with Pir Sensor
+title: Motion Detection with a PIR Sensor
 description: >-
   The easiest way to interact with a PIR sensor on the Raspberry Pi is using the
   gpiozero library. It provides a simple interface for handling input devices.
@@ -9,9 +9,9 @@ tags:
 draft: false
 author: abdallah-shehawey
 ---
-## Part 1: Understanding and Interfacing with the Pir Sensor
+## Part 1: Understanding and Interfacing with the PIR Sensor
 
-### What is a Pir Sensor?
+### What is a PIR Sensor?
 
 **PIR** stands for **Passive Infrared** sensor. It is an electronic sensor that measures infrared (IR) light radiating from objects in its field of view.
 
@@ -22,7 +22,7 @@ author: abdallah-shehawey
 - **"Passive":** It is called "passive" because the sensor does not generate or radiate any energy for detection purposes; it strictly receives energy triggered by other sources.
 
 
-### Interfacing with Python (using `gpiozero`)
+### Interfacing with Python (Using `gpiozero`)
 
 The easiest way to interact with a PIR sensor on the Raspberry Pi is using the `gpiozero` library. It provides a simple interface for handling input devices.
 
@@ -30,7 +30,7 @@ The easiest way to interact with a PIR sensor on the Raspberry Pi is using the `
 
 In this method, the code constantly checks (loops) to see if the sensor status has changed.
 
-```dockerfile
+```python
 from gpiozero import MotionSensor
 
 # Initialize the sensor on GPIO Pin 23
@@ -43,7 +43,7 @@ while True:
     print(pir.motion_detected)
 ```
 
-#### B. Using Interrupts (event-driven)
+#### B. Using Interrupts (Event-driven)
 
 Checking `pir.motion_detected` inside a `while` loop can be inefficient or difficult to manage if your program needs to do other things simultaneously. A better approach is using **events** or **interrupts**.
 
@@ -56,7 +56,7 @@ You can assign functions to specific events:
 
 **Example 1: Controlling an LED based on state** This example checks the state inside a loop, similar to the first example but adding an LED.
 
-```dockerfile
+```python
 from gpiozero import MotionSensor, LED
 from time import sleep
 
@@ -73,7 +73,7 @@ while True:
 
 **Example 2: The "Clean" Event-Driven Approach** This is the recommended way to handle sensors. It uses `signal.pause()` to keep the script running while waiting for signals, rather than writing your own `while True` loop.
 
-```dockerfile
+```python
 from gpiozero import MotionSensor, LED
 from signal import pause
 
@@ -100,7 +100,7 @@ except KeyboardInterrupt:
 
 Modern Raspberry Pi OS (Bookworm and later) protects the system Python environment, making it slightly stricter to install packages via `pip`. Here are the standard methods:
 
-#### Method A: Using the Gui (thonny)
+#### Method A: Using the GUI (Thonny)
 
 If you are using the Desktop version of Raspberry Pi OS:
 
@@ -125,7 +125,7 @@ sudo apt install python3-gpiozero
 
 - **Option 2.1: Virtual Environments (Best Practice)** Create an isolated environment for your project. This prevents conflicts with system updates.
 
-    ```python
+    ```bash
     # Create the environment named 'my-env'
     python3 -m venv my-env
 
@@ -136,14 +136,14 @@ sudo apt install python3-gpiozero
     pip3 install libname
     ```
 
-- **Option 2.2: User-Only Installation** Install the library only for the current user, not the whole system. This is often allowed without breaking system packages.
+- **Option 2.2: User-Only Installation** Install the library only for the current user, not the whole system. On systems that block system-wide installs, this is blocked too, so it only works on older ones.
 
-    ```python
+    ```bash
     pip3 install --user libname
     ```
 
 - **Option 2.3: Force System Install (Risky)** You can override the protection using the break-system-packages flag. _Warning: This effectively tells the OS, "I know what I'm doing, and if the system breaks, it is my responsibility."_
 
-    ```python
+    ```bash
     pip3 install libname --break-system-packages
     ```

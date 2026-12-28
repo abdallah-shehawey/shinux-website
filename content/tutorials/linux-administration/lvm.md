@@ -1,5 +1,5 @@
 ---
-title: Logical Volume Management (lvm) Guide
+title: Logical Volume Management (LVM) Guide
 description: >-
   Logical Volume Management (LVM) provides a flexible way to manage disk space.
   It allows you to create virtual partitions that can be easily resized, even
@@ -12,7 +12,7 @@ author: abdallah-shehawey
 ---
 Logical Volume Management (LVM) provides a flexible way to manage disk space. It allows you to create virtual partitions that can be easily resized, even across multiple physical drives.
 
-## Physical Volumes (pv)
+## Physical Volumes (PV)
 
 Physical volumes are the raw building blocks (partitions or full disks) that LVM uses.
 
@@ -20,7 +20,7 @@ Physical volumes are the raw building blocks (partitions or full disks) that LVM
 
 Initialize a partition or disk for LVM use.
 
-```text
+```bash
 pvcreate /dev/nvme1n1p1
 ```
 
@@ -28,7 +28,7 @@ pvcreate /dev/nvme1n1p1
 
 Check the status and capacity of your physical volumes.
 
-```text
+```bash
 # Brief summary
 pvs
 
@@ -36,7 +36,7 @@ pvs
 pvdisplay
 ```
 
-## Volume Groups (vg)
+## Volume Groups (VG)
 
 A Volume Group is a pool of storage created by combining one or more Physical Volumes.
 
@@ -44,13 +44,13 @@ A Volume Group is a pool of storage created by combining one or more Physical Vo
 
 Combine multiple physical partitions into a single pool named `myvg`.
 
-```text
+```bash
 vgcreate myvg /dev/nvme1n1p1 /dev/nvme1n1p2
 ```
 
 ### Display Volume Groups
 
-```text
+```bash
 # Brief summary
 vgs
 
@@ -58,7 +58,7 @@ vgs
 vgdisplay
 ```
 
-## Logical Volumes (lv)
+## Logical Volumes (LV)
 
 Logical Volumes are the "virtual partitions" created from a Volume Group. You format these with a filesystem and mount them.
 
@@ -66,7 +66,7 @@ Logical Volumes are the "virtual partitions" created from a Volume Group. You fo
 
 Create a volume named `mylvm` with a size of 2GB.
 
-```text
+```bash
 # -L: size (e.g., 2G, 500M)
 # -n: name of the logical volume
 lvcreate -L 2G -n mylvm myvg
@@ -76,7 +76,7 @@ lvcreate -L 2G -n mylvm myvg
 
 Before using the volume, create a filesystem (e.g., ext4).
 
-```text
+```bash
 mkfs.ext4 /dev/myvg/mylvm
 ```
 
@@ -84,7 +84,7 @@ mkfs.ext4 /dev/myvg/mylvm
 
 Map the volume to a directory in your system.
 
-```text
+```bash
 # Check block devices
 lsblk
 
@@ -101,7 +101,7 @@ One of the main benefits of LVM is the ability to grow storage on the fly.
 
 If you run out of space in the Volume Group, initialize a new partition.
 
-```text
+```bash
 pvcreate /dev/nvme1n1p3
 ```
 
@@ -109,7 +109,7 @@ pvcreate /dev/nvme1n1p3
 
 Add the new physical volume to your existing pool.
 
-```text
+```bash
 vgextend myvg /dev/nvme1n1p3
 ```
 
@@ -117,7 +117,7 @@ vgextend myvg /dev/nvme1n1p3
 
 Increase the size of the logical volume.
 
-```text
+```bash
 # Add 2GB to the current size
 lvextend -L +2G /dev/myvg/mylvm
 ```
@@ -126,11 +126,15 @@ lvextend -L +2G /dev/myvg/mylvm
 
 The LV is now larger, but the filesystem (ext4) needs to be told to fill that new space.
 
-```text
-# Check for errors first
-e2fsck -f /dev/myvg/mylvm
+```bash
+# ext4 can grow while it is mounted: fill the new LV capacity
+resize2fs /dev/myvg/mylvm
+```
 
-# Resize to fill the new LV capacity
+If the volume is **unmounted**, check it for errors first, or `resize2fs` will ask you to:
+
+```bash
+e2fsck -f /dev/myvg/mylvm
 resize2fs /dev/myvg/mylvm
 ```
 
@@ -142,7 +146,7 @@ resize2fs /dev/myvg/mylvm
 
 You cannot safely shrink most filesystems while they are mounted.
 
-```text
+```bash
 umount /data
 ```
 
@@ -150,7 +154,7 @@ umount /data
 
 Reduce the filesystem to the target size (e.g., 2GB).
 
-```text
+```bash
 e2fsck -f /dev/myvg/mylvm
 resize2fs /dev/myvg/mylvm 2G
 ```
@@ -159,13 +163,13 @@ resize2fs /dev/myvg/mylvm 2G
 
 Now that the filesystem is small, you can reduce the LV container.
 
-```text
+```bash
 lvreduce -L 2G /dev/myvg/mylvm
 ```
 
 ### Step D: Re-mount and Verify
 
-```text
+```bash
 mount /dev/myvg/mylvm /data/
 df -h /data
 ```
@@ -174,6 +178,6 @@ df -h /data
 
 | Level             | Create     | View  | Extend     |
 | ----------------- | ---------- | ----- | ---------- |
-| **Physical (PV)** | `pvcreate` | `pvs` | N/A        |
+| **Physical (PV)** | `pvcreate` | `pvs` | `pvresize` |
 | **Group (VG)**    | `vgcreate` | `vgs` | `vgextend` |
 | **Logical (LV)**  | `lvcreate` | `lvs` | `lvextend` |

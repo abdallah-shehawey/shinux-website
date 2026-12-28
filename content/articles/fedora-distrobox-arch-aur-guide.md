@@ -112,10 +112,11 @@ yay -S google-chrome
 
 ## Installing WhatsApp from AUR (example)
 
-Search for the correct package name:
+Search for the correct package name, then install it:
 
 ```bash
-yay -S whatsapp-for-linux
+yay -Ss whatsapp
+yay -S zapzap
 ```
 
 If prompted for a clean build:
@@ -127,7 +128,7 @@ If prompted for a clean build:
 Launch the application:
 
 ```bash
-whatsapp-for-linux
+zapzap
 ```
 
 ## Export Arch apps to Fedora
@@ -135,7 +136,7 @@ whatsapp-for-linux
 To make an installed Arch application available in the Fedora menu:
 
 ```bash
-distrobox-export --app whatsapp-for-linux
+distrobox-export --app zapzap
 ```
 
 ## NVIDIA GPU usage inside the container
@@ -146,13 +147,7 @@ Ensure the NVIDIA driver works on the Fedora host:
 nvidia-smi
 ```
 
-Inside Arch, install utilities:
-
-```bash
-sudo pacman -S nvidia-utils
-```
-
-Test the GPU:
+`--nvidia` already brings the host's driver files and tools into the container, so there is no `nvidia-utils` to install in Arch. Test the GPU from inside it:
 
 ```bash
 nvidia-smi
@@ -196,13 +191,13 @@ Possible causes:
 - Interrupted container setup
 - Terminal session issue
 
-Fix:
+Fix: reboot, or log out and back in. If the container is still broken, remove it and create it again:
 
 ```bash
-podman system reset
+distrobox rm --force arch
 ```
 
-Or simply reboot / logout-login.
+`podman system reset` is the last resort. It deletes **all** of your Podman containers, images, networks and volumes, not only this one.
 
 ## Remove the container
 

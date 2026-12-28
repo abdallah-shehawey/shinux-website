@@ -1,5 +1,5 @@
 ---
-title: Rhel 9 Administration Guide
+title: RHEL 9 Administration Guide
 description: >-
   A comprehensive summary of Red Hat Enterprise Linux 9 administration topics,
   including architecture, command-line basics, file systems, user management,
@@ -74,14 +74,14 @@ The Linux operating system consists of layers:
 
 ## Basic Operations & Shortcuts
 
-### Gui vs Cli
+### GUI vs CLI
 
 - **GUI (Graphical User Interface):** User-friendly, point-and-click.
 
 - **CLI (Command Line Interface):** Powerful, scriptable, resource-efficient, and friendly for remote access.
 
 
-### Remote Access (ssh)
+### Remote Access (SSH)
 
 Remote administration is usually performed over **SSH** (Secure Shell) for encrypted connections.
 
@@ -224,7 +224,7 @@ Linux uses a single directory tree starting at `/`.
 
 ## Searching & Redirection
 
-### Pattern Matching (globbing)
+### Pattern Matching (Globbing)
 
 - `*`: Matches zero or more characters (e.g., `*.txt`).
 
@@ -235,7 +235,7 @@ Linux uses a single directory tree starting at `/`.
 - `[!abc]`: Matches any character NOT in the set.
 
 
-### Grep Command
+### grep Command
 
 Used to search text/patterns within files.
 
@@ -252,7 +252,7 @@ Used to search text/patterns within files.
 - `grep -A3` / `-B3`: Show 3 lines after/before match.
 
 
-### I/o Redirection & Pipelines
+### I/O Redirection & Pipelines
 
 - `>`: Redirect standard output to a file (overwrite).
 
@@ -302,7 +302,7 @@ Used to search text/patterns within files.
 - `usermod`: Modify existing user properties.
 
 
-### Nologin Shell
+### nologin Shell
 
 Service accounts often use `/sbin/nologin` or `/usr/sbin/nologin` as their shell to prevent interactive login access for security.
 
@@ -382,7 +382,7 @@ Logs are primarily in `/var/log` (e.g., `/var/log/messages`).
     - `less +F`: Also allows following.
 
 
-### Journalctl
+### journalctl
 
 Query the systemd journal:
 
@@ -423,7 +423,7 @@ Manage system time and timezone.
 
 RHEL family uses `yum` (or `dnf`) and `rpm` for package management.
 
-### Yum/dnf (high-level)
+### Yum/DNF (High-level)
 
 - `yum search package`: Search repositories.
 
@@ -432,15 +432,15 @@ RHEL family uses `yum` (or `dnf`) and `rpm` for package management.
 - `yum update`: Update packages.
 
 
-### Rpm (low-level)
+### RPM (Low-level)
 
 - `rpm -ivh package.rpm`: Install a local RPM file with verbose output and hash progress.
 
 
 ## References
 
-- **Red Hat Documentation:** [docs.redhat.com](https://docs.redhat.com "null")
+- **Red Hat Documentation:** [docs.redhat.com](https://docs.redhat.com)
 
-- **The Linux Documentation Project:** [tldp.org](http://tldp.org "null")
+- **The Linux Documentation Project:** [tldp.org](http://tldp.org)
 
 - **Local Help:** `/usr/share/doc`, `man` pages.

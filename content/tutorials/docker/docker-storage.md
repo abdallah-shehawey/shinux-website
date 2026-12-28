@@ -1,5 +1,5 @@
 ---
-title: 'Docker Storage & Filesystem: the Complete Reference'
+title: 'Docker Storage & Filesystem: The Complete Reference'
 description: >-
   This guide explains how Docker manages data, the internal file system
   structure, the layered architecture (with precise sizes), and how to persist
@@ -28,20 +28,20 @@ Inside this directory, you will find the following subdirectories:
 
 - `volumes`: Stores persistent data (This is where Docker volumes live).
 
-## Layered Architecture (image Building)
+## Layered Architecture (Image Building)
 
 Docker images are built using a **Layered Architecture**. Each instruction in the Dockerfile creates a new layer.
 
 ### Scenario A: Building the First Image
 
-**Command:** `docker build Dockerfile –t mmumshad/my-custom-app`
+**Command:** `docker build -t mmumshad/my-custom-app .`
 
 **The Dockerfile:**
 
 ```dockerfile
-FROM Ubuntu
-RUN apt-get update && apt-get -y install python
-RUN pip install flask flask-mysql
+FROM ubuntu
+RUN apt-get update && apt-get -y install python3-pip
+RUN pip install --break-system-packages flask flask-mysql
 COPY . /opt/source-code
 ENTRYPOINT FLASK_APP=/opt/source-code/app.py flask run
 ```
@@ -60,17 +60,17 @@ ENTRYPOINT FLASK_APP=/opt/source-code/app.py flask run
 
 **Total Size:** ~432 MB
 
-### Scenario B: Building the Second Image (optimization)
+### Scenario B: Building the Second Image (Optimization)
 
-**Command:** `docker build Dockerfile2 –t mmumshad/my-custom-app-2`
+**Command:** `docker build -f Dockerfile2 -t mmumshad/my-custom-app-2 .`
 
 **The Dockerfile2:**
 
 ```dockerfile
-FROM Ubuntu
-RUN apt-get update && apt-get -y install python
-RUN pip install flask flask-mysql
-COPY app2.py /opt/source-code     # <--- Only this changed
+FROM ubuntu
+RUN apt-get update && apt-get -y install python3-pip
+RUN pip install --break-system-packages flask flask-mysql
+COPY app2.py /opt/source-code/    # <--- Only this changed
 ENTRYPOINT FLASK_APP=/opt/source-code/app2.py flask run
 ```
 
@@ -124,13 +124,13 @@ When you run a container (`docker run`), Docker adds a new layer on top.
 
 To prevent data loss (e.g., losing your MySQL database), we must map the container's data folder to the Host.
 
-### A. Data Volumes (managed by Docker)
+### A. Data Volumes (Managed by Docker)
 
 This is the preferred way. Docker manages the storage location.
 
 **Create Volume:**
 
-```text
+```bash
 docker volume create data_volume
 ```
 
@@ -138,7 +138,7 @@ _(This creates a folder at `/var/lib/docker/volumes/data_volume`)_
 
 **Run with Volume:**
 
-```text
+```bash
 docker run -v data_volume:/var/lib/mysql mysql
 ```
 
@@ -146,13 +146,13 @@ docker run -v data_volume:/var/lib/mysql mysql
 
 - **Result:** Data is saved in `/var/lib/docker/volumes/data_volume`. Even if you delete the container, the volume remains.
 
-### B. Bind Mounts (host Directory)
+### B. Bind Mounts (Host Directory)
 
 This maps a specific folder on your host machine (e.g., your project folder) to the container.
 
 **Run Command:**
 
-```text
+```bash
 docker run -v /data/mysql:/var/lib/mysql mysql
 ```
 
@@ -160,13 +160,13 @@ docker run -v /data/mysql:/var/lib/mysql mysql
 
 - **Use Case:** Development (Editing code on your laptop and seeing changes in the container instantly).
 
-### C. the New Syntax (`--mount`)
+### C. The New Syntax (`--mount`)
 
 This is the modern, verbose way to mount volumes.
 
 **Command:**
 
-```ini
+```bash
 docker run \
   --mount type=bind,source=/data/mysql,target=/var/lib/mysql \
   mysql
@@ -182,14 +182,12 @@ Docker uses Storage Drivers to manage the layered filesystem and the Copy-On-Wri
 
 **List of Drivers:**
 
-- **Overlay2** (Current Default - Best performance)
-
-- **AUFS** (Old default for Ubuntu)
+- **Overlay2** (The one you will almost always see - Best performance)
 
 - **ZFS**
 
 - **BTRFS**
 
-- **Device Mapper**
+- **AUFS** (Old default for Ubuntu), **Overlay**, and **Device Mapper**: old drivers, removed from Docker in versions 24 and 25.
 
-- **Overlay**
+A fresh install of Docker 29 or later stores its images with `containerd` instead of these drivers, under `/var/lib/containerd`. Layers and Copy-On-Write work the same way there.

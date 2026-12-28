@@ -1,5 +1,5 @@
 ---
-title: 'Docker Images: the Ultimate Comprehensive Guide'
+title: 'Docker Images: The Ultimate Comprehensive Guide'
 description: >-
   This document is designed to be the only reference you will ever need for
   Docker Images. It covers concepts, creation, building, management, and
@@ -39,13 +39,13 @@ Think of a Docker Image as a **frozen snapshot** of an application. It contains 
 > - **Container:** The actual cake you baked. You can eat the cake, but eating it doesn't change the recipe on the paper.
 >
 
-## The `dockerfile`: Writing the Recipe
+## The `Dockerfile`: Writing the Recipe
 
 A `Dockerfile` is a text file (no extension) containing instructions. Docker reads this file top-to-bottom to build the image.
 
-### Core Instructions (the Building Blocks)
+### Core Instructions (The Building Blocks)
 
-#### `from` (the Foundation)
+#### `FROM` (The Foundation)
 
 **Command:** `FROM <image>:<tag>`
 
@@ -55,7 +55,7 @@ A `Dockerfile` is a text file (no extension) containing instructions. Docker rea
 
 - **Why specific tags?** Using `slim` or `alpine` reduces the image size significantly. Avoid using `latest` in production to prevent unexpected updates.
 
-#### `workdir` (the Navigation)
+#### `WORKDIR` (The Navigation)
 
 **Command:** `WORKDIR /path/to/dir`
 
@@ -65,7 +65,7 @@ A `Dockerfile` is a text file (no extension) containing instructions. Docker rea
 
 - **Importance:** It keeps your file system organized. It's better than running `RUN cd /app`.
 
-#### `copy` vs `add` (getting Files In)
+#### `COPY` vs `ADD` (Getting Files In)
 
 1. **`COPY <src> <dest>`**
 
@@ -85,7 +85,7 @@ A `Dockerfile` is a text file (no extension) containing instructions. Docker rea
 
     - **Recommendation:** Use only if you specifically need these features.
 
-#### `run` (the Builder)
+#### `RUN` (The Builder)
 
 **Command:** `RUN <linux_command>`
 
@@ -97,7 +97,7 @@ A `Dockerfile` is a text file (no extension) containing instructions. Docker rea
 
 - **Note:** Each `RUN` command creates a permanent layer in the image.
 
-#### `env` (the Configuration)
+#### `ENV` (The Configuration)
 
 **Command:** `ENV KEY=VALUE`
 
@@ -105,7 +105,7 @@ A `Dockerfile` is a text file (no extension) containing instructions. Docker rea
 
 - **Example:** `ENV APP_ENV=production`
 
-#### `expose` (the Documentation)
+#### `EXPOSE` (The Documentation)
 
 **Command:** `EXPOSE <port>`
 
@@ -113,7 +113,7 @@ A `Dockerfile` is a text file (no extension) containing instructions. Docker rea
 
 - **Important:** It does **NOT** publish the port. You still need `-p` when running `docker run`.
 
-#### `user` (the Security)
+#### `USER` (The Security)
 
 **Command:** `USER <username>`
 
@@ -121,11 +121,11 @@ A `Dockerfile` is a text file (no extension) containing instructions. Docker rea
 
 - **Example:** `USER appuser`
 
-## `cmd` vs `entrypoint` (the Startup Logic)
+## `CMD` vs `ENTRYPOINT` (The Startup Logic)
 
 Both tell the container what to do when it starts. The difference is how they handle arguments.
 
-### `cmd` (the Default)
+### `CMD` (The Default)
 
 - **Purpose:** Provides defaults.
 
@@ -137,7 +137,7 @@ Both tell the container what to do when it starts. The difference is how they ha
 
   - `docker run myapp echo hello` -> Runs `echo hello` (Ignores Python).
 
-### `entrypoint` (the Executable)
+### `ENTRYPOINT` (The Executable)
 
 - **Purpose:** Makes the container run like a binary executable.
 
@@ -147,7 +147,7 @@ Both tell the container what to do when it starts. The difference is how they ha
 
   - `docker run myapp Hello` -> Runs `echo Hello`.
 
-### The Best Practice (combine Them)
+### The Best Practice (Combine Them)
 
 ```dockerfile
 ENTRYPOINT ["python", "app.py"]
@@ -158,13 +158,13 @@ CMD ["--help"]
 
 - If you run `docker run myapp --version`, it executes: `python app.py --version`.
 
-## Building Images: `docker Build`
+## Building Images: `docker build`
 
 The command that turns your Dockerfile into an image.
 
 **Command:**
 
-```text
+```bash
 docker build -t myapp:v1 .
 ```
 
@@ -172,7 +172,7 @@ docker build -t myapp:v1 .
 
 | Argument      | Full Name | Explanation                                                                                        | Is it Important? |
 | ------------- | --------- | -------------------------------------------------------------------------------------------------- | ---------------- |
-| `-t`          | `--tag`   | Names the image (`name:tag`). If skipped, you get a random ID.                                     | **Critical**     |
+| `-t`          | `--tag`   | Names the image (`name:tag`). If skipped, the image has only an ID and no name.                                     | **Critical**     |
 | `.`           | Context   | Tells Docker where to find files for `COPY`. It means "Current Directory".                         | **Critical**     |
 | `-f`          | `--file`  | Points to a specific Dockerfile name (e.g., `-f Dockerfile.dev`).                                  | Useful           |
 | `--no-cache`  |           | Forces Docker to rebuild all layers from scratch. Useful if `apt-get update` is stuck on old data. | Advanced         |
@@ -198,13 +198,13 @@ docker build -t myapp:v1 .
 
   - _Warning:_ Don't use `-f` unless you are sure.
 
-### Cleaning Up (pruning)
+### Cleaning Up (Pruning)
 
 Over time, your disk fills up with "Dangling Images" (Images with no name `<none>:<none>`). **Command:** `docker image prune`
 
 - **Action:** Deletes only dangling images.
 
-- **Argument:** `-a` (All): Deletes **ALL** images not currently used by any running container. (Powerful cleanup).
+- **Argument:** `-a` (All): Deletes **ALL** images that no container uses, running or stopped. (Powerful cleanup).
 
 ### Inspecting Image Details
 
@@ -222,9 +222,9 @@ Over time, your disk fills up with "Dangling Images" (Images with no name `<none
 
 - **Why use it?** To find out which command (`RUN`, `COPY`) made the image size so big.
 
-## Image Distribution (sharing)
+## Image Distribution (Sharing)
 
-### Method A: Docker Hub (online Registry)
+### Method A: Docker Hub (Online Registry)
 
 1. **Login:**
 
@@ -244,7 +244,7 @@ Over time, your disk fills up with "Dangling Images" (Images with no name `<none
     docker push username/myapp:v1
     ```
 
-### Method B: Offline Transfer (tarball)
+### Method B: Offline Transfer (Tarball)
 
 This is crucial for "Air-gapped" systems (servers with no internet).
 
@@ -276,7 +276,7 @@ Docker images are built like a sandwich. Each instruction (`RUN`, `COPY`) adds a
 
 - **The Container Layer:** When you run a container, Docker adds a thin "Read/Write" layer on top.
 
-### Docker Build Cache (the Speed Secret)
+### Docker Build Cache (The Speed Secret)
 
 Docker remembers the result of every line in your Dockerfile.
 
@@ -290,18 +290,18 @@ Docker remembers the result of every line in your Dockerfile.
 
 ```dockerfile
 COPY . .              # <--- Source code changes often
-RUN pip install flask # <--- This will re-run every time code changes! (Slow)
+RUN pip install -r requirements.txt # <--- This will re-run every time code changes! (Slow)
 ```
 
 **Good Example:**
 
 ```dockerfile
 COPY requirements.txt .
-RUN pip install flask # <--- Cached! Won't run unless requirements change.
+RUN pip install -r requirements.txt # <--- Cached! Won't run unless requirements change.
 COPY . .              # <--- Only this runs when code changes. (Fast)
 ```
 
-## Full Real-world Example (line-by-line Explanation)
+## Full Real-world Example (Line-by-line Explanation)
 
 Let's imagine we are building a Python Web App using Flask.
 
@@ -309,7 +309,7 @@ Let's imagine we are building a Python Web App using Flask.
 
 This is the simple program we want to run.
 
-```ini
+```python
 # app.py
 from flask import Flask
 app = Flask(__name__)
@@ -322,11 +322,17 @@ if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
 ```
 
+Next to it, a file named `requirements.txt` lists the libraries the app needs. Here it has a single line:
+
+```text
+flask
+```
+
 ### The Dockerfile
 
 This is the recipe we write to containerize the app above.
 
-```text
+```dockerfile
 # 1. Base Image
 FROM python:3.9-slim
 
@@ -335,7 +341,7 @@ WORKDIR /app
 
 # 3. Dependencies
 COPY requirements.txt .
-RUN pip install flask
+RUN pip install -r requirements.txt
 
 # 4. Source Code
 COPY . .
@@ -347,7 +353,7 @@ EXPOSE 5000
 CMD ["python", "app.py"]
 ```
 
-### Explanation of the Code (what Each Line Does)
+### Explanation of the Code (What Each Line Does)
 
 1. **`FROM python:3.9-slim`**:
 
@@ -365,11 +371,11 @@ CMD ["python", "app.py"]
 
     - **What it does:** Copies only the requirements file from your computer to the `/app` folder inside the image.
 
-    - **Why?** We copy this _before_ the rest of the code to use Docker Caching (as explained in Section 7).
+    - **Why?** We copy this _before_ the rest of the code to use Docker Caching (see [Docker Build Cache](#docker-build-cache-the-speed-secret)).
 
-4. **`RUN pip install flask`**:
+4. **`RUN pip install -r requirements.txt`**:
 
-    - **What it does:** Runs the command to download the Flask library from the internet _inside_ the image.
+    - **What it does:** Downloads every library listed in `requirements.txt` (here, only Flask) from the internet and installs it _inside_ the image.
 
     - **Result:** The image now has Python AND Flask installed.
 

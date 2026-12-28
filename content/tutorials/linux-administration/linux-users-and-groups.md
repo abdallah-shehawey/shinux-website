@@ -1,9 +1,9 @@
 ---
-title: Linux Users & Groups Deep Administration Guide
+title: 'Linux Users & Groups: Deep Administration Guide'
 description: >-
-  A production-grade, systems-level guide to Linux users, groups, and identity
-  management. This document does not repeat basic commands only—it explains how
-  Linux models identities internally, how…
+  How Linux models users, groups, and identity internally: how permissions are
+  enforced, how to design a group strategy, and how it all ties into security
+  and filesystems.
 order: 8
 tags:
   - linux
@@ -47,7 +47,7 @@ Everything in Linux runs **as a user**, even system services.
 
 Example:
 
-```text
+```bash
 id
 ```
 
@@ -93,9 +93,9 @@ Linux users & groups control **authorization**, not authentication mechanisms.
 
 ---
 
-## User Management (deep Dive)
+## User Management (Deep Dive)
 
-### Creating Users (low-level)
+### Creating Users (Low-level)
 
 ```bash
 sudo useradd -m -s /bin/bash alice
@@ -146,7 +146,7 @@ find / -uid 1001
 
 ---
 
-## Group Management (deep Dive)
+## Group Management (Deep Dive)
 
 ### Creating Groups
 
@@ -165,7 +165,7 @@ Groups enable **permission abstraction**.
 
 ---
 
-## Primary vs Supplementary Groups (deep Truth)
+## Primary vs Supplementary Groups (Deep Truth)
 
 ### Primary Group
 
@@ -189,7 +189,7 @@ Changing behavior with `setgid`.
 
 ---
 
-## Useradd vs Adduser (truth Table)
+## useradd vs adduser (Truth Table)
 
 |Aspect|useradd|adduser|
 |---|---|---|
@@ -200,9 +200,11 @@ Changing behavior with `setgid`.
 
 Admins prefer **useradd in scripts**, **adduser on desktops**.
 
+> The friendly `adduser` exists on Debian and Ubuntu. On Fedora and RHEL, `adduser` is only a link to `useradd`.
+
 ---
 
-## Group-based Access Control (patterns)
+## Group-based Access Control (Patterns)
 
 ### Pattern 1: Project Group
 
@@ -250,11 +252,11 @@ ls -l file
 
 ---
 
-## Setgid, Umask & Collaboration
+## setgid, umask & Collaboration
 
-### Setgid Directory
+### setgid Directory
 
-```text
+```bash
 chmod g+s /shared
 ```
 
@@ -263,9 +265,9 @@ Effect:
 - New files inherit group
 
 
-### Umask
+### umask
 
-```text
+```bash
 umask 002
 ```
 
@@ -277,7 +279,7 @@ Ensures group write access.
 
 ### Shared Development Folder
 
-```text
+```bash
 groupadd dev
 chown :dev /project
 chmod 2775 /project
@@ -291,16 +293,16 @@ Prevents permission conflicts.
 
 Key commands:
 
-```text
+```bash
 id user
 groups user
-getent passwd
-group user
+getent passwd user
+getent group developers
 ```
 
 Find access failures:
 
-```text
+```bash
 namei -l path
 ```
 
@@ -338,13 +340,13 @@ Local users become **identity clients**.
 
 Beginner:
 
-```text
+```bash
 id
 ```
 
 Intermediate:
 
-```text
+```bash
 mkdir /shared
 chmod 2770 /shared
 ```
@@ -352,7 +354,7 @@ chmod 2770 /shared
 Advanced:
 
 ```bash
-find / -gid dev
+find / -group dev
 ```
 
 ---

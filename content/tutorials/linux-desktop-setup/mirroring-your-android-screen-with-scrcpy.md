@@ -1,5 +1,5 @@
 ---
-title: Mirroring Your Android Screen with Scrcpy
+title: Mirroring Your Android Screen with scrcpy
 description: >-
   scrcpy displays and controls an Android phone from a Linux PC, over either USB
   or Wi-Fi, with low latency and no root required — a solid open-source
@@ -41,10 +41,10 @@ ln -sf ~/.local/scrcpy-linux-x86_64-v$v/scrcpy ~/.local/bin/scrcpy
 To build from source on Debian/Ubuntu, the dependencies are:
 
 ```bash
-sudo apt install ffmpeg libsdl2-2.0-0 adb wget \
-                 gcc git pkg-config meson ninja-build libsdl2-dev \
+sudo apt install ffmpeg libsdl3-0 libusb-1.0-0 adb wget va-driver-all \
+                 gcc git pkg-config meson ninja-build libsdl3-dev \
                  libavcodec-dev libavdevice-dev libavformat-dev libavutil-dev \
-                 libswresample-dev libusb-1.0-0 libusb-1.0-0-dev
+                 libswresample-dev libusb-1.0-0-dev libv4l-dev libdrm-dev
 ```
 
 ## Phone Setup
@@ -53,23 +53,23 @@ sudo apt install ffmpeg libsdl2-2.0-0 adb wget \
 
 **Enable debugging:** Settings → Developer options → turn on both USB debugging and Wireless debugging (Android 11+).
 
-## Method 1 Usb (most Stable)
+## Method 1: USB (Most Stable)
 
 Connect the phone, accept the debugging prompt it shows, then:
 
-```text
+```bash
 scrcpy
 ```
 
 The phone screen appears immediately.
 
-## Method 2 Wi-fi
+## Method 2: Wi-Fi
 
 Both phone and PC must be on the same Wi-Fi network.
 
 **Option A — legacy TCP/IP** (doesn't work on every phone):
 
-```text
+```bash
 adb tcpip 5555
 adb connect <IP_ADDRESS>:5555
 adb devices          # verify
@@ -82,7 +82,7 @@ On the phone: Settings → Developer options → Wireless debugging → on, then
 
 On the PC:
 
-```text
+```bash
 adb pair <IP_ADDRESS>:<PAIR_PORT>   # enter the pairing code when prompted
 adb connect <IP_ADDRESS>:<CONNECT_PORT>
 adb devices                          # verify
@@ -93,20 +93,20 @@ Fully wireless, stable, no cable needed once paired.
 
 ## Verifying the Connection
 
-```text
+```bash
 adb devices
 ```
 
-```html
+```text
 <IP_ADDRESS>:<PORT>    device
 ```
 
-## Useful Scrcpy Options
+## Useful scrcpy Options
 
-```ini
-scrcpy --camera-facing=front   # use the front camera instead of mirroring the screen
-scrcpy -e --bit-rate=4M        # limit bitrate — helps on a weaker Wi-Fi link
-scrcpy --max-fps=30            # cap the frame rate
+```bash
+scrcpy --video-source=camera --camera-facing=front   # show the front camera instead of the screen (Android 12+)
+scrcpy -e --video-bit-rate=4M                        # limit bitrate — helps on a weaker Wi-Fi link
+scrcpy --max-fps=30                                  # cap the frame rate
 ```
 
 > **Notes:**

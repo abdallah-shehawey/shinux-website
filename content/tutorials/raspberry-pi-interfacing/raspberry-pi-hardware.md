@@ -1,9 +1,9 @@
 ---
-title: Raspberry Pi Hardware & Materials Guide (generic)
+title: Raspberry Pi Hardware & Materials Guide (Generic)
 description: >-
-  Welcome to the Raspberry Pi Hardware & Materials Guide! This document provides
-  a clear, generic, beginner‑friendly list of everything you need to work with
-  any Raspberry Pi board—whether for…
+  A clear, beginner-friendly list of everything you need to work with any
+  Raspberry Pi board, whether for learning, hobby projects, education, or
+  experimentation.
 order: 1
 tags:
   - embedded linux
@@ -28,7 +28,7 @@ Several Raspberry Pi models are available. All are capable of running Linux dist
 
 - **Raspberry Pi 5**
 
-    - Available with **4GB** or **8GB RAM**.
+    - Sold with different amounts of RAM. **4GB** or **8GB** is plenty for these projects.
 
     - Best performance; suitable for future upgrades.
 
@@ -71,17 +71,17 @@ Stable power is essential. Unstable voltage causes SD card corruption, random re
 
 ---
 
-## Micro Sd Card Specifications
+## Micro SD Card Specifications
 
 Your SD card acts as your operating system drive, so speed matters.
 
-### Recommended Sd Card Specs
+### Recommended SD Card Specs
 
 - **Class:** Class **10** or higher
 
 - **Speed:** UHS‑I **U3** recommended
 
-- **Capacity:** 16GB or 32GB (64GB+ also works but requires formatting)
+- **Capacity:** 32GB or more for Raspberry Pi OS with the desktop, 8GB or more for the Lite version
 
 
 > A slow card leads to slow booting, laggy OS performance, and corrupted files.
@@ -105,7 +105,7 @@ These are required for basic GPIO projects and hands‑on electronics.
     - Female‑to‑Female
 
 
-### Resistors & Leds
+### Resistors & LEDs
 
 - **Resistors:**
 
@@ -131,7 +131,7 @@ These are required for basic GPIO projects and hands‑on electronics.
 
 These expand what your Raspberry Pi can do.
 
-### Pir Motion Sensor
+### PIR Motion Sensor
 
 - Recommended Model: **HC‑SR501**
 
@@ -175,9 +175,9 @@ Useful for photography, video streaming, object detection, and computer vision.
 
 ### Special Note for Raspberry Pi 5
 
-If using older camera modules:
+The camera connectors on the Pi 5 are smaller than the one on the camera modules, including the V3:
 
-- You may need a **15‑pin (1mm) to 22‑pin (0.5mm)** adapter cable.
+- You need a **15‑pin (1mm) to 22‑pin (0.5mm)** camera cable, called "Standard to Mini" in the official store.
 
 
 ---
@@ -197,7 +197,7 @@ These are not required but highly recommended for a smoother experience.
 
 ### Display & Input
 
-- HDMI cable (micro‑HDMI for Pi 4, full‑size for Pi 5)
+- HDMI cable (micro‑HDMI for Pi 4 and Pi 5, full‑size for Pi 3 and older, mini‑HDMI for Pi Zero)
 
 - USB keyboard & mouse
 

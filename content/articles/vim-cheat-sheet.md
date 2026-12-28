@@ -208,7 +208,8 @@ Special registers: `0` last yank, `"` unnamed (last delete/yank), `%` current fi
 | `2yy`      | Yank 2 lines                                       |
 | `yw`       | Yank to start of next word                          |
 | `yiw`      | Yank word under cursor                              |
-| `y$` / `Y` | Yank to end of line                                 |
+| `y$`       | Yank to end of line                                |
+| `Y`        | Yank the whole line (in Neovim: to end of line)    |
 | `p`        | Paste after cursor                                 |
 | `P`        | Paste before cursor                                |
 | `dd`       | Delete (cut) a line                                |

@@ -1,9 +1,9 @@
 ---
 title: 'The Ultimate Guide to Git LFS 🚀'
 description: >-
-  Welcome to the Git LFS guide! If you already know the basics of Git and GitHub,
-  you are fully ready to learn this tool. This file is designed to be your permanent,
-  comprehensive reference for understanding and managing large files in your repositories.
+  Git LFS (Large File Storage): a complete reference for understanding and
+  managing large files in your repositories, once you know the basics of Git
+  and GitHub.
 order: 7
 tags:
   - git
@@ -29,13 +29,13 @@ Standard `Git` is perfectly designed for handling "code" (text files), as it tra
 
 Git becomes extremely slow, and the repository size balloons terrifyingly with every commit. This happens because Git saves a full copy of the binary file every time it is modified.
 
-**💡 The Solution: Git LFS** Git LFS solves this problem cleverly. Instead of storing the massive file itself inside the Git repository, LFS stores a tiny **"Pointer File"** (just a few bytes) containing metadata about the original file. The actual large file is uploaded to a specialized LFS server. When anyone clones, checks out, or pulls the repository, LFS automatically reads this "pointer" and downloads the real file from the server in the background.
+**💡 The Solution: Git LFS** Git LFS solves this problem cleverly. Instead of storing the massive file itself inside the Git repository, LFS stores a tiny **"Pointer File"** (three lines of text) containing metadata about the original file. The actual large file is uploaded to a specialized LFS server. When anyone clones, checks out, or pulls the repository, LFS automatically reads this "pointer" and downloads the real file from the server in the background.
 
 ## 💻 How to Install Git LFS
 
 Before using it, you need to install the Git LFS extension on your computer.
 
-- **Windows:** Download the installer from the [Git LFS website](https://git-lfs.github.com/) or install via winget: `winget install GitHub.GitLFS`
+- **Windows:** Download the installer from the [Git LFS website](https://git-lfs.com/) or install via winget: `winget install GitHub.GitLFS`
 - **macOS:** Use Homebrew: `brew install git-lfs`
 - **Linux (Ubuntu/Debian):** `sudo apt-get install git-lfs`
 

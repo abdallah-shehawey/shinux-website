@@ -1,9 +1,9 @@
 ---
-title: Su Command in Linux Complete Guide with Environment Variables
+title: 'The su Command in Linux: Complete Guide with Environment Variables'
 description: >-
-  The su (substitute user / switch user) command is one of the oldest and most
-  fundamental privilege-switching tools in Unix and Linux systems. It allows one
-  user to temporarily become another user —…
+  su is one of the oldest privilege-switching tools in Unix and Linux. How it
+  works, what the dash in su - does to your environment, and how it compares
+  with sudo.
 order: 11
 tags:
   - linux
@@ -27,7 +27,7 @@ Environment variables are **key–value pairs** inherited by child processes fro
 |Variable|Purpose|Example|
 |---|---|---|
 |`USER`|Current username|`abdallah`|
-|`UID`|Numeric user ID|`1000`|
+|`UID`|Numeric user ID (set by the shell, not exported)|`1000`|
 |`HOME`|User home directory|`/home/abdallah`|
 |`PATH`|Executable search path|`/usr/bin:/bin`|
 |`SHELL`|Default login shell|`/bin/bash`|
@@ -35,7 +35,7 @@ Environment variables are **key–value pairs** inherited by child processes fro
 
 ### Viewing Environment Variables
 
-```text
+```bash
 printenv
 env
 
@@ -51,13 +51,13 @@ echo $PATH
 
 The `su` command starts a shell as another user after successful authentication. By default, it switches to **root**:
 
-```text
+```bash
 su
 ```
 
 But it can switch to any user:
 
-```text
+```bash
 su alice
 ```
 
@@ -65,9 +65,9 @@ su alice
 
 ---
 
-## Su Command Syntax
+## su Command Syntax
 
-```text
+```bash
 su [OPTIONS] [USERNAME]
 ```
 
@@ -82,25 +82,27 @@ su [OPTIONS] [USERNAME]
 
 ---
 
-## `su` vs `su -` (critical Difference)
+## `su` vs `su -` (Critical Difference)
 
-### `su` (no Dash)
+### `su` (No Dash)
 
-- Keeps **current environment**
+- Keeps most of the **current environment**, including `PATH`
 
-- Does NOT reset `HOME`, `PATH`, `USER`
+- Changes only `HOME` and `SHELL`, plus `USER` and `LOGNAME` when the target is not `root`
 
 - Working directory remains the same
 
 
 Example:
 
-```text
+```bash
 su ali
-echo $HOME   # still original user's home
+echo $HOME   # /home/ali
+echo $PATH   # still the original user's PATH
+pwd          # still the same directory
 ```
 
-### `su -` (login Shell)
+### `su -` (Login Shell)
 
 - Resets environment
 
@@ -111,7 +113,7 @@ echo $HOME   # still original user's home
 
 Example:
 
-```text
+```bash
 su - ali
 echo $HOME   # /home/ali
 ```
@@ -122,27 +124,30 @@ echo $HOME   # /home/ali
 
 ## Environment Variable Behavior Demo
 
-### Before Su
+### Before su
 
-```text
+```bash
 echo $USER
 echo $HOME
 echo $PATH
 ```
 
-### Using Su
+### Using su
 
-```text
+```bash
 su ali
-echo $USER   # still original user
+echo $USER   # ali
+echo $PATH   # unchanged
 exit
 ```
 
-### Using Su -
+### Using su -
 
-```text
+```bash
 su - ali
 echo $USER   # ali
+echo $PATH   # rebuilt for ali
+pwd          # /home/ali
 exit
 ```
 
@@ -150,7 +155,7 @@ exit
 
 ## Running Single Commands
 
-```text
+```bash
 su - root -c "apt update"
 ```
 
@@ -158,13 +163,13 @@ Useful for scripts and auditing.
 
 ---
 
-## Su vs Sudo
+## su vs sudo
 
 |Feature|su|sudo|
 |---|---|---|
 |Needs root password|✅|❌|
 |Command-level control|❌|✅|
-|Logging|❌|✅|
+|Logs every command|❌|✅|
 |Safer|❌|✅|
 
 ✅ Modern systems prefer `sudo`.

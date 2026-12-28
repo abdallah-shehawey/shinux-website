@@ -1,9 +1,9 @@
 ---
-title: Wildcards & Globbing in Linux Deep Cli Guide
+title: 'Wildcards & Globbing in Linux: A Deep CLI Guide'
 description: >-
-  A deep, practical, and system-level guide to understanding wildcards
-  (globbing) in the Linux Command Line Interface. This guide goes far beyond
-  basic usage to explain how globbing really works, how…
+  Wildcards (globbing) on the Linux command line, far beyond the basics: how
+  globbing really works, how shells differ, its pitfalls and performance, and
+  professional workflows.
 order: 7
 tags:
   - linux
@@ -34,7 +34,7 @@ shell expands *.txt → file1.txt file2.txt
 ls file1.txt file2.txt
 ```
 
-> ⚠ Commands never see wildcards — they only receive expanded filenames.
+> ⚠ Commands do not expand wildcards — they receive the expanded filenames. If nothing matches, Bash passes the pattern as it is.
 
 ---
 
@@ -51,12 +51,12 @@ Example confusion:
 
 ```bash
 ls .*txt      # glob
-ls | grep .*txt  # regex
+ls | grep '.*txt'  # regex
 ```
 
 ---
 
-## Expansion Order (very Important)
+## Expansion Order (Very Important)
 
 Shell expansion happens in a defined order:
 
@@ -66,18 +66,20 @@ Shell expansion happens in a defined order:
 
 3. Parameter expansion `$VAR`
 
-4. Command substitution `$( )`
+4. Command substitution `$( )` and arithmetic `$(( ))`
 
-5. **Pathname expansion (globbing)**
+5. Word splitting
 
-6. Quote removal
+6. **Pathname expansion (globbing)**
+
+7. Quote removal
 
 
 This affects correctness and safety.
 
 ---
 
-## Types of Wildcards (deep Dive)
+## Types of Wildcards (Deep Dive)
 
 ### Asterisk `*`
 
@@ -119,11 +121,11 @@ file[!0-9].txt   # NOT digits
 
 ---
 
-## Brace Expansion `{}` (not a Wildcard!)
+## Brace Expansion `{}` (Not a Wildcard!)
 
 Brace expansion generates strings **before globbing**.
 
-```text
+```bash
 echo file{1,2,3}.txt
 ```
 
@@ -135,7 +137,7 @@ file1.txt file2.txt file3.txt
 
 Ranges:
 
-```text
+```bash
 echo {a..d}
 echo {01..10}
 ```
@@ -146,7 +148,7 @@ echo {01..10}
 
 Enable extended globbing:
 
-```text
+```bash
 shopt -s extglob
 ```
 
@@ -157,7 +159,7 @@ Patterns:
 *@(jpg|png)
 ```
 
-Requires Bash or Zsh.
+`shopt` is Bash. In Zsh, run `setopt ksh_glob` to use the same patterns.
 
 ---
 
@@ -167,7 +169,7 @@ Requires Bash or Zsh.
 
 - `.*` ✅ matches dotfiles
 
-- `.*` ⚠ also matches `.` and `..`
+- `.*` ⚠ also matches `.` and `..` before Bash 5.2
 
 
 Safe pattern:
@@ -182,7 +184,7 @@ ls .[^.]*
 
 Enable:
 
-```text
+```bash
 shopt -s globstar
 ```
 
@@ -202,7 +204,7 @@ find . -name "*.c"
 
 ## Wildcards with Common Commands
 
-```text
+```bash
 cp *.txt /backup/
 rm report[0-9].txt
 mv *.log old_logs/
@@ -211,7 +213,7 @@ chmod +x *.sh
 
 Always test first:
 
-```text
+```bash
 echo rm *.log
 ```
 
@@ -221,7 +223,7 @@ echo rm *.log
 
 |Use Case|Wildcards|find|
 |---|---|---|
-|Recursive|❌|✅|
+|Recursive|Only with `**`|✅|
 |Size/time filters|❌|✅|
 |Performance (small dirs)|✅|❌|
 
@@ -236,43 +238,43 @@ Best practice:
 
 ## Quoting & Escaping
 
-### Disable Expansion Completely:
+### Disable Expansion Completely
 
-```text
+```bash
 echo "*.txt"
 ```
 
-### Escape a Single Wildcard:
+### Escape a Single Wildcard
 
-```text
+```bash
 echo \*.txt
 ```
 
 Why important:
 
-```text
+```bash
 rm "$file"
 ```
 
 ---
 
-## Safety Techniques (very Important)
+## Safety Techniques (Very Important)
 
-### Dry Run Everything:
+### Dry Run Everything
 
-```text
+```bash
 echo rm *.log
 ```
 
-### Fail on No Matches:
+### Fail on No Matches
 
-```text
+```bash
 shopt -s failglob
 ```
 
-### Prevent Dangerous Deletes:
+### Prevent Dangerous Deletes
 
-```text
+```bash
 rm -- -file.txt
 ```
 
@@ -289,7 +291,7 @@ rm -- -file.txt
 
 Shell limits:
 
-```text
+```bash
 getconf ARG_MAX
 ```
 
@@ -308,22 +310,24 @@ getconf ARG_MAX
 
 ## Real-world Use Cases
 
-### Cleanup Logs:
+### Cleanup Logs
 
-```text
+```bash
 rm /var/log/*.{1,old}
 ```
 
-### Project Setup:
+### Project Setup
 
-```text
+```bash
 mkdir -p app/{src,bin,docs,tests}
 ```
 
-### Batch Rename Preview:
+### Batch Rename Preview
 
-```text
-echo mv *.jpeg *.jpg
+```bash
+for f in *.jpeg; do
+    echo mv -- "$f" "${f%.jpeg}.jpg"
+done
 ```
 
 ---
@@ -355,7 +359,7 @@ Advanced:
 
 ```bash
 shopt -s globstar extglob
-ls **/*.!(*.tmp)
+ls -d **/!(*.tmp)
 ```
 
 ---

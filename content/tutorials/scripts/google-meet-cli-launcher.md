@@ -71,7 +71,9 @@ if [ "$1" = "--delete" ]; then
         exit 1
     fi
 
-    grep -v "^$name " "$file" > "$file.tmp" && mv "$file.tmp" "$file"
+    # grep exits with 1 when no line is left, so mv must not depend on it
+    grep -v "^$name " "$file" > "$file.tmp"
+    mv "$file.tmp" "$file"
 
     echo "Deleted: $name"
     exit 0

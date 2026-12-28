@@ -1,5 +1,5 @@
 ---
-title: Ubuntu Package Management Apt Complete Guide
+title: 'Ubuntu Package Management: Complete APT Guide'
 description: >-
   Package management is the heart of Linux system maintenance. Ubuntu uses APT
   (Advanced Package Tool) to install, upgrade, remove, and manage software.
@@ -33,7 +33,7 @@ Sources stored in:
 
 ```text
 /etc/apt/sources.list
-/etc/apt/sources.list.d/
+/etc/apt/sources.list.d/   # Ubuntu 24.04 and later: ubuntu.sources is here
 ```
 
 Repository components:
@@ -103,14 +103,14 @@ sudo apt clean
 
 ## Searching Packages
 
-```text
+```bash
 apt search nginx
 apt show nginx
 ```
 
 ---
 
-## Dpkg vs Apt
+## dpkg vs APT
 
 |Tool|Scope|
 |---|---|
@@ -122,7 +122,8 @@ apt show nginx
 ## Holding Packages
 
 ```bash
-sudo apt-mark hold linux-image
+sudo apt-mark hold linux-image-generic     # Stop upgrading it
+sudo apt-mark unhold linux-image-generic   # Allow upgrades again
 ```
 
 ---

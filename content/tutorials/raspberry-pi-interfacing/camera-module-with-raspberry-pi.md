@@ -17,7 +17,7 @@ This guide explains how to interface with the Raspberry Pi Camera Module using t
 Ensure your camera module is correctly connected to the Raspberry Pi's CSI port and that your system is up to date.
 
 ---
-## Method 1: Using the Terminal (cli)
+## Method 1: Using the Terminal (CLI)
 
 The modern Raspberry Pi OS uses the `rpicam-apps` suite (formerly `libcamera`).
 
@@ -25,24 +25,24 @@ The modern Raspberry Pi OS uses the `rpicam-apps` suite (formerly `libcamera`).
 
 To simply open the camera and see a live preview on your monitor:
 
-```text
+```bash
 rpicam-still
 ```
 
 ### Preview with Specific Duration
 
-By default, the preview might close quickly or stay open depending on settings. To keep the preview open for a specific amount of time, use the `-t` flag followed by time in **milliseconds**.
+By default, the preview closes after 5 seconds. To keep it open for a specific amount of time, use the `-t` flag followed by the time in **milliseconds**. With `-t 0` it stays open until you press `Ctrl+C`.
 
-```text
-# Open camera for 5 seconds (5000 ms)
-rpicam-still -t 5000
+```bash
+# Open camera for 10 seconds (10000 ms)
+rpicam-still -t 10000
 ```
 
 ### Capturing an Image
 
 To save an image to a specific file, use the `-o` (output) flag.
 
-```text
+```bash
 rpicam-still -o path-to-pic.jpg
 ```
 
@@ -50,7 +50,7 @@ rpicam-still -o path-to-pic.jpg
 
 High-resolution images take up a lot of storage space. You can resize the image using `--width` and `--height`. Check the terminal logs when running the camera to see supported resolutions.
 
-```text
+```bash
 # Example: Resize to 1640x1232
 rpicam-still -o path-to-pic.jpg --width 1640 --height 1232
 ```
@@ -64,7 +64,7 @@ If your camera is mounted upside down or facing backwards, you can rotate the im
 - `--hflip`: Horizontal flip
 
 
-```text
+```bash
 rpicam-still -o path-to-pic.jpg --width 1640 --height 1232 --vflip --hflip
 ```
 
@@ -72,9 +72,12 @@ rpicam-still -o path-to-pic.jpg --width 1640 --height 1232 --vflip --hflip
 
 To record a video, use the `rpicam-vid` command. The `-t` flag here determines the length of the recording.
 
-```text
-# Record a 10-second video (10000 ms)
+```bash
+# Record a 10-second video (10000 ms) on a Raspberry Pi 5
 rpicam-vid -t 10000 -o path-to-vid.mp4
+
+# On a Raspberry Pi 4 or older, an MP4 file needs the libav codec
+rpicam-vid -t 10000 --codec libav -o path-to-vid.mp4
 ```
 
 ---
@@ -95,7 +98,7 @@ sudo apt install python3-picamzero
 
 Create a new file to write your code:
 
-```text
+```bash
 nvim camera.py
 ```
 
@@ -103,7 +106,7 @@ nvim camera.py
 
 Here is a complete script to configure the camera and take a picture.
 
-```bash
+```python
 from picamzero import Camera
 from time import sleep
 
@@ -123,7 +126,6 @@ camera.flip_camera(hflip=True, vflip=True)
 sleep(2)
 
 # Capture the image
-# You can add a `delay` parameter inside take_photo if needed
 camera.take_photo("image.jpg")
 
 print("Photo taken successfully.")
@@ -133,15 +135,15 @@ print("Photo taken successfully.")
 
 Below is the code to record a video segment.
 
-```dockerfile
+```python
 from picamzero import Camera
 from time import sleep
 
 # Initialize the camera
 camera = Camera()
 
-# Set resolution and orientation
-camera.still_size = (1640, 1232)
+# Set the video resolution (1920x1080 at most) and orientation
+camera.video_size = (1280, 720)
 camera.flip_camera(hflip=True, vflip=True)
 
 # Warm up the sensor
@@ -156,7 +158,7 @@ camera.record_video("my_video.mp4", duration=5)
 print("Video saved successfully.")
 ```
 
-### Script: Continuous Capture (data Collection)
+### Script: Continuous Capture (Data Collection)
 
 This method is ideal for collecting datasets for Deep Learning or Machine Learning. It allows you to run code _between_ every picture (e.g., image processing or sensor readings).
 
@@ -164,7 +166,7 @@ This method is ideal for collecting datasets for Deep Learning or Machine Learni
 
 This script creates a folder and continuously takes photos until you stop it (Ctrl+C).
 
-```dockerfile
+```python
 from picamzero import Camera
 import os
 from time import sleep
@@ -215,8 +217,8 @@ finally:
 
 Use this only if you just need to dump images quickly without logic in between.
 
-```ini
+```python
 # Takes 10 images with a 5-second interval
 # Note: You cannot run code between these shots.
-camera.capture_sequence(FOLDER_NAME, num_images=10, interval=5)
+camera.capture_sequence(f"{FOLDER_NAME}/image", num_images=10, interval=5)
 ```

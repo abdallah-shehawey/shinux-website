@@ -32,7 +32,7 @@ author: abdallah-shehawey
 
 ### 🔹 Bash Scripting
 عشان تـ master الـ Bash والـ syntax بتاعتها وتكتب سكريبتات احترافية:
-👉 [دليل Bash Scripting الشامل](/tutorials/linux-administration/comprehensive-unix-shells-guide)
+👉 [دليل Bash Scripting الشامل](/tutorials/linux-administration/bash-scripting)
 
 ### 🔹 Mastering VIM
 وكمان VIM يا سيدي عشان تفهم قلشات المبرمجين عليه 😂:
