@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:rls": "vitest run"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --exclude \"tests/rls/**\"",
+    "test:rls": "vitest run tests/rls"
   },
   "dependencies": {
     "@shikijs/rehype": "^4.3.1",
@@ -17,7 +19,7 @@
     "gray-matter": "^4.0.3",
     "hast-util-to-string": "^3.0.1",
     "mermaid": "^11.16.0",
-    "next": "16.2.10",
+    "next": "16.5.3",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-icons": "^5.7.0",
@@ -40,7 +42,7 @@
     "@types/react-dom": "^19",
     "dotenv": "^17.4.2",
     "eslint": "^9",
-    "eslint-config-next": "16.2.10",
+    "eslint-config-next": "16.5.3",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^4.1.10"
