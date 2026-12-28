@@ -1,4 +1,5 @@
 import Link from "next/link";
+import UserPhoto from "@/components/UserPhoto";
 
 // The one avatar in the Q&A thread. Three sizes, matching the three levels the
 // thread has: a question's asker, an answer's author, a reply's author. An
@@ -33,8 +34,7 @@ export default function Avatar({
       aria-hidden={username ? undefined : true}
     >
       {avatar ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={avatar} alt="" className="h-full w-full object-cover" />
+        <UserPhoto src={avatar} alt="" />
       ) : (
         initial
       )}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import UserPhoto from "@/components/UserPhoto";
 
 // A small avatar + name unit, linking to /u/[username] when a username is
 // known (never for an anonymous question's author — username is null there).
@@ -18,8 +19,7 @@ export default function AuthorInline({
     <span className={`inline-flex items-center gap-1.5 ${className}`}>
       <span className="flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent font-mono text-[10px] font-bold text-accent-fg">
         {avatar ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={avatar} alt={name} className="h-full w-full object-cover" />
+          <UserPhoto src={avatar} alt={name} />
         ) : (
           initial
         )}

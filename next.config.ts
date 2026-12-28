@@ -24,8 +24,12 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), browsing-topics=()" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL)
+  : null;
 
 const nextConfig: NextConfig = {
   ...(process.env.CONTAINER_BUILD === "1" ? { output: "standalone" as const } : {}),
@@ -44,6 +48,22 @@ const nextConfig: NextConfig = {
       dynamic: 30,
       static: 1800,
     },
+  },
+  // Uploaded profile photos, which src/components/UserPhoto.tsx shows resized. The
+  // address ends in a new ?v= after every upload: that is why `search` is left open
+  // here, and why a resized copy can be kept for a week instead of four hours.
+  images: {
+    remotePatterns: supabaseUrl
+      ? [
+          {
+            protocol: supabaseUrl.protocol === "http:" ? "http" : "https",
+            hostname: supabaseUrl.hostname,
+            port: supabaseUrl.port,
+            pathname: "/storage/v1/object/public/avatars/**",
+          },
+        ]
+      : [],
+    minimumCacheTTL: 7 * 24 * 60 * 60,
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

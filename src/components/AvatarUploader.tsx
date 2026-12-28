@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import UserPhoto from "@/components/UserPhoto";
 import { createClient } from "@/lib/supabase/client";
 import { revalidateAuthorCaches } from "@/lib/revalidate-authors";
 import { SESSION_EXPIRED } from "@/lib/session-expired";
@@ -130,8 +131,7 @@ export default function AvatarUploader({
     <div className="flex items-center gap-4">
       <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent font-mono text-xl font-bold text-accent-fg">
         {preview ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={preview} alt="Your current photo" className="h-full w-full object-cover" />
+          <UserPhoto src={preview} alt="Your current photo" />
         ) : (
           initial
         )}

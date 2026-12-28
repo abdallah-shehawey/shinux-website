@@ -1,4 +1,5 @@
 import Link from "next/link";
+import UserPhoto from "@/components/UserPhoto";
 import type { Author } from "@/lib/site";
 
 // Generic author card: takes an Author as props rather than assuming a single
@@ -18,14 +19,9 @@ export default function AuthorCard({
       href={`/u/${author.username}`}
       className="card active:scale-[0.98] active:opacity-90 flex items-center gap-3 transition-colors hover:border-accent"
     >
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent font-mono text-lg font-bold text-accent-fg">
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent font-mono text-lg font-bold text-accent-fg">
         {author.avatar ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={author.avatar}
-            alt={author.name}
-            className="h-full w-full rounded-full object-cover"
-          />
+          <UserPhoto src={author.avatar} alt={author.name} />
         ) : (
           initial
         )}

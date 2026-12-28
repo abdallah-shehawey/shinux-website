@@ -12,6 +12,7 @@ import { profileSchema } from "@/lib/structured-data";
 import JsonLd from "@/components/JsonLd";
 import { getCachedPublicProfileUsernames } from "@/lib/profiles";
 import ProfileStats from "@/components/ProfileStats";
+import UserPhoto from "@/components/UserPhoto";
 
 // Every profile is public, identical for all viewers, and listed in the
 // sitemap — so it is prerendered at build and refreshed by ISR (plus straight
@@ -83,8 +84,7 @@ export default async function PublicProfilePage({
       <div className="card flex items-center gap-4">
         <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent font-mono text-2xl font-bold text-accent-fg">
           {profile.avatarUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={profile.avatarUrl} alt={profile.displayName} className="h-full w-full object-cover" />
+            <UserPhoto src={profile.avatarUrl} alt={profile.displayName} />
           ) : (
             initial
           )}

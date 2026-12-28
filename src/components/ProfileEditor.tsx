@@ -5,6 +5,7 @@ import AvatarUploader from "@/components/AvatarUploader";
 import DisplayNameForm from "@/components/DisplayNameForm";
 import UsernameForm from "@/components/UsernameForm";
 import SocialLinksForm from "@/components/SocialLinksForm";
+import UserPhoto from "@/components/UserPhoto";
 
 type SocialLink = { platform: string; label: string; url: string };
 
@@ -37,8 +38,7 @@ export default function ProfileEditor({
         <div className="flex items-center gap-4">
           <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent font-mono text-xl font-bold text-accent-fg">
             {avatarUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={avatarUrl} alt={headerName} className="h-full w-full object-cover" />
+              <UserPhoto src={avatarUrl} alt={headerName} />
             ) : (
               initial
             )}
