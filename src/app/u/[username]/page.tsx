@@ -1,18 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/metadata";
-import { getPublicProfile } from "@/lib/profiles";
-import { getQuestionsByAuthor, getAnswersByAuthor } from "@/lib/questions";
-import { getArticlesByAuthor } from "@/lib/articles";
-import { getLessonsByAuthor } from "@/lib/tutorials";
-import { platformLabel } from "@/lib/social-platforms";
+import { getCachedPublicProfileUsernames, getPublicProfile } from "@/lib/profiles";
 import { site } from "@/lib/site";
 import { profileSchema } from "@/lib/structured-data";
 import JsonLd from "@/components/JsonLd";
-import { getCachedPublicProfileUsernames } from "@/lib/profiles";
-import ProfileStats from "@/components/ProfileStats";
-import SocialLinks from "@/components/SocialLinks";
-import UserPhoto from "@/components/UserPhoto";
+import ProfileActivity from "@/components/ProfileActivity";
+import ProfileIdentity from "@/components/ProfileIdentity";
 
 // Every profile is public, identical for all viewers, and listed in the
 // sitemap — so it is prerendered at build and refreshed by ISR (plus straight
@@ -43,10 +37,6 @@ export async function generateMetadata({
   });
 }
 
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "long" });
-}
-
 export default async function PublicProfilePage({
   params,
 }: {
@@ -55,18 +45,6 @@ export default async function PublicProfilePage({
   const { username } = await params;
   const profile = await getPublicProfile(username);
   if (!profile) notFound();
-
-  const [questions, answers] = await Promise.all([
-    getQuestionsByAuthor(profile.id),
-    getAnswersByAuthor(profile.id),
-  ]);
-  const articles = getArticlesByAuthor(profile.contentHandles);
-  const lessons = getLessonsByAuthor(profile.contentHandles);
-
-  const initial = profile.displayName.trim().charAt(0).toUpperCase();
-  // The site has a single owner: the admin account. Everyone else is a member.
-  const isOwner = profile.role === "admin";
-  const roleLabel = isOwner ? "Owner" : "Member";
 
   return (
     <div className="mx-auto w-full gutter pt-6 pb-12">
@@ -81,49 +59,11 @@ export default async function PublicProfilePage({
           sameAs: profile.socialLinks.map((s) => s.url),
         })}
       />
-      <div className="card flex items-center gap-5">
-        <span className="about-photo">
-          {profile.avatarUrl ? (
-            <UserPhoto src={profile.avatarUrl} alt={profile.displayName} />
-          ) : (
-            initial
-          )}
-        </span>
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <h1 className="text-[1.7rem] font-bold leading-tight text-fg" dir="auto">
-              {profile.displayName}
-            </h1>
-            {isOwner && (
-              <span className="tag-chip" data-active="true">
-                Owner
-              </span>
-            )}
-          </div>
-          <p className="mt-1 text-sm text-muted">@{profile.username}</p>
-          <p className="text-sm text-muted">{roleLabel} since {formatDate(profile.createdAt)}</p>
-        </div>
+      <div className="card">
+        <ProfileIdentity {...profile} />
       </div>
 
-      {profile.socialLinks.length > 0 && (
-        <div className="mt-4">
-          <SocialLinks
-            links={profile.socialLinks.map((s) => ({
-              label: s.label || platformLabel(s.platform),
-              href: s.url,
-              platform: s.platform,
-            }))}
-          />
-        </div>
-      )}
-
-      <ProfileStats
-        username={profile.username}
-        articlesCount={articles.length}
-        tutorialsCount={lessons.length}
-        questionsCount={questions.length}
-        answersCount={answers.length}
-      />
+      <ProfileActivity {...profile} />
     </div>
   );
 }

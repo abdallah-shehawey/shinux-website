@@ -51,7 +51,3 @@ export function LoginHead() {
     </header>
   );
 }
-
-export function AccountHead() {
-  return <PageHeader path="~/me" title="My account" />;
-}

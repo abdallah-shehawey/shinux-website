@@ -4,12 +4,14 @@ import { redirect } from "next/navigation";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { getOwnQuestions } from "@/lib/questions";
 import { getUserNotifications } from "@/lib/notifications";
+import { getProfileSocialLinks } from "@/lib/profiles";
 import { BidiBlock } from "@/components/BidiText";
 import Link from "@/components/Link";
-import { AccountHead } from "@/components/PageHeads";
 import RejectionReason from "@/components/RejectionReason";
 import SignOutButton from "@/components/SignOutButton";
+import ProfileActivity from "@/components/ProfileActivity";
 import ProfileEditor from "@/components/ProfileEditor";
+import ProfileIdentity from "@/components/ProfileIdentity";
 import NotificationsList from "@/components/NotificationsList";
 
 const STATUS_LABEL: Record<string, string> = {
@@ -60,31 +62,30 @@ export default async function MePage() {
   ]);
 
   const displayName = profile?.display_name || profile?.username || "there";
-  const initial = displayName.trim().charAt(0).toUpperCase();
-  const isOwner = profile?.role === "admin";
-  const roleLabel = isOwner ? "Owner" : "Member";
-  const memberSince = profile?.created_at
-    ? new Date(profile.created_at).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "long",
-      })
-    : null;
+  const socialLinks = getProfileSocialLinks(profile?.social_links);
 
   return (
     <div className="mx-auto w-full gutter pt-6 pb-12">
-      <AccountHead />
-
       <ProfileEditor
         avatarUrl={profile?.avatar_url ?? null}
-        initial={initial}
-        headerName={displayName}
+        initial={displayName.trim().charAt(0).toUpperCase()}
         initialDisplayName={profile?.display_name ?? ""}
         username={profile?.username ?? ""}
-        email={user.email ?? ""}
-        roleLabel={roleLabel}
-        memberSince={memberSince}
-        socialLinks={profile?.social_links ?? []}
-      />
+        email={user.email}
+        socialLinks={socialLinks}
+      >
+        <ProfileIdentity
+          displayName={displayName}
+          username={profile?.username}
+          avatarUrl={profile?.avatar_url ?? null}
+          role={profile?.role}
+          createdAt={profile?.created_at}
+        />
+      </ProfileEditor>
+
+      {profile?.username && (
+        <ProfileActivity id={user.id} username={profile.username} socialLinks={socialLinks} />
+      )}
 
       <div id="notifications" className="mt-10 scroll-mt-20">
         <h2 className="section-title mb-4">Notifications</h2>

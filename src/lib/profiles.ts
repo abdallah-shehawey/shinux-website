@@ -27,7 +27,7 @@ export interface PublicProfile {
  * guarantee. So nothing about the shape or the scheme is taken on trust before
  * it becomes a link on a public page.
  */
-function publicLinks(value: unknown): PublicProfile["socialLinks"] {
+export function getProfileSocialLinks(value: unknown): PublicProfile["socialLinks"] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((link) => {
     const { platform, label, url } = (link ?? {}) as Record<string, unknown>;
@@ -65,7 +65,7 @@ export const getPublicProfile = unstable_cache(
       username: data.username,
       displayName: data.display_name || data.username,
       avatarUrl: data.avatar_url,
-      socialLinks: publicLinks(data.social_links),
+      socialLinks: getProfileSocialLinks(data.social_links),
       role: data.role,
       createdAt: data.created_at,
       contentHandles: await getContentHandlesFor(data.id, data.username),

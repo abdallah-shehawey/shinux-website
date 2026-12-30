@@ -1,7 +1,7 @@
 import type { PagePreview } from "@/lib/page-preview";
 import AdminTabs from "../AdminTabs";
 import Arrow from "../Arrow";
-import { AccountHead, AskHead, LoginHead } from "../PageHeads";
+import { AskHead, LoginHead } from "../PageHeads";
 import { ArticleCards, QuestionCards } from "./cards";
 import { CardRows } from "./lists";
 import { Bar, ChipBar, Dot, Lines, Repeat, Waiting } from "./parts";
@@ -72,29 +72,7 @@ export function AskScreen() {
 export function AccountScreen() {
   return (
     <div className={PAGE}>
-      <AccountHead />
-      <Waiting>
-        <div className="card flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <Dot className="h-14 w-14" />
-            <div>
-              <p className="font-display text-xl leading-tight">
-                <Bar w="9rem" />
-              </p>
-              <p className="text-sm">
-                <Bar w="8rem" />
-              </p>
-              <p className="text-sm">
-                <Bar w="10rem" />
-              </p>
-              <p className="text-sm">
-                <Bar w="9rem" />
-              </p>
-            </div>
-          </div>
-          <span className="btn-ghost max-sm:w-full">Edit profile</span>
-        </div>
-      </Waiting>
+      <ProfileOverviewSkeleton editable />
       <h2 className="section-title mt-10 mb-4">Notifications</h2>
       <Waiting className="flex flex-col gap-2">
         <Repeat times={6}>
@@ -170,17 +148,17 @@ function AdminScreen({ title, rows }: { title: string; rows: number }) {
 export const AdminQuestionsScreen = () => <AdminScreen title="Review questions" rows={1} />;
 export const AdminUsersScreen = () => <AdminScreen title="Registered users" rows={8} />;
 
-export function ProfileScreen({ preview }: { preview: PagePreview }) {
+function ProfileOverviewSkeleton({ title, editable = false }: { title?: string; editable?: boolean }) {
   return (
-    <div className={PAGE}>
-      <Waiting>
-        <div className="card flex items-center gap-5">
+    <Waiting>
+      <div className="card flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="flex min-w-0 items-center gap-5">
           <span className="about-photo">
             <Dot className="h-full w-full" />
           </span>
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 wrap-anywhere">
             <p className="font-display text-[1.7rem] font-bold leading-tight text-fg">
-              {preview.title ?? <Bar w="11rem" />}
+              {title ?? <Bar w="min(11rem, 100%)" />}
             </p>
             <p className="mt-1 text-sm">
               <Bar w="8rem" />
@@ -190,17 +168,35 @@ export function ProfileScreen({ preview }: { preview: PagePreview }) {
             </p>
           </div>
         </div>
-        <div className="mt-10 grid grid-cols-3 gap-3 sm:gap-4">
-          {["Articles", "Tutorials", "Q&A"].map((label) => (
-            <div key={label} className="card flex flex-col items-center gap-1 px-2! py-6">
-              <span className="font-display text-3xl font-bold">
-                <Bar w="2.4rem" />
-              </span>
-              <span className="text-sm text-muted">{label}</span>
-            </div>
-          ))}
+        {editable && <span className="btn-ghost shrink-0">Edit profile</span>}
+      </div>
+      {editable && (
+        <div className="link-pills mt-4">
+          <ul data-odd style={{ "--count": 3 } as React.CSSProperties}>
+            <Repeat times={3}>
+              <li><span className="btn-ghost"><Bar w="5rem" /></span></li>
+            </Repeat>
+          </ul>
         </div>
-      </Waiting>
+      )}
+      <div className="mt-10 grid grid-cols-3 gap-3 sm:gap-4">
+        {["Articles", "Tutorials", "Q&A"].map((label) => (
+          <div key={label} className="card flex flex-col items-center gap-1 px-2! py-6">
+            <span className="font-display text-3xl font-bold">
+              <Bar w="2.4rem" />
+            </span>
+            <span className="text-sm text-muted">{label}</span>
+          </div>
+        ))}
+      </div>
+    </Waiting>
+  );
+}
+
+export function ProfileScreen({ preview }: { preview: PagePreview }) {
+  return (
+    <div className={PAGE}>
+      <ProfileOverviewSkeleton title={preview.title} />
     </div>
   );
 }
