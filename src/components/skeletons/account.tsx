@@ -53,7 +53,7 @@ export function AskScreen() {
         </div>
         <div className="px-4 sm:px-5">
           <p className="py-1 text-xl font-normal text-muted">What&apos;s your question?</p>
-          <div className="h-40" />
+          <div className="h-[10.3rem] max-sm:h-[10.75rem]" />
         </div>
         <div className="mt-4 space-y-4 border-t border-border p-4 sm:p-5">
           <div>
@@ -74,22 +74,25 @@ export function AccountScreen() {
     <div className={PAGE}>
       <AccountHead />
       <Waiting>
-        <div className="card flex items-center gap-4">
-          <Dot className="h-14 w-14" />
-          <div className="min-w-0 flex-1">
-            <p className="text-lg font-semibold">
-              <Bar w="11rem" />
-            </p>
-            <p className="text-sm">
-              <Bar w="8rem" />
-            </p>
-            <p className="text-sm">
-              <Bar w="12rem" />
-            </p>
-            <p className="text-sm">
-              <Bar w="9rem" />
-            </p>
+        <div className="card flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <Dot className="h-14 w-14" />
+            <div>
+              <p className="font-display text-xl leading-tight">
+                <Bar w="9rem" />
+              </p>
+              <p className="text-sm">
+                <Bar w="8rem" />
+              </p>
+              <p className="text-sm">
+                <Bar w="10rem" />
+              </p>
+              <p className="text-sm">
+                <Bar w="9rem" />
+              </p>
+            </div>
           </div>
+          <span className="btn-ghost max-sm:w-full">Edit profile</span>
         </div>
       </Waiting>
       <h2 className="section-title mt-10 mb-4">Notifications</h2>
