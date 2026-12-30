@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { revealWithin } from "@/lib/motion";
 import type { LessonMeta } from "@/lib/tutorials";
+import Link from "./Link";
 
 type Tooltip = { title: string; index: number; top: number; left: number };
 

@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { revalidateQuestionCaches } from "@/lib/revalidate-questions";
 import { detectDirection } from "@/lib/bidi";
+import Link from "@/components/Link";
 import TimeAgo from "@/components/TimeAgo";
 import ThreadMenu, { type ThreadMenuItem } from "@/components/ThreadMenu";
 import MentionTextarea from "@/components/MentionTextarea";
@@ -137,7 +137,6 @@ export default function AnswerContent({
             {authorUsername ? (
               <Link
                 href={`/u/${authorUsername}`}
-                prefetch={false}
                 className="text-fg transition hover:text-accent hover:underline"
               >
                 {authorDisplay}

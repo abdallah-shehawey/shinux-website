@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { revalidateQuestionCaches } from "@/lib/revalidate-questions";
 import { detectDirection } from "@/lib/bidi";
+import Link from "@/components/Link";
 import Avatar from "@/components/Avatar";
 import TimeAgo from "@/components/TimeAgo";
 import ThreadMenu, { type ThreadMenuItem } from "@/components/ThreadMenu";
@@ -123,7 +123,6 @@ export default function QuestionContent({
           {authorUsername ? (
             <Link
               href={`/u/${authorUsername}`}
-              prefetch={false}
               className="bidi-isolate block truncate font-semibold text-fg transition hover:text-accent hover:underline"
             >
               {authorDisplay}

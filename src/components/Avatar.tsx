@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import UserPhoto from "@/components/UserPhoto";
 
 // The one avatar in the Q&A thread. Three sizes, matching the three levels the
@@ -46,7 +46,6 @@ export default function Avatar({
   return (
     <Link
       href={`/u/${username}`}
-      prefetch={false}
       aria-label={name}
       className="shrink-0 rounded-full transition duration-150 hover:brightness-110 active:scale-95"
     >

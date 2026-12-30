@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "./Link";
 import SearchStatus from "./SearchStatus";
 import TutorialReorderGrid from "./TutorialReorderGrid";
 import { useSearch } from "@/lib/use-search";

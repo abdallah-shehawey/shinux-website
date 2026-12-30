@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { splitMentions } from "@/lib/mentions";
+import Link from "./Link";
 
 /**
  * Plain (non-Markdown) text with its @mentions turned into profile links —
@@ -22,7 +22,7 @@ export default function MentionText({
     <>
       {segments.map((segment, i) =>
         segment.type === "mention" ? (
-          <Link key={i} href={`/u/${segment.handle}`} prefetch={false} className="mention">
+          <Link key={i} href={`/u/${segment.handle}`} className="mention">
             @{segment.handle}
           </Link>
         ) : (

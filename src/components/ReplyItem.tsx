@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { revalidateQuestionCaches } from "@/lib/revalidate-questions";
 import { detectDirection } from "@/lib/bidi";
+import Link from "@/components/Link";
 import Avatar from "@/components/Avatar";
 import MentionText from "@/components/MentionText";
 import TimeAgo from "@/components/TimeAgo";
@@ -84,7 +84,6 @@ export default function ReplyItem({
                 {reply.author_username ? (
                   <Link
                     href={`/u/${reply.author_username}`}
-                    prefetch={false}
                     className="text-fg transition hover:text-accent hover:underline"
                   >
                     {authorName}

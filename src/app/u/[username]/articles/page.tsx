@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/metadata";
-import Link from "next/link";
 import { getPublicProfile, getCachedPublicProfileUsernames } from "@/lib/profiles";
 import { getArticlesByAuthor } from "@/lib/articles";
 import { getAuthorProfiles } from "@/lib/authors";
+import Link from "@/components/Link";
 import ArticleCard from "@/components/ArticleCard";
 
 // Public and viewer-independent, like the profile page it hangs off: rendered

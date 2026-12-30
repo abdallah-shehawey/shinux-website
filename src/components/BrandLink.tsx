@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import type { MouseEvent, ReactNode } from "react";
 
 import { scrollBehavior } from "@/lib/motion";
 import { forgetScroll } from "@/lib/scroll-memory";
+import Link from "./Link";
 
 /**
  * The site name in the header, as a "start over" link rather than a seventh tab.

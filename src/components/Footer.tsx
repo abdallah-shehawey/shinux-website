@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { FaRss } from "react-icons/fa";
 import { navLinks } from "@/lib/nav-links";
 import { site } from "@/lib/site";
 import { getSocialIcon } from "@/lib/social-icons";
+import Link from "./Link";
 
 /** The ones worth repeating on every page; the full list is on /about. */
 const elsewhere = ["GitHub", "LinkedIn", "Portfolio"].flatMap((label) => {
@@ -51,7 +51,7 @@ export default function Footer() {
               <ul>
                 {navLinks.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} prefetch={false} scroll={false} className={linkClass}>
+                    <Link href={l.href} scroll={false} className={linkClass}>
                       {l.label}
                     </Link>
                   </li>

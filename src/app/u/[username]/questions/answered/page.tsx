@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/metadata";
-import Link from "next/link";
 import { getPublicProfile, getCachedPublicProfileUsernames } from "@/lib/profiles";
 import { getAnswersByAuthor } from "@/lib/questions";
 import { detectDirection } from "@/lib/bidi";
+import Link from "@/components/Link";
 
 // Public and viewer-independent, like the profile page it hangs off: rendered
 // once and served from the cache, not rebuilt per request. See

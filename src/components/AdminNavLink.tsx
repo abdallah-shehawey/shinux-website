@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "./Link";
 import { useNavigationTarget } from "./NavigationPending";
 import { useSession } from "@/lib/use-session";
 
@@ -17,7 +17,6 @@ export default function AdminNavLink() {
   return (
     <Link
       href="/admin/questions"
-      prefetch={true}
       scroll={false}
       aria-current={active ? "true" : undefined}
       className={`flex h-full items-center px-3 font-medium transition-colors ${

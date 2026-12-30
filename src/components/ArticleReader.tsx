@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import TableOfContents from "@/components/TableOfContents";
 import OnThisPageFab from "@/components/OnThisPageFab";
 import CopyCodeButtons from "@/components/CopyCodeButtons";

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { getTracks, getTrack } from "@/lib/tutorials";
 import { getAuthorProfiles } from "@/lib/authors";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbSchema } from "@/lib/structured-data";
+import Link from "@/components/Link";
 import JsonLd from "@/components/JsonLd";
 import AuthorInline from "@/components/AuthorInline";
 import CommentsSection from "@/components/CommentsSection";
@@ -52,7 +52,7 @@ export default async function TrackPage({
           { name: meta.title, path: `/tutorials/${track}` },
         ])}
       />
-      <Link href="/tutorials" prefetch={true} scroll={false} className="text-sm text-muted hover:text-accent">
+      <Link href="/tutorials" scroll={false} className="text-sm text-muted hover:text-accent">
         &larr; All tutorials
       </Link>
 

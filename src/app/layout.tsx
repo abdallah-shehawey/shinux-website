@@ -134,9 +134,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Footer />
         </NavigationPendingProvider>
         <ScrollMemory />
-        {/* Warms a route the moment the reader points at it. The card grids
-            have viewport prefetch switched off, so without this every card
-            click paid a full round trip staring at a skeleton. */}
+        {/* Warms a route the moment the reader points at it. No link is
+            prefetched before that, so without this every first click would
+            pay a full round trip staring at a skeleton. */}
         <PrefetchOnIntent />
         <ServiceWorkerCleanup />
         <Analytics />

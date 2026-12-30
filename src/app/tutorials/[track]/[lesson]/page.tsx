@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import {
   getLesson,
   getTrack,
@@ -13,6 +12,7 @@ import { getAuthorProfile, unresolvedAuthor } from "@/lib/authors";
 import { siteAuthor } from "@/lib/site";
 import { pageMetadata } from "@/lib/metadata";
 import { articleSchema, breadcrumbSchema } from "@/lib/structured-data";
+import Link from "@/components/Link";
 import JsonLd from "@/components/JsonLd";
 import TutorialReader from "@/components/TutorialReader";
 import AuthorCard from "@/components/AuthorCard";
@@ -118,7 +118,6 @@ export default async function LessonPage({
         <div className="mx-auto flex h-11 w-full items-center px-4 sm:px-8 lg:px-12">
           <Link
             href={`/tutorials/${track}`}
-            prefetch={true}
             scroll={false}
             className="text-sm text-muted hover:text-accent transition-colors"
           >

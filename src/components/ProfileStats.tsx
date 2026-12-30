@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import Link from "next/link";
+import Link from "./Link";
 
 function StatTile({ label, count, href }: { label: string; count: number; href: string }) {
   return count > 0 ? (

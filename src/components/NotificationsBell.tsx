@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import {
   notificationLabel,
@@ -10,6 +9,7 @@ import {
   type NotificationRecord,
 } from "@/lib/notification-types";
 import { useDismissOnOutsideOrBack } from "@/hooks/useDismissOnOutsideOrBack";
+import Link from "@/components/Link";
 import TimeAgo from "@/components/TimeAgo";
 
 /** Fallback refresh while the tab is visible, if the live stream is not up. */

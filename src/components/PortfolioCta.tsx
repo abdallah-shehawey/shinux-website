@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { FaGlobe } from "react-icons/fa";
 import { FaArrowRight } from "react-icons/fa6";
 import { site } from "@/lib/site";
+import Link from "./Link";
 
 // Cross-link to my portfolio. Built from the same design tokens as the rest of
 // the site (bg-card / border / btn-primary), so it adapts to light & dark and

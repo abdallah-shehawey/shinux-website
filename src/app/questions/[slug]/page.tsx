@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { getQuestionThread } from "@/lib/questions";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbSchema, questionSchema } from "@/lib/structured-data";
 import type { ThreadViewer } from "@/lib/viewer";
+import Link from "@/components/Link";
 import QuestionContent from "@/components/QuestionContent";
 import QuestionActions from "@/components/QuestionActions";
 import AnswerThread from "@/components/AnswerThread";
@@ -85,7 +85,6 @@ export default async function QuestionDetailPage({
         <div className="mx-auto flex h-11 w-full max-w-3xl items-center px-4 sm:px-6">
           <Link
             href="/questions"
-            prefetch={true}
             scroll={false}
             className="text-sm text-muted transition-colors hover:text-accent"
           >

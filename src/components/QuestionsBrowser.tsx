@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "./Link";
 import QuestionReorderGrid from "./QuestionReorderGrid";
 import SearchStatus from "./SearchStatus";
 import { applyQuestionOrder } from "@/lib/custom-order";

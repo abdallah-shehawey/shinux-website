@@ -9,11 +9,12 @@ import { skeletonForPath, type SkeletonDir } from "./route-skeletons";
 /**
  * How long a navigation is allowed to take before the UI admits it is loading.
  *
- * Zero would be wrong: a prefetched tab commits in a frame or two, and a
- * skeleton that flashes for 16ms on an already-instant navigation is worse
- * than no skeleton at all. This window is short enough to stay under the
- * ~100ms that reads as "instant", so the fast path shows nothing and the slow
- * path never shows a frozen page.
+ * Zero would be wrong: a page already in the router's cache (just visited, or
+ * warmed by PrefetchOnIntent) commits in a frame or two, and a skeleton that
+ * flashes for 16ms on an already-instant navigation is worse than no skeleton
+ * at all. This window is short enough to stay under the ~100ms that reads as
+ * "instant", so the fast path shows nothing and the slow path never shows a
+ * frozen page.
  */
 const SHOW_AFTER_MS = 90;
 
@@ -92,7 +93,8 @@ function applySkeletonDir(dir: SkeletonDir) {
  * starts, and route-skeletons maps that URL to the very same `loading.tsx`
  * component the response would have carried (see NavigationSkeleton).
  *
- * Prefetching (see PrefetchTabs) is still the better outcome where it works: a
+ * Nothing is downloaded before the visitor goes to it (see Link), so the first
+ * click on any page takes this path unless PrefetchOnIntent got there first: a
  * warm route commits before the timer above fires and no skeleton is shown at
  * all. This is the floor, not the ceiling.
  *

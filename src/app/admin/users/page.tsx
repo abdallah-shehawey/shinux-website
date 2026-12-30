@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/metadata";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { getRegisteredUsers } from "@/lib/admin-users";
+import Link from "@/components/Link";
 import AdminTabs from "@/components/AdminTabs";
 import Avatar from "@/components/Avatar";
 
@@ -62,7 +62,6 @@ export default async function AdminUsersPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <Link
                   href={`/u/${u.username}`}
-                  prefetch={false}
                   className="truncate font-semibold text-fg transition-colors hover:text-accent"
                 >
                   {u.displayName}

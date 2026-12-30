@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import UserPhoto from "@/components/UserPhoto";
 
 // A small avatar + name unit, linking to /u/[username] when a username is
@@ -36,7 +36,6 @@ export default function AuthorInline({
     // the row it sits in exactly where they were.
     <Link
       href={`/u/${username}`}
-      prefetch={false}
       className="relative z-10 -mx-1 -my-0.5 inline-flex rounded-full px-1 py-0.5 transition duration-150 hover:bg-accent/10 hover:text-accent active:scale-95 active:bg-accent/20 active:text-accent"
     >
       {content}

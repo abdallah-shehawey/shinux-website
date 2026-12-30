@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "./Link";
 import AdminNavLink from "./AdminNavLink";
 import { useNavigationTarget } from "./NavigationPending";
 import { currentSection, type NavLinkItem } from "@/lib/nav-links";
@@ -23,7 +23,6 @@ export default function DesktopNav({
           <Link
             key={l.href}
             href={l.href}
-            prefetch={true}
             scroll={false}
             aria-current={current}
             className={`flex h-full items-center px-3 font-medium transition-colors ${

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { FaGlobe } from "react-icons/fa";
 import { getArticles } from "@/lib/articles";
 import { getCachedPublicQuestions } from "@/lib/questions";
@@ -12,6 +11,7 @@ import { getTutorialTrackOrder } from "@/lib/tutorial-order";
 import { site, siteAuthor } from "@/lib/site";
 import { pageMetadata } from "@/lib/metadata";
 import { websiteSchema } from "@/lib/structured-data";
+import Link from "@/components/Link";
 import JsonLd from "@/components/JsonLd";
 import ArticleCard from "@/components/ArticleCard";
 import QuestionCard from "@/components/QuestionCard";

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/metadata";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { getOwnQuestions } from "@/lib/questions";
 import { getUserNotifications } from "@/lib/notifications";
+import Link from "@/components/Link";
 import SignOutButton from "@/components/SignOutButton";
 import ProfileEditor from "@/components/ProfileEditor";
 import NotificationsList from "@/components/NotificationsList";
@@ -28,7 +28,6 @@ function OwnQuestion({ slug, children }: { slug: string | null; children: React.
   return slug ? (
     <Link
       href={`/questions/${slug}`}
-      prefetch={false}
       className={`${layout} transition-colors hover:border-accent`}
     >
       {children}

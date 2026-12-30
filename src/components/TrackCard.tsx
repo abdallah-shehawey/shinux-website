@@ -1,6 +1,6 @@
-import Link from "next/link";
 import type { TrackMeta } from "@/lib/tutorials";
 import type { Author } from "@/lib/site";
+import Link from "./Link";
 import AuthorInline from "./AuthorInline";
 import { FaGithub } from "react-icons/fa";
 
@@ -15,11 +15,8 @@ export default function TrackCard({
 }) {
   return (
     <div className="card group relative flex h-full min-w-0 flex-col gap-2 overflow-hidden transition-all duration-150 hover:border-accent">
-      {/* Viewport prefetch off — see ArticleCard for why the card grids must
-          not compete with the header tabs for a slow connection. */}
       <Link
         href={`/tutorials/${track.slug}`}
-        prefetch={false}
         className="card-hit absolute inset-0 z-0"
         aria-label={track.title}
       />

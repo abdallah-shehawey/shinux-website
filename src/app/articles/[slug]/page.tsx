@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import {
   getArticle,
   getArticles,
@@ -13,6 +12,7 @@ import { siteAuthor } from "@/lib/site";
 import { getAuthorProfiles } from "@/lib/authors";
 import { pageMetadata } from "@/lib/metadata";
 import { articleSchema, breadcrumbSchema } from "@/lib/structured-data";
+import Link from "@/components/Link";
 import AuthorCard from "@/components/AuthorCard";
 import ArticleCard from "@/components/ArticleCard";
 import ArticleReader, { type RenderedLocale } from "@/components/ArticleReader";
@@ -127,7 +127,7 @@ export default async function ArticlePage({
     <>
       <div className="sticky top-14 z-10 bg-bg">
         <div className="mx-auto flex h-11 w-full items-center px-4 sm:px-8 lg:px-12">
-          <Link href="/articles" prefetch={true} scroll={false} className="text-sm text-muted hover:text-accent transition-colors">
+          <Link href="/articles" scroll={false} className="text-sm text-muted hover:text-accent transition-colors">
             &larr; Back to articles
           </Link>
         </div>

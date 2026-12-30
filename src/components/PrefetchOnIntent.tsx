@@ -14,19 +14,17 @@ const DWELL_MS = 80;
  * Warms the route behind a link as soon as the reader shows they want it —
  * hovering it, touching it, or tabbing to it — but not before.
  *
- * The card grids all opt out of Link's viewport prefetch (see ArticleCard):
- * /articles renders every article at once and each card costs four RSC segment
- * requests the moment it scrolls into view, which is speculative traffic the
- * page the reader actually asked for has to queue behind. Turning that off
- * fixed the cost but left the other extreme — `prefetch={false}` means no
- * prefetch at all, hover included, so **every** card click was a full cold
- * round trip, measured at 0.7–2.2s of skeleton on production before the article
- * appeared. The skeleton was honest; the wait was the bug.
+ * No link on the site is prefetched for being on screen (see Link): a page full
+ * of links would download every page behind them, and the page the reader
+ * actually asked for would queue behind that. But `prefetch={false}` means no
+ * prefetch at all, hover included, so on its own **every** click would be a full
+ * cold round trip, measured at 0.7–2.2s of skeleton on production before an
+ * article appeared.
  *
  * Intent is the middle ground: one route, only once the reader has singled it
- * out, so a click lands on a warm cache and usually shows no skeleton at all.
- * Delegated from the document rather than wired into each card, because the
- * cards are server components and this way it covers every link on the site.
+ * out, so a click has a head start and often lands on a warm cache.
+ * Delegated from the document rather than wired into Link, because most links
+ * are in server components and this way one listener covers all of them.
  */
 export default function PrefetchOnIntent() {
   const router = useRouter();

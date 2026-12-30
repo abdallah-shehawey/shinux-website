@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { detectDirection } from "@/lib/bidi";
 import { commentAnchorId, type CommentRecord } from "@/lib/comments";
+import Link from "@/components/Link";
 import Avatar from "@/components/Avatar";
 import MentionText from "@/components/MentionText";
 import TimeAgo from "@/components/TimeAgo";
@@ -97,7 +97,6 @@ export default function CommentItem({
                 {comment.author_username ? (
                   <Link
                     href={`/u/${comment.author_username}`}
-                    prefetch={false}
                     className="text-fg transition hover:text-accent hover:underline"
                   >
                     {authorName}

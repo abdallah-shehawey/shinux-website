@@ -2,10 +2,10 @@
 
 import { useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import Link from "next/link";
 import { useDismissOnOutsideOrBack } from "@/hooks/useDismissOnOutsideOrBack";
 import { currentSection, type NavLinkItem } from "@/lib/nav-links";
 import { useSession } from "@/lib/use-session";
+import Link from "./Link";
 import { useNavigationTarget } from "./NavigationPending";
 
 function ChevronIcon({ className }: { className?: string }) {
@@ -47,9 +47,9 @@ export default function MobileNav({ links }: { links: readonly NavLinkItem[] }) 
   const inAdmin = target.startsWith("/admin");
   const current = inAdmin ? adminLink : links.find((l) => currentSection(l.href, target));
 
-  // Tapping a row closes the menu straight away — with every tab prefetched
-  // the new page (or its skeleton) is already on screen by then, so the menu
-  // snapping shut IS the acknowledgement.
+  // Tapping a row closes the menu straight away — the new page or its skeleton
+  // is on screen about 90ms later, so the menu snapping shut IS the
+  // acknowledgement.
   //
   // Open state is derived rather than set from an effect: the menu is open
   // only while we are still on the page it was opened from, so arriving
@@ -86,7 +86,6 @@ export default function MobileNav({ links }: { links: readonly NavLinkItem[] }) 
             <Link
               key={l.href}
               href={l.href}
-              prefetch={true}
               scroll={false}
               aria-current={l === adminLink && inAdmin ? "true" : currentSection(l.href, target)}
               onClick={dismiss}

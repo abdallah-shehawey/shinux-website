@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/metadata";
-import Link from "next/link";
 import { getPublicProfile, getCachedPublicProfileUsernames } from "@/lib/profiles";
 import { getLessonsByAuthor, getTrack } from "@/lib/tutorials";
+import Link from "@/components/Link";
 
 // Public and viewer-independent, like the profile page it hangs off: rendered
 // once and served from the cache, not rebuilt per request. See
@@ -57,7 +57,7 @@ export default async function ProfileTutorialsTrackPage({
 
   return (
     <div className="mx-auto w-full px-4 pt-6 pb-12 sm:px-8 lg:px-12">
-      <Link href={`/u/${profile.username}/tutorials`} prefetch={true} scroll={false} className="text-sm text-muted hover:text-accent">
+      <Link href={`/u/${profile.username}/tutorials`} scroll={false} className="text-sm text-muted hover:text-accent">
         &larr; Back to tutorials by {profile.displayName}
       </Link>
 

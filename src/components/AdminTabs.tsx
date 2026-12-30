@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "./Link";
 import { useNavigationTarget } from "./NavigationPending";
 
 /**
@@ -30,7 +30,6 @@ export default function AdminTabs() {
         <Link
           key={tab.href}
           href={tab.href}
-          prefetch={true}
           scroll={false}
           data-active={pathname === tab.href}
           className="btn-ghost"

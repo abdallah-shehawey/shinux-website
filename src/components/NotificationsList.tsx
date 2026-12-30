@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import Link from "@/components/Link";
 import TimeAgo from "@/components/TimeAgo";
 import {
   notificationLabel,

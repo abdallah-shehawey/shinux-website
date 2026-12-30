@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import Link from "@/components/Link";
 import Avatar from "@/components/Avatar";
 import MentionTextarea from "@/components/MentionTextarea";
 import { SESSION_EXPIRED } from "@/lib/session-expired";

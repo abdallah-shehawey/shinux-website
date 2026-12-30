@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { revalidateQuestionCaches } from "@/lib/revalidate-questions";
+import Link from "@/components/Link";
 import Avatar from "@/components/Avatar";
 import MentionTextarea from "@/components/MentionTextarea";
 import { ANSWER_COMPOSER_ID } from "@/components/QuestionActions";
