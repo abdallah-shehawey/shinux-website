@@ -663,33 +663,6 @@ h3 {
   }
 }
 
-/* On its way to the next page: a line along the foot of the header, from the click
-   until the page is there. */
-.nav-progress {
-  position: absolute;
-  inset-inline: 0;
-  bottom: -1px;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--accent) 60%);
-  transform-origin: 0 50%;
-  opacity: 0;
-  transition: opacity var(--mid) ease 0.1s;
-  pointer-events: none;
-}
-.nav-progress[data-busy="true"] {
-  opacity: 1;
-  transition: none;
-  animation: nav-run 6s cubic-bezier(0.05, 0.8, 0.2, 1) forwards;
-}
-@keyframes nav-run {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(0.9);
-  }
-}
-
 /* ---- Tabs ----
    Every strip of tabs says where you are the same way: one tinted highlight, and it
    slides from the tab you left to the one you opened (src/lib/glide.ts). A lighter one

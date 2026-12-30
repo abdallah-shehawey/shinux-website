@@ -5,7 +5,6 @@ import ThemeToggle from "./ThemeToggle";
 import HeaderAuth from "./HeaderAuth";
 import DesktopNav from "./DesktopNav";
 import MobileNav from "./MobileNav";
-import NavProgress from "./NavProgress";
 
 // Deliberately a sync, cookie-free server component: it renders in the root
 // layout, so any cookies()/auth lookup here would force EVERY page in the
@@ -34,7 +33,6 @@ export default function Header() {
           <ThemeToggle />
         </div>
       </div>
-      <NavProgress />
     </header>
   );
 }

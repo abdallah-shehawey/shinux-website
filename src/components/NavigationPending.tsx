@@ -22,9 +22,9 @@ import { whenIdle } from "@/lib/warm";
 /**
  * How long a page may take before its loading screen comes up.
  *
- * The click is answered at once either way: the tab lights up and a line runs along the
- * header (useNavigationTarget, NavProgress). A loading screen on top of that is only
- * worth it for a wait. Shown for less than that, it is one more thing that changes on
+ * The click is answered before that: the tab lights up at once (useNavigationTarget) and
+ * the page being left starts to go (NavigationSkeleton). A loading screen on top of that is
+ * only worth it for a wait. Shown for less than that, it is one more thing that changes on
  * the way, and the page seems to stutter in.
  */
 export const LOADING_SCREEN_AFTER_MS = 280;
@@ -56,11 +56,6 @@ export function useNavigate() {
 /** The loading screen that is up, or null if there is none. */
 export function useLoadingScreen(): ReactElement | null {
   return useContext(PendingContext).screen;
-}
-
-/** Whether a page is on its way, from the click until it is on screen. */
-export function useIsNavigating(): boolean {
-  return useContext(PendingContext).target !== null;
 }
 
 /**
