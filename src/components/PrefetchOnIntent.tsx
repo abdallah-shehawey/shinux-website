@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { isPrivate, throughLogin } from "@/lib/route-access";
+import { shouldReadOnOpen, throughLogin } from "@/lib/route-access";
 import { mayWarm, whenIdle } from "@/lib/warm";
 
 /**
@@ -41,7 +41,7 @@ export default function PrefetchOnIntent() {
   useEffect(() => {
     const from = left.current;
     left.current = pathname;
-    if (from === pathname || isPrivate(from) || !mayWarm()) return;
+    if (from === pathname || shouldReadOnOpen(from) || !mayWarm()) return;
     return whenIdle(() => router.prefetch(from));
   }, [pathname, router]);
 
@@ -62,7 +62,7 @@ export default function PrefetchOnIntent() {
       if (!anchor || anchor.target || anchor.hasAttribute("download")) return null;
       // Covers hrefless anchors, mailto:, and everything off-site at once.
       if (anchor.origin !== window.location.origin) return null;
-      if (isPrivate(anchor.pathname)) return null;
+      if (shouldReadOnOpen(anchor.pathname)) return null;
       // An in-page fragment, or a query the page handles for itself.
       return anchor.pathname === window.location.pathname ? null : anchor;
     };

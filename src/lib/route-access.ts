@@ -8,5 +8,18 @@ export function throughLogin(href: string): string {
   return href === "/ask" && !mayBeSignedIn() ? "/login?next=/ask" : href;
 }
 
-/** One person's own pages. They are read when they are opened, never ahead of it. */
-export const isPrivate = (path: string) => /^\/(?:me|admin|welcome)(?:\/|$)/.test(path);
+export function profileHandleFromPath(path: string): string | undefined {
+  const segment = /^\/u\/([^/]+)\/?$/.exec(path)?.[1];
+  if (!segment) return;
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return;
+  }
+}
+
+/** A signed-in reader's own profile URL may redirect to their private account. */
+export function shouldReadOnOpen(path: string): boolean {
+  return /^\/(?:me|admin|welcome)(?:\/|$)/.test(path) ||
+    (profileHandleFromPath(path) !== undefined && mayBeSignedIn());
+}
