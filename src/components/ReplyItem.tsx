@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { loadClient } from "@/lib/supabase/lazy";
 import { revalidateQuestionCaches } from "@/lib/revalidate-questions";
 import Link from "@/components/Link";
 import Avatar from "@/components/Avatar";
@@ -36,7 +36,7 @@ export default function ReplyItem({
 
   async function handleDelete() {
     if (!confirm("Delete this reply? This can't be undone.")) return;
-    const supabase = createClient();
+    const supabase = await loadClient();
     const { error: deleteError } = await supabase
       .from("answer_replies")
       .delete()

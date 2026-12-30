@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { loadClient } from "@/lib/supabase/lazy";
 import { revalidateQuestionCaches } from "@/lib/revalidate-questions";
 import Link from "@/components/Link";
 import Avatar from "@/components/Avatar";
@@ -54,7 +54,7 @@ export default function AnswerForm({
     setStatus("loading");
     setErrorMessage("");
 
-    const supabase = createClient();
+    const supabase = await loadClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();

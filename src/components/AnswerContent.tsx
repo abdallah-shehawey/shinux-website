@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { loadClient } from "@/lib/supabase/lazy";
 import { revalidateQuestionCaches } from "@/lib/revalidate-questions";
 import { bodyDirection } from "@/lib/bidi";
 import Link from "@/components/Link";
@@ -56,7 +56,7 @@ export default function AnswerContent({
     }
 
     setStatus("loading");
-    const supabase = createClient();
+    const supabase = await loadClient();
     const { error } = await supabase.from("answers").update({ body: trimmed }).eq("id", answerId);
 
     if (error) {
@@ -80,7 +80,7 @@ export default function AnswerContent({
   async function handleDelete() {
     if (!confirm("Delete this answer? This can't be undone.")) return;
     setStatus("loading");
-    const supabase = createClient();
+    const supabase = await loadClient();
     const { error } = await supabase.from("answers").delete().eq("id", answerId);
     if (error) {
       setStatus("error");

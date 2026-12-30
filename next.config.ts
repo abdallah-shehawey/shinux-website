@@ -66,7 +66,14 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 7 * 24 * 60 * 60,
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // A new version of a font gets a new file name, so a browser can keep this one.
+      {
+        source: "/fonts/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+    ];
   },
   async redirects() {
     return [

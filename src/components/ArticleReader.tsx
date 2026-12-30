@@ -52,7 +52,6 @@ export default function ArticleReader({
   const [locale, setLocale] = useState(defaultLocale);
   const current = rendered[locale] ?? rendered[defaultLocale];
   const isRtl = locale === "ar";
-  const langStyle = isRtl ? { fontFamily: "var(--font-ibm-plex-arabic)" } : undefined;
 
   // RTL: TOC on the left, content on the right (natural Arabic reading flow).
   // LTR: content on the left, TOC on the right (standard English layout).
@@ -96,7 +95,7 @@ export default function ArticleReader({
             )}
           </div>
 
-          <header className="mb-8" dir={isRtl ? "rtl" : "ltr"} lang={locale} style={langStyle}>
+          <header className="mb-8" dir={isRtl ? "rtl" : "ltr"} lang={locale}>
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
               <BidiText text={current.title} dir={isRtl ? "rtl" : "ltr"} />
             </h1>
@@ -123,7 +122,6 @@ export default function ArticleReader({
             className="prose prose-float"
             dir={isRtl ? "rtl" : "ltr"}
             lang={locale}
-            style={langStyle}
             dangerouslySetInnerHTML={{ __html: current.html }}
           />
           <CopyCodeButtons key={`copy-${locale}`} containerId={CONTENT_ID} />

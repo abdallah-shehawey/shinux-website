@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { loadClient } from "@/lib/supabase/lazy";
 import { findActiveMention } from "@/lib/mentions";
 import { ilikePattern } from "@/lib/postgrest";
 import { typingDirection } from "@/lib/typing-direction";
@@ -143,7 +143,7 @@ export default function MentionTextarea({
     let cancelled = false;
     const query = mention.query;
     const timer = setTimeout(async () => {
-      const supabase = createClient();
+      const supabase = await loadClient();
       let request = supabase
         .from("profiles_public")
         .select("username, display_name, avatar_url")

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { loadClient } from "@/lib/supabase/lazy";
 import { revalidateQuestionCaches } from "@/lib/revalidate-questions";
 import { questionSide } from "@/lib/bidi";
 import { typingDirection } from "@/lib/typing-direction";
@@ -71,7 +71,7 @@ export default function QuestionContent({
     }
 
     setStatus("loading");
-    const supabase = createClient();
+    const supabase = await loadClient();
     const { error } = await supabase
       .from("questions")
       .update({ title: trimmedTitle, body: bodyValue.trim() })
@@ -99,7 +99,7 @@ export default function QuestionContent({
   async function handleDelete() {
     if (!confirm("Delete this question? This can't be undone.")) return;
     setStatus("loading");
-    const supabase = createClient();
+    const supabase = await loadClient();
     const { error } = await supabase.from("questions").delete().eq("id", questionId);
     if (error) {
       setStatus("error");
@@ -194,7 +194,6 @@ export default function QuestionContent({
           {bodyHtml && (
             <div
               className="prose mt-3 max-w-none"
-              style={isRtl ? { fontFamily: "var(--font-ibm-plex-arabic)" } : undefined}
               dangerouslySetInnerHTML={{ __html: bodyHtml }}
             />
           )}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { loadClient } from "@/lib/supabase/lazy";
 import Link from "@/components/Link";
 import Avatar from "@/components/Avatar";
 import MentionTextarea from "@/components/MentionTextarea";
@@ -85,7 +85,7 @@ export default function CommentComposer({
     setStatus("loading");
     setErrorMessage("");
 
-    const supabase = createClient();
+    const supabase = await loadClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { loadClient } from "@/lib/supabase/lazy";
 import { useSession } from "@/lib/use-session";
 import { extractMentions } from "@/lib/mentions";
 import {
@@ -28,6 +28,8 @@ import type { ThreadViewer } from "@/lib/viewer";
 /** Enough that no real discussion here is ever cut off, low enough to be a cap. */
 const MAX_COMMENTS = 300;
 
+const LOAD_ERROR = "The discussion could not be loaded. Try reloading the page.";
+
 const COLUMNS =
   "id, target_kind, target_slug, parent_id, body, created_at, author_id, author_display, author_avatar, author_username";
 
@@ -50,11 +52,12 @@ export default function CommentsSection({
   // A #comment-<id> link is only worth following once, and only if the comment
   // it names actually arrived.
   const jumped = useRef(false);
+  const sectionRef = useRef<HTMLElement>(null);
 
   const target: CommentTarget = useMemo(() => ({ kind, slug, title }), [kind, slug, title]);
 
   const load = useCallback(async () => {
-    const supabase = createClient();
+    const supabase = await loadClient();
     const { data, error } = await supabase
       .from("comments_public")
       .select(COLUMNS)
@@ -68,7 +71,7 @@ export default function CommentsSection({
       // of use to whoever can do something about it. A Postgres error in the
       // middle of an article reads as the site being broken.
       console.warn("[comments] load failed:", error.message);
-      setLoadError("The discussion could not be loaded. Try reloading the page.");
+      setLoadError(LOAD_ERROR);
       setRows([]);
       return;
     }
@@ -92,18 +95,31 @@ export default function CommentsSection({
     setMentionHandles((profiles ?? []).map((p) => p.username as string));
   }, [kind, slug]);
 
+  // Fetched when the reader comes within a screen or so of it, not when the page
+  // opens: most of them are here for the article. A link to a comment goes straight
+  // to it, so that one does not wait.
   useEffect(() => {
-    let cancelled = false;
-    // Behind a closure, and re-checked on the way in, so a discussion that is
-    // still loading when the reader moves on cannot land on the next page's
-    // section.
-    const run = () => {
-      if (!cancelled) void load();
-    };
-    run();
-    return () => {
-      cancelled = true;
-    };
+    const section = sectionRef.current;
+    if (!section) return;
+    const read = () =>
+      void load().catch(() => {
+        setLoadError(LOAD_ERROR);
+        setRows([]);
+      });
+    if (window.location.hash.startsWith("#comment")) {
+      read();
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        read();
+      },
+      { rootMargin: "800px 0px" },
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
   }, [load]);
 
   // The signed-in reader, as the composer needs them: enough to draw their
@@ -114,7 +130,7 @@ export default function CommentsSection({
     if (!user) return;
     let alive = true;
     const run = async () => {
-      const supabase = createClient();
+      const supabase = await loadClient();
       const { data } = await supabase
         .from("profiles")
         .select("display_name, username, avatar_url")
@@ -177,7 +193,7 @@ export default function CommentsSection({
   const total = rows?.length ?? 0;
 
   return (
-    <section id="comments" className="mt-12 border-t border-border pt-8">
+    <section id="comments" ref={sectionRef} className="mt-12 border-t border-border pt-8">
       <h2 className="text-lg font-semibold">
         Comments
         {rows !== null && total > 0 && <span className="ms-2 font-mono text-sm text-muted">{total}</span>}

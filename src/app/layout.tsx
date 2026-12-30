@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, IBM_Plex_Sans_Arabic, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { site, siteUrl } from "@/lib/site";
 import { feedAlternate } from "@/lib/metadata";
@@ -20,14 +20,8 @@ const inter = Inter({
   display: "swap",
 });
 
-// Still loaded even though the site UI is English-only: individual articles
-// can be written in Arabic and are rendered with this font (see ArticlePage).
-const ibmPlexArabic = IBM_Plex_Sans_Arabic({
-  subsets: ["arabic"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-ibm-plex-arabic",
-  display: "swap",
-});
+// The Arabic font is not here: next/font would download it on every page, English
+// ones included. See "IBM Plex Sans Arabic" in globals.css and src/lib/arabic-font.ts.
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
@@ -109,7 +103,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="en"
       dir="ltr"
       suppressHydrationWarning
-      className={`${inter.variable} ${ibmPlexArabic.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <head>
         <ThemeScript />

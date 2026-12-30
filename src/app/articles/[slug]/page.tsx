@@ -7,6 +7,7 @@ import {
   getRelatedArticles,
   type ArticleMeta,
 } from "@/lib/articles";
+import { preloadArabicFont } from "@/lib/arabic-font";
 import type { Direction } from "@/lib/bidi";
 import { renderMarkdown } from "@/lib/markdown";
 import { siteAuthor } from "@/lib/site";
@@ -83,7 +84,6 @@ function AdjacentCard({
       <p
         className="mt-1 font-medium"
         lang={article.locale}
-        style={isRtl ? { fontFamily: "var(--font-ibm-plex-arabic)" } : undefined}
       >
         <BidiText text={article.title} dir={side} />
       </p>
@@ -127,6 +127,7 @@ export default async function ArticlePage({
 
   const path = `/articles/${slug}`;
   const side: Direction = article.locale === "ar" ? "rtl" : "ltr";
+  if (side === "rtl") preloadArabicFont();
 
   return (
     <>

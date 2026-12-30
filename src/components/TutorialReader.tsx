@@ -39,7 +39,6 @@ export default function TutorialReader({
   children?: React.ReactNode;
 }) {
   const isRtl = /[\u0600-\u06FF]/.test(title || "");
-  const langStyle = isRtl ? { fontFamily: "var(--font-ibm-plex-arabic)" } : undefined;
 
   // LTR: Lessons sidebar (left) | Content (middle) | TOC sidebar (right)
   // RTL: TOC sidebar (left) | Content (middle) | Lessons sidebar (right)
@@ -69,7 +68,7 @@ export default function TutorialReader({
           />
         </div>
 
-        <header className="mb-8" dir={isRtl ? "rtl" : "ltr"} lang={isRtl ? "ar" : "en"} style={langStyle}>
+        <header className="mb-8" dir={isRtl ? "rtl" : "ltr"} lang={isRtl ? "ar" : "en"}>
           <p className="mb-3 font-mono text-xs text-muted" dir="ltr">{readingMinutes} min read</p>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
             <BidiText text={title} dir={isRtl ? "rtl" : "ltr"} />
@@ -90,7 +89,6 @@ export default function TutorialReader({
           className="prose prose-float"
           dir={isRtl ? "rtl" : "ltr"}
           lang={isRtl ? "ar" : "en"}
-          style={langStyle}
           dangerouslySetInnerHTML={{ __html: html }}
         />
         <CopyCodeButtons containerId={CONTENT_ID} />

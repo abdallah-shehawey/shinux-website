@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { preloadArabicFont } from "@/lib/arabic-font";
 import { questionSide } from "@/lib/bidi";
 import { getQuestionThread } from "@/lib/questions";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
@@ -53,6 +54,8 @@ export default async function QuestionDetailPage({
   const [thread, user] = await Promise.all([getQuestionThread(slug), getCurrentUser()]);
   if (!thread) notFound();
   const { question, questionHtml, answers, repliesByAnswer, mentionHandles } = thread;
+  const side = questionSide(question.title, question.locale);
+  if (side === "rtl") preloadArabicFont();
 
   // Session-scoped read: only signed-in visitors pay it. One profile row does
   // two jobs — gating the admin controls, and giving the composers an avatar to
@@ -148,7 +151,7 @@ export default async function QuestionDetailPage({
             composer belong to the question, while each answer inside sets its
             own direction from its own text. */}
         <section
-          dir={questionSide(question.title, question.locale)}
+          dir={side}
           className="mt-4 border-t border-border pt-5"
         >
           {/* dir="ltr" on the English UI strings inside this section: without

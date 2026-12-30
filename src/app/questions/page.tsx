@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { preloadArabicFont } from "@/lib/arabic-font";
 import { getCachedPublicQuestions, getAllQuestionTags } from "@/lib/questions";
 import { getQuestionOrder } from "@/lib/question-order";
 import { pageMetadata } from "@/lib/metadata";
@@ -22,6 +23,9 @@ export default async function QuestionsPage() {
     getAllQuestionTags(),
     getQuestionOrder(),
   ]);
+
+  // The titles, which is all the Arabic there is here.
+  if (questions.some((question) => question.locale === "ar")) preloadArabicFont([600]);
 
   return (
     <div className="mx-auto w-full px-4 pt-6 pb-12 sm:px-8 lg:px-12">

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import { createClient } from "@/lib/supabase/client";
+import { loadClient, mayBeSignedIn } from "@/lib/supabase/lazy";
 
 export type SessionInfo = { user: User | null; isAdmin: boolean };
 
@@ -55,7 +55,14 @@ function writeRoleHint(userId: string, isAdmin: boolean) {
 
 function loadSession(): Promise<SessionInfo> {
   cached ??= (async () => {
-    const supabase = createClient();
+    // No session cookie, nobody to ask about: most visitors stop here, without
+    // having downloaded the client. Signing in always comes back through a full
+    // page load (/auth/callback), so this is asked again when the answer changes.
+    if (!mayBeSignedIn()) {
+      snapshot = { user: null, isAdmin: false };
+      return snapshot;
+    }
+    const supabase = await loadClient();
     // Reads the persisted session locally; no network.
     const {
       data: { session },
@@ -116,29 +123,32 @@ export function useSession(): SessionInfo | null {
       if (alive) setInfo(s);
     });
 
-    const supabase = createClient();
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
-        cached = null;
-        snapshot = null;
-        if (event === "SIGNED_OUT") {
-          try {
-            sessionStorage.removeItem(ROLE_HINT_KEY);
-          } catch {
-            /* nothing to clear */
+    let unsubscribe = () => {};
+    if (mayBeSignedIn()) {
+      void loadClient().then((supabase) => {
+        if (!alive) return;
+        const { data } = supabase.auth.onAuthStateChange((event) => {
+          if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+          cached = null;
+          snapshot = null;
+          if (event === "SIGNED_OUT") {
+            try {
+              sessionStorage.removeItem(ROLE_HINT_KEY);
+            } catch {
+              /* nothing to clear */
+            }
           }
-        }
-        loadSession().then((s) => {
-          if (alive) setInfo(s);
+          loadSession().then((s) => {
+            if (alive) setInfo(s);
+          });
         });
-      }
-    });
+        unsubscribe = () => data.subscription.unsubscribe();
+      });
+    }
 
     return () => {
       alive = false;
-      subscription.unsubscribe();
+      unsubscribe();
     };
   }, []);
 

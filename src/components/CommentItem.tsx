@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { loadClient } from "@/lib/supabase/lazy";
 import { commentAnchorId, type CommentRecord } from "@/lib/comments";
 import Link from "@/components/Link";
 import Avatar from "@/components/Avatar";
@@ -53,7 +53,7 @@ export default function CommentItem({
     const what = isReply ? "reply" : "comment";
     if (!confirm(`Delete this ${what}? This can't be undone.`)) return;
     setBusy(true);
-    const supabase = createClient();
+    const supabase = await loadClient();
     const { error: deleteError } = await supabase.from("comments").delete().eq("id", comment.id);
     setBusy(false);
     if (deleteError) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { loadClient } from "@/lib/supabase/lazy";
 
 export interface DragReorderListProps<T> {
   initialItems: T[];
@@ -89,7 +89,7 @@ export default function DragReorderList<T>({
   async function persist(next: T[]) {
     setSaving(true);
     setErrorMessage("");
-    const supabase = createClient();
+    const supabase = await loadClient();
     const { error } = await supabase
       .from(table)
       .upsert(next.map((item, i) => ({ [idColumn]: getId(item), position: i })));
