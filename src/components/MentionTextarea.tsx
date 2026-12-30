@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import { createClient } from "@/lib/supabase/client";
 import { findActiveMention } from "@/lib/mentions";
 import { ilikePattern } from "@/lib/postgrest";
+import { typingDirection } from "@/lib/typing-direction";
 import Avatar from "@/components/Avatar";
 
 // ------------------------------------------------------------------------------
@@ -244,6 +245,7 @@ export default function MentionTextarea({
   return (
     <div className="relative">
       <textarea
+        {...typingDirection(value)}
         {...textareaProps}
         ref={textareaRef}
         value={value}
@@ -289,10 +291,10 @@ export default function MentionTextarea({
                   size="md"
                 />
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold text-fg" dir="auto">
-                    {candidate.display_name || candidate.username}
+                  <span className="block truncate text-sm font-semibold text-fg">
+                    <bdi>{candidate.display_name || candidate.username}</bdi>
                   </span>
-                  <span className="block truncate font-mono text-xs text-muted">
+                  <span className="block truncate font-mono text-xs text-muted" dir="ltr">
                     @{candidate.username}
                   </span>
                 </span>

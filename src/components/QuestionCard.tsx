@@ -1,10 +1,13 @@
 import type { QuestionSummary } from "@/lib/questions";
+import { questionSide } from "@/lib/bidi";
 import Link from "./Link";
 import AuthorInline from "./AuthorInline";
+import BidiText from "./BidiText";
 import TagList from "./TagList";
 import TimeAgo from "./TimeAgo";
 
 export default function QuestionCard({ question }: { question: QuestionSummary }) {
+  const side = questionSide(question.title, question.locale);
   return (
     // Relative + a full-cover link underneath so the whole card still opens
     // the question, while AuthorInline's own link (above it, z-10) stays
@@ -16,7 +19,7 @@ export default function QuestionCard({ question }: { question: QuestionSummary }
           real one lands. */}
       <Link
         href={`/questions/${question.slug}`}
-        data-skeleton-dir={question.locale === "ar" ? "rtl" : undefined}
+        data-skeleton-dir={side === "rtl" ? "rtl" : undefined}
         className="card-hit absolute inset-0 z-0"
         aria-label={question.title}
       />
@@ -36,15 +39,17 @@ export default function QuestionCard({ question }: { question: QuestionSummary }
         )}
       </p>
       <div className="flex-1">
-        <h3 className="line-clamp-2 text-lg font-semibold text-fg group-hover:text-accent transition-colors" dir="auto" lang={question.locale}>
-          {question.title}
+        <h3 className="line-clamp-2 text-lg font-semibold text-fg group-hover:text-accent transition-colors" dir={side} lang={question.locale}>
+          <BidiText text={question.title} dir={side} />
         </h3>
       </div>
-      <TagList tags={question.tags} />
+      <TagList tags={question.tags} dir={side} />
       {/* Answers only — the question upvote was removed, so its count would be
           a number nothing can ever move. */}
-      <p className="mt-1 font-mono text-xs text-muted">
-        {question.answer_count} {question.answer_count === 1 ? "answer" : "answers"}
+      <p className="mt-1 font-mono text-xs text-muted" dir={side}>
+        <bdi dir="ltr">
+          {question.answer_count} {question.answer_count === 1 ? "answer" : "answers"}
+        </bdi>
       </p>
     </div>
   );

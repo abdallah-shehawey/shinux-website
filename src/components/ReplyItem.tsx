@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { revalidateQuestionCaches } from "@/lib/revalidate-questions";
-import { detectDirection } from "@/lib/bidi";
 import Link from "@/components/Link";
 import Avatar from "@/components/Avatar";
 import MentionText from "@/components/MentionText";
@@ -80,29 +79,23 @@ export default function ReplyItem({
                 what every chat app does: the name at the bubble's start,
                 Arabic text right-aligned inside it. */}
             <div className="bubble bubble-nested">
-              <p className="bidi-isolate text-sm font-semibold">
+              <p className="text-sm font-semibold">
                 {reply.author_username ? (
                   <Link
                     href={`/u/${reply.author_username}`}
                     className="text-fg transition hover:text-accent hover:underline"
                   >
-                    {authorName}
+                    <bdi>{authorName}</bdi>
                   </Link>
                 ) : (
-                  <span className="text-fg">{authorName}</span>
+                  <bdi className="text-fg">{authorName}</bdi>
                 )}
               </p>
-              {/* detectDirection, not dir="auto": the auto rule takes the first
-                  strong character, and every reply now opens with an @mention —
-                  a Latin handle — which flipped whole Arabic paragraphs to LTR.
-                  detectDirection has the 2:1 dominance override for exactly this
-                  (see bidi.ts). */}
-              <p
-                className="mt-0.5 text-[0.95rem] whitespace-pre-wrap text-fg"
-                dir={detectDirection(reply.body)}
-              >
-                <MentionText text={reply.body} knownHandles={mentionHandles} />
-              </p>
+              <MentionText
+                text={reply.body}
+                knownHandles={mentionHandles}
+                className="mt-0.5 text-[0.95rem] text-fg"
+              />
             </div>
 
             <div className="bubble-menu">

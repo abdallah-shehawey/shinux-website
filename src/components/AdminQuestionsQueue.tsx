@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/client";
 import { revalidateQuestionCaches } from "@/lib/revalidate-questions";
 import { slugify } from "@/lib/slug";
 import type { PendingQuestion } from "@/lib/questions";
+import { BidiBlock } from "@/components/BidiText";
+import MentionText from "@/components/MentionText";
 import QuestionImages from "@/components/QuestionImages";
 import TimeAgo from "@/components/TimeAgo";
 
@@ -87,7 +89,9 @@ export default function AdminQuestionsQueue({ initial }: { initial: PendingQuest
         return (
           <div key={q.id} className="card">
             <div className="mb-2 flex flex-wrap items-center gap-2 font-mono text-xs text-muted">
-              <span>By {authorName}</span>
+              <span>
+                By <bdi>{authorName}</bdi>
+              </span>
               {q.is_anonymous && (
                 <span className="tag-chip" title="Will be published as anonymous">
                   🕶️ anonymous
@@ -97,16 +101,17 @@ export default function AdminQuestionsQueue({ initial }: { initial: PendingQuest
               <TimeAgo iso={q.created_at} />
               {q.locale === "ar" && <span className="tag-chip">AR</span>}
             </div>
-            <h2 className="mb-1 text-lg font-semibold text-fg" dir="auto" lang={q.locale}>
-              {q.title}
-            </h2>
-            <p
-              className="mb-3 whitespace-pre-wrap break-words text-sm text-muted"
-              dir="auto"
+            <BidiBlock
+              as="h2"
+              text={q.title}
               lang={q.locale}
-            >
-              {q.body}
-            </p>
+              className="mb-1 text-lg font-semibold text-fg"
+            />
+            <MentionText
+              text={q.body}
+              knownHandles={[]}
+              className="mb-3 break-words text-sm text-muted"
+            />
             {q.images.length > 0 && (
               <div className="mb-4 max-w-md">
                 <QuestionImages images={q.images} />

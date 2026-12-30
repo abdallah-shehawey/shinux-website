@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { revalidateQuestionCaches } from "@/lib/revalidate-questions";
-import { detectDirection } from "@/lib/bidi";
+import { bodyDirection } from "@/lib/bidi";
 import Link from "@/components/Link";
 import TimeAgo from "@/components/TimeAgo";
 import ThreadMenu, { type ThreadMenuItem } from "@/components/ThreadMenu";
@@ -110,7 +110,6 @@ export default function AnswerContent({
         <MentionTextarea
           value={bodyValue}
           onChange={setBodyValue}
-          dir="auto"
           aria-label="Answer text"
           rows={6}
           autoFocus
@@ -133,16 +132,16 @@ export default function AnswerContent({
     <>
       <div className="bubble-row">
         <div className="bubble">
-          <p className="bidi-isolate text-sm font-semibold">
+          <p className="text-sm font-semibold">
             {authorUsername ? (
               <Link
                 href={`/u/${authorUsername}`}
                 className="text-fg transition hover:text-accent hover:underline"
               >
-                {authorDisplay}
+                <bdi>{authorDisplay}</bdi>
               </Link>
             ) : (
-              <span className="text-fg">{authorDisplay}</span>
+              <bdi className="text-fg">{authorDisplay}</bdi>
             )}
             {isAccepted && (
               <span className="ms-2 rounded-full border border-accent px-1.5 py-px align-middle font-mono text-[0.65rem] font-medium text-accent">
@@ -155,7 +154,7 @@ export default function AnswerContent({
 
           <div
             className="prose mt-0.5 max-w-none text-[0.95rem]"
-            dir={detectDirection(body)}
+            dir={bodyDirection(body)}
             dangerouslySetInnerHTML={{ __html: bodyHtml }}
           />
         </div>

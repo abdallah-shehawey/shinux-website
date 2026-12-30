@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { detectDirection } from "@/lib/bidi";
+import { bodyDirection } from "@/lib/bidi";
 import Avatar from "@/components/Avatar";
 import AnswerContent from "@/components/AnswerContent";
 import ReplyItem from "@/components/ReplyItem";
@@ -72,7 +72,7 @@ export default function AnswerThread({
     // side that its text actually starts from.
     <div
       id={`answer-${answer.id}`}
-      dir={detectDirection(answer.body)}
+      dir={bodyDirection(answer.body)}
       className="flex scroll-mt-28 gap-2.5"
     >
       <Avatar

@@ -4,7 +4,9 @@ import { redirect } from "next/navigation";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { getOwnQuestions } from "@/lib/questions";
 import { getUserNotifications } from "@/lib/notifications";
+import { BidiBlock } from "@/components/BidiText";
 import Link from "@/components/Link";
+import RejectionReason from "@/components/RejectionReason";
 import SignOutButton from "@/components/SignOutButton";
 import ProfileEditor from "@/components/ProfileEditor";
 import NotificationsList from "@/components/NotificationsList";
@@ -105,9 +107,7 @@ export default async function MePage() {
             {questions.map((q) => (
               <OwnQuestion key={q.id} slug={q.slug}>
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-fg" dir="auto">
-                    {q.title}
-                  </p>
+                  <BidiBlock text={q.title} className="text-sm font-medium text-fg" />
                   {q.is_anonymous && (
                     <p className="mt-0.5 text-xs text-muted">Posted anonymously</p>
                   )}
@@ -120,10 +120,11 @@ export default async function MePage() {
                       Until now it was written by the admin, mailed out, and
                       then shown nowhere in the site itself. */}
                   {q.status === "rejected" && q.rejection_reason && (
-                    <p className="mt-1.5 text-xs text-fg" dir="auto">
-                      <span className="text-muted">Reason: </span>
-                      {q.rejection_reason}
-                    </p>
+                    <RejectionReason
+                      reason={q.rejection_reason}
+                      className="mt-1.5 text-xs text-fg"
+                      labelClassName="text-muted"
+                    />
                   )}
                 </div>
                 <span className="tag-chip shrink-0">{STATUS_LABEL[q.status] ?? q.status}</span>

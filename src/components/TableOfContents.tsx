@@ -2,14 +2,15 @@
 
 import { useEffect, useRef } from "react";
 import type { TocItem } from "@/lib/markdown";
+import BidiText from "@/components/BidiText";
 import { useActiveHeading } from "@/components/useActiveHeading";
 import { revealWithin, scrollBehavior } from "@/lib/motion";
 
 // Generic table-of-contents renderer — takes plain TocItem[] as props, no
 // coupling to how the Markdown was sourced (spec §12: reusable pieces).
-// `dir`/`lang` apply only to the heading list, since those items come from
-// the article's own content language while the "On this page" label stays
-// in the site's (English) UI language.
+// `dir` is the article's: the label and every heading start from its side, and a
+// heading in the other language still reads its own way (BidiText). `lang` is only
+// for the headings, since the label is in the site's (English) UI language.
 //
 // Highlights the section being read (see useActiveHeading), with the same accent
 // rail and tint as the current lesson in the Lessons sidebar.
@@ -37,12 +38,12 @@ export default function TableOfContents({
   if (items.length === 0) return null;
 
   return (
-    <nav aria-label={title} className="card reader-rail flex flex-col overflow-hidden">
+    <nav aria-label={title} dir={dir} className="card reader-rail flex flex-col overflow-hidden">
       <p className="mb-3 shrink-0 text-xs font-semibold uppercase tracking-wide text-muted">
         {title}
       </p>
       <div ref={listRef} className="thin-scroll min-h-0 flex-1 overflow-y-auto">
-        <ul className="space-y-1 text-sm" dir={dir} lang={lang}>
+        <ul className="space-y-1 text-sm" lang={lang}>
           {items.map((item) => {
             const active = item.id === activeId;
             return (
@@ -56,7 +57,7 @@ export default function TableOfContents({
                       : "border-transparent text-muted"
                   }`}
                 >
-                  {item.text}
+                  <BidiText text={item.text} dir={dir} />
                 </a>
               </li>
             );

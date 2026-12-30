@@ -140,7 +140,6 @@ export default function CommentComposer({
               autoFocus={autoFocus}
               focusKey={focusKey}
               autoGrow
-              dir="auto"
               rows={1}
               value={body}
               onChange={onBodyChange}

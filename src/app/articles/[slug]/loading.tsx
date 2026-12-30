@@ -80,13 +80,10 @@ export default function Loading() {
 
             {/* ── TOC sidebar ── */}
             <aside className="hidden lg:flex lg:flex-col">
-              {/* The "On this page" label is site chrome and stays English;
-                  only the heading list follows the article — same split as the
-                  real TableOfContents. The card carries the LTR because a bar
-                  only hugs a side its *container* chose; the list mirrors back
-                  on its own. Which side of the grid this rail lands on is
-                  already settled by the grid above. */}
-              <div className="card reader-rail flex flex-col overflow-hidden" dir="ltr">
+              {/* The label and the heading list both start from the article's
+                  side, as in the real TableOfContents. Which side of the grid
+                  this rail lands on is settled by the grid above. */}
+              <div className="card reader-rail flex flex-col overflow-hidden">
                 <div className="mb-4 h-3 w-24 shrink-0 rounded bg-border" />
                 <div className="skeleton-mirror min-h-0 flex-1 space-y-2.5 overflow-hidden">
                   <div className="h-3.5 w-full rounded bg-border" />

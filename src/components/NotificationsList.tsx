@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import BidiText, { BidiBlock } from "@/components/BidiText";
 import Link from "@/components/Link";
+import RejectionReason from "@/components/RejectionReason";
 import TimeAgo from "@/components/TimeAgo";
 import {
   notificationLabel,
@@ -50,17 +52,14 @@ export default function NotificationsList({ initial }: { initial: NotificationRe
           const inner = (
             <div className={`card flex items-center justify-between gap-3 ${href ? "hover:border-accent" : ""}`}>
               <div>
-                <p className="text-sm font-medium text-fg">{notificationLabel(n)}</p>
-                {subtitle && (
-                  <p className="mt-0.5 text-sm text-muted" dir="auto">
-                    {subtitle}
-                  </p>
-                )}
+                <p className="text-sm font-medium text-fg"><BidiText text={notificationLabel(n)} dir="ltr" /></p>
+                {subtitle && <BidiBlock text={subtitle} className="mt-0.5 text-sm text-muted" />}
                 {n.payload.rejection_reason && (
-                  <p className="mt-1 text-sm text-muted" dir="auto">
-                    <span className="font-medium text-fg">Reason: </span>
-                    {n.payload.rejection_reason}
-                  </p>
+                  <RejectionReason
+                    reason={n.payload.rejection_reason}
+                    className="mt-1 text-sm text-muted"
+                    labelClassName="font-medium text-fg"
+                  />
                 )}
                 <p className="mt-1 font-mono text-xs text-muted">
                   <TimeAgo iso={n.created_at} />

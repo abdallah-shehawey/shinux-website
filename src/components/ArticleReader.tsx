@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import BidiText from "@/components/BidiText";
 import Link from "@/components/Link";
 import TableOfContents from "@/components/TableOfContents";
 import OnThisPageFab from "@/components/OnThisPageFab";
@@ -96,8 +97,8 @@ export default function ArticleReader({
           </div>
 
           <header className="mb-8" dir={isRtl ? "rtl" : "ltr"} lang={locale} style={langStyle}>
-            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl" dir="auto">
-              {current.title}
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              <BidiText text={current.title} dir={isRtl ? "rtl" : "ltr"} />
             </h1>
             {tags.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-1.5" dir={isRtl ? "rtl" : "ltr"}>
@@ -107,7 +108,7 @@ export default function ArticleReader({
                     href={`/articles?tags=${encodeURIComponent(tag)}`}
                     className="tag-chip"
                   >
-                    {tag}
+                    <bdi>{tag}</bdi>
                   </Link>
                 ))}
               </div>

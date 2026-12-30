@@ -3,7 +3,8 @@
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { detectDirection } from "@/lib/bidi";
+import { bodyDirection, textDirection } from "@/lib/bidi";
+import { typingDirection } from "@/lib/typing-direction";
 import Link from "@/components/Link";
 import Avatar from "@/components/Avatar";
 import MentionTextarea from "@/components/MentionTextarea";
@@ -166,7 +167,8 @@ export default function AskForm({ viewer }: { viewer: ThreadViewer }) {
     // which font it renders in, but nobody should have to declare it: it is
     // read off what was actually typed, with the same detector the answers and
     // replies already use.
-    const locale = detectDirection(`${title}\n${body}`) === "rtl" ? "ar" : "en";
+    const locale =
+      textDirection(title) === "rtl" || bodyDirection(body) === "rtl" ? "ar" : "en";
 
     const row = {
       author_id: user.id,
@@ -272,7 +274,7 @@ export default function AskForm({ viewer }: { viewer: ThreadViewer }) {
         <input
           id="title"
           required
-          dir="auto"
+          {...typingDirection(title)}
           maxLength={200}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -285,7 +287,6 @@ export default function AskForm({ viewer }: { viewer: ThreadViewer }) {
           id="body"
           required
           autoGrow
-          dir="auto"
           rows={5}
           value={body}
           onChange={setBody}

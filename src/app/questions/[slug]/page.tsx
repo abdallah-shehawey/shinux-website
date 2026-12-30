@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { questionSide } from "@/lib/bidi";
 import { getQuestionThread } from "@/lib/questions";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { pageMetadata } from "@/lib/metadata";
@@ -147,7 +148,7 @@ export default async function QuestionDetailPage({
             composer belong to the question, while each answer inside sets its
             own direction from its own text. */}
         <section
-          dir={question.locale === "ar" ? "rtl" : "ltr"}
+          dir={questionSide(question.title, question.locale)}
           className="mt-4 border-t border-border pt-5"
         >
           {/* dir="ltr" on the English UI strings inside this section: without
@@ -164,8 +165,8 @@ export default async function QuestionDetailPage({
           </h2>
 
           {answers.length === 0 ? (
-            <p dir="ltr" className="mb-5 text-sm text-muted">
-              No answers yet — be the first to help out.
+            <p className="mb-5 text-sm text-muted">
+              <bdi dir="ltr">No answers yet. Be the first to help out.</bdi>
             </p>
           ) : (
             <div className="mb-6 flex flex-col gap-5">

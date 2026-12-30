@@ -1,5 +1,6 @@
 "use client";
 
+import BidiText from "@/components/BidiText";
 import TableOfContents from "@/components/TableOfContents";
 import OnThisPageFab from "@/components/OnThisPageFab";
 import TutorialSidebar from "@/components/TutorialSidebar";
@@ -70,12 +71,14 @@ export default function TutorialReader({
 
         <header className="mb-8" dir={isRtl ? "rtl" : "ltr"} lang={isRtl ? "ar" : "en"} style={langStyle}>
           <p className="mb-3 font-mono text-xs text-muted" dir="ltr">{readingMinutes} min read</p>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            <BidiText text={title} dir={isRtl ? "rtl" : "ltr"} />
+          </h1>
           {tags.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-1.5" dir={isRtl ? "rtl" : "ltr"}>
               {tags.map((tag) => (
                 <span key={tag} className="tag-chip">
-                  {tag}
+                  <bdi>{tag}</bdi>
                 </span>
               ))}
             </div>

@@ -123,8 +123,9 @@ kbd,
 
 /* ---- Bidi safety net ----
    Every free-text field follows the language being typed (Arabic ⇄ English),
-   even fields added in the future that forget an explicit dir="auto". Rendered
-   Markdown gets per-block dir="auto" from src/lib/markdown.ts instead. */
+   even fields added in the future that forget a direction. The comment boxes go one
+   further (src/lib/typing-direction.ts), and rendered text has rules of its own
+   (src/lib/bidi.ts). */
 textarea,
 input[type="text"],
 input[type="search"],
@@ -362,14 +363,10 @@ input:not([type]) {
   max-width: 100%;
 }
 
-/* A display name inside a post that has taken its author's direction. It must
-   NOT carry dir="auto": that resolves from the name's own letters, so a Latin
-   name inside an Arabic post became an LTR block and aligned itself to the
-   left, away from the avatar it belongs to. Isolation gives the same
-   protection — the name can never reorder the text around it — while leaving
-   the placement to the post. */
-.bidi-isolate {
-  unicode-bidi: isolate;
+/* One line of a paragraph whose lines are in different languages, each on its own
+   side (src/lib/rehype-bidi.ts, MentionText). */
+.bidi-line {
+  display: block;
 }
 
 /* A bubble and its "⋯" menu. The menu lives OUTSIDE the bubble because the
@@ -892,16 +889,10 @@ input:not([type]) {
    article keeps its text on the right with the image on the left, and an
    English one mirrors that.
 
-   The side is driven by the READER's own dir, never by the image paragraph's:
-   markdown.ts stamps every block with detectDirection(), and a paragraph
-   holding nothing but an <img> has no text at all — so it always comes out
-   dir="ltr" and would flip Arabic articles to the wrong side.
-
-   That same stamp is why the margins here are PHYSICAL. `margin-inline`
-   resolves against the element's own direction, so on the dir="ltr" image
-   paragraph inside an Arabic article it put the gap on the left — against the
-   outer edge — and left the text touching the picture. Spelling both sides out
-   per direction is the only reading that survives the mismatch.
+   The side is driven by the READER's own dir, never by the image paragraph's: a
+   paragraph holding nothing but an <img> has no words to read a direction from,
+   and older saved HTML still carries dir="ltr" on it. The margins are PHYSICAL
+   for the same reason, so the gap is always between the picture and the text.
 
    Only from the tablet breakpoint up. Below it the column is too narrow to
    hold text next to a picture, so the base centered-block layout stands. */
@@ -1019,6 +1010,13 @@ input:not([type]) {
   .prose img[width] {
     --img-cap: 340px;
   }
+}
+/* Code reads left to right wherever it is, and is cut off from the line around it:
+   on an Arabic one, `C:` used to come out as ":C" and `.git` as "git.". */
+code,
+kbd {
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 .prose code {
   font-size: 0.85em;

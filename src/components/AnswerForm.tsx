@@ -89,7 +89,6 @@ export default function AnswerForm({
           <MentionTextarea
             required
             autoGrow
-            dir="auto"
             rows={2}
             value={body}
             onChange={setBody}

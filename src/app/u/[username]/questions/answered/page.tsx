@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/metadata";
 import { getPublicProfile, getCachedPublicProfileUsernames } from "@/lib/profiles";
 import { getAnswersByAuthor } from "@/lib/questions";
-import { detectDirection } from "@/lib/bidi";
+import { bodyDirection, detectDirection } from "@/lib/bidi";
+import { BidiBlock } from "@/components/BidiText";
 import Link from "@/components/Link";
 
 // Public and viewer-independent, like the profile page it hangs off: rendered
@@ -68,12 +69,12 @@ export default async function ProfileAnswersGivenPage({
               }
               className="card active:scale-[0.98] active:opacity-90 transition-colors hover:border-accent"
             >
-              <p className="text-sm font-medium text-fg" dir="auto">
-                {a.question_title}
-              </p>
-              <p className="mt-1 truncate text-xs text-muted" dir="auto">
-                {a.body}
-              </p>
+              <BidiBlock text={a.question_title} className="text-sm font-medium text-fg" />
+              <BidiBlock
+                text={a.body}
+                page={bodyDirection(a.body)}
+                className="mt-1 truncate text-xs text-muted"
+              />
             </Link>
           ))}
         </div>

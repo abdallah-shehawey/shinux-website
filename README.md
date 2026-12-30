@@ -191,7 +191,7 @@ Both can be deleted once no visitor can plausibly still have the old worker inst
 npm test
 ```
 
-Runs the unit tests: mentions, safe redirects, JSON-LD escaping, search query building, and how Markdown handles text direction and picture sizes. They need no network and no keys.
+Runs the unit tests: mentions, safe redirects, JSON-LD escaping, search query building, text direction in mixed Arabic and English, and how Markdown handles it and picture sizes. They need no network and no keys.
 
 The Row Level Security (RLS) integration tests are separate, because RLS cannot be meaningfully mocked:
 

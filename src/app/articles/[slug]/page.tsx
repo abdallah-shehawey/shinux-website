@@ -7,11 +7,13 @@ import {
   getRelatedArticles,
   type ArticleMeta,
 } from "@/lib/articles";
+import type { Direction } from "@/lib/bidi";
 import { renderMarkdown } from "@/lib/markdown";
 import { siteAuthor } from "@/lib/site";
 import { getAuthorProfiles } from "@/lib/authors";
 import { pageMetadata } from "@/lib/metadata";
 import { articleSchema, breadcrumbSchema } from "@/lib/structured-data";
+import BidiText from "@/components/BidiText";
 import Link from "@/components/Link";
 import AuthorCard from "@/components/AuthorCard";
 import ArticleCard from "@/components/ArticleCard";
@@ -52,19 +54,22 @@ function readingLabel(minutes: number) {
   return `${minutes} min read`;
 }
 
-// The site chrome (back link, prev/next labels, "Written by", …) is always
-// English/LTR. Only the article's OWN title/tags/body switch to RTL + the
-// Arabic font when that specific article's frontmatter says locale: ar.
+// The site chrome (back link, "Written by", …) is always English/LTR. The previous
+// and next cards run with the article they are under: an Arabic reader goes right to
+// left, so "Previous" is the card on the right. Both titles sit with their label.
 function AdjacentCard({
   article,
   label,
   align,
+  side,
 }: {
   article: ArticleMeta;
   label: string;
   align: "start" | "end";
+  side: Direction;
 }) {
   const isRtl = article.locale === "ar";
+  const arrow = (align === "start") === (side === "ltr") ? "\u2190" : "\u2192";
   return (
     <Link
       href={`/articles/${article.slug}`}
@@ -73,15 +78,14 @@ function AdjacentCard({
       data-skeleton-dir={isRtl ? "rtl" : undefined}
     >
       <p className="text-xs text-muted">
-        {align === "end" ? <>{label} &rarr;</> : <>&larr; {label}</>}
+        {align === "end" ? `${label} ${arrow}` : `${arrow} ${label}`}
       </p>
       <p
         className="mt-1 font-medium"
-        dir="auto"
         lang={article.locale}
         style={isRtl ? { fontFamily: "var(--font-ibm-plex-arabic)" } : undefined}
       >
-        {article.title}
+        <BidiText text={article.title} dir={side} />
       </p>
     </Link>
   );
@@ -122,6 +126,7 @@ export default async function ArticlePage({
   const author = (article.author && authors[article.author]) || siteAuthor;
 
   const path = `/articles/${slug}`;
+  const side: Direction = article.locale === "ar" ? "rtl" : "ltr";
 
   return (
     <>
@@ -166,9 +171,13 @@ export default async function ArticlePage({
           </div>
 
           {(prev || next) && (
-            <nav aria-label="Previous and next article" className="mt-8 grid gap-3 sm:grid-cols-2">
-              {prev && <AdjacentCard article={prev} label="Previous" align="start" />}
-              {next && <AdjacentCard article={next} label="Next" align="end" />}
+            <nav
+              aria-label="Previous and next article"
+              className="mt-8 grid gap-3 sm:grid-cols-2"
+              dir={side}
+            >
+              {prev && <AdjacentCard article={prev} label="Previous" align="start" side={side} />}
+              {next && <AdjacentCard article={next} label="Next" align="end" side={side} />}
             </nav>
           )}
 

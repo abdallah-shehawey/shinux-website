@@ -2,6 +2,7 @@ import type { ArticleMeta } from "@/lib/articles";
 import type { Author } from "@/lib/site";
 import Link from "./Link";
 import AuthorInline from "./AuthorInline";
+import BidiText, { BidiBlock } from "./BidiText";
 import TagList from "./TagList";
 
 export default function ArticleCard({
@@ -15,6 +16,7 @@ export default function ArticleCard({
   author?: Author | null;
 }) {
   const isRtl = article.locale === "ar";
+  const side = isRtl ? "rtl" : "ltr";
   // Bilingual articles advertise every language they carry (e.g. "EN · AR");
   // single-language Arabic articles keep the plain "AR" tag as before.
   const langBadge =
@@ -44,17 +46,19 @@ export default function ArticleCard({
         </span>
         {langBadge && <span className="tag-chip">{langBadge}</span>}
       </p>
-      <div className="flex-1" dir={isRtl ? "rtl" : "ltr"} lang={article.locale}>
-        <h3 className="line-clamp-2 text-lg font-semibold text-fg group-hover:text-accent transition-colors" dir="auto">
-          {article.title}
+      <div className="flex-1" dir={side} lang={article.locale}>
+        <h3 className="line-clamp-2 text-lg font-semibold text-fg group-hover:text-accent transition-colors">
+          <BidiText text={article.title} dir={side} />
         </h3>
         {article.description && (
-          <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted" dir="auto">
-            {article.description}
-          </p>
+          <BidiBlock
+            text={article.description}
+            page={side}
+            className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted"
+          />
         )}
       </div>
-      <TagList tags={article.tags} />
+      <TagList tags={article.tags} dir={side} />
       {author && (
         <div className="mt-1 border-t border-border pt-2 text-xs text-muted">
           <AuthorInline name={author.name} username={author.username} avatar={author.avatar} />

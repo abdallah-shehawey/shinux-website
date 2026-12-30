@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { detectDirection } from "@/lib/bidi";
 import { commentAnchorId, type CommentRecord } from "@/lib/comments";
 import Link from "@/components/Link";
 import Avatar from "@/components/Avatar";
@@ -93,29 +92,23 @@ export default function CommentItem({
                 edge the message's language would throw it. Only the body below
                 follows the language it was written in — see ReplyItem. */}
             <div className={`bubble ${isReply ? "bubble-nested" : ""}`}>
-              <p className="bidi-isolate text-sm font-semibold">
+              <p className="text-sm font-semibold">
                 {comment.author_username ? (
                   <Link
                     href={`/u/${comment.author_username}`}
                     className="text-fg transition hover:text-accent hover:underline"
                   >
-                    {authorName}
+                    <bdi>{authorName}</bdi>
                   </Link>
                 ) : (
-                  <span className="text-fg">{authorName}</span>
+                  <bdi className="text-fg">{authorName}</bdi>
                 )}
               </p>
-              {/* detectDirection, not dir="auto": the auto rule takes the first
-                  strong character, and every reply now opens with an @mention —
-                  a Latin handle — which flipped whole Arabic paragraphs to LTR.
-                  detectDirection has the 2:1 dominance override for exactly this
-                  (see bidi.ts). */}
-              <p
-                className="mt-0.5 text-[0.95rem] whitespace-pre-wrap text-fg"
-                dir={detectDirection(comment.body)}
-              >
-                <MentionText text={comment.body} knownHandles={mentionHandles} />
-              </p>
+              <MentionText
+                text={comment.body}
+                knownHandles={mentionHandles}
+                className="mt-0.5 text-[0.95rem] text-fg"
+              />
             </div>
 
             <div className="bubble-menu">

@@ -4,7 +4,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { revalidateQuestionCaches } from "@/lib/revalidate-questions";
-import { detectDirection } from "@/lib/bidi";
+import { questionSide } from "@/lib/bidi";
+import { typingDirection } from "@/lib/typing-direction";
+import BidiText from "@/components/BidiText";
 import Link from "@/components/Link";
 import Avatar from "@/components/Avatar";
 import TimeAgo from "@/components/TimeAgo";
@@ -57,7 +59,8 @@ export default function QuestionContent({
   const [errorMessage, setErrorMessage] = useState("");
   const canDelete = isAdmin || (authorId !== null && currentUserId === authorId);
 
-  const isRtl = locale === "ar";
+  const side = questionSide(title, locale);
+  const isRtl = side === "rtl";
 
   async function handleSave() {
     const trimmedTitle = titleValue.trim();
@@ -116,20 +119,20 @@ export default function QuestionContent({
     // The WHOLE post takes the question's direction, not just its text: an
     // Arabic question with an avatar and byline pinned to the left read as a
     // broken layout, because every other Arabic surface starts on the right.
-    <article dir={isRtl ? "rtl" : "ltr"} lang={locale}>
+    <article dir={side} lang={locale}>
       <header className="flex items-center gap-3">
         <Avatar name={authorDisplay} avatar={authorAvatar} username={authorUsername} size="lg" />
         <div className="min-w-0 flex-1">
           {authorUsername ? (
             <Link
               href={`/u/${authorUsername}`}
-              className="bidi-isolate block truncate font-semibold text-fg transition hover:text-accent hover:underline"
+              className="block truncate font-semibold text-fg transition hover:text-accent hover:underline"
             >
-              {authorDisplay}
+              <bdi>{authorDisplay}</bdi>
             </Link>
           ) : (
-            <span className="bidi-isolate block truncate font-semibold text-fg">
-              {authorDisplay}
+            <span className="block truncate font-semibold text-fg">
+              <bdi>{authorDisplay}</bdi>
             </span>
           )}
           <p className="flex items-center gap-2 font-mono text-xs text-muted">
@@ -160,14 +163,13 @@ export default function QuestionContent({
             type="text"
             value={titleValue}
             onChange={(e) => setTitleValue(e.target.value)}
-            dir="auto"
+            {...typingDirection(titleValue)}
             aria-label="Question title"
             className="rounded-lg border border-border bg-bg px-3 py-2 text-xl font-bold text-fg outline-none focus:border-accent"
           />
           <MentionTextarea
             value={bodyValue}
             onChange={setBodyValue}
-            dir="auto"
             aria-label="Question details"
             rows={8}
             placeholder="Body (Markdown, optional)"
@@ -185,11 +187,8 @@ export default function QuestionContent({
         </form>
       ) : (
         <>
-          <h1
-            className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl"
-            dir={detectDirection(title)}
-          >
-            {title}
+          <h1 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">
+            <BidiText text={title} dir={side} />
           </h1>
 
           {bodyHtml && (
@@ -210,7 +209,7 @@ export default function QuestionContent({
                   href={`/questions?tag=${encodeURIComponent(tag)}`}
                   className="tag-chip"
                 >
-                  {tag}
+                  <bdi>{tag}</bdi>
                 </Link>
               ))}
             </div>

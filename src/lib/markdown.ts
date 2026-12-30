@@ -14,7 +14,7 @@ import type { BundledLanguage } from "shiki";
 import rehypeStringify from "rehype-stringify";
 import { visit } from "unist-util-visit";
 import { toString as hastToString } from "hast-util-to-string";
-import type { Root, Element, RootContent, Text } from "hast";
+import type { Root, Element, RootContent } from "hast";
 import type {
   Root as MdastRoot,
   Parent as MdastParent,
@@ -22,8 +22,8 @@ import type {
   PhrasingContent,
   Text as MdastText,
 } from "mdast";
-import { detectDirection, hasRtl } from "./bidi";
 import { MENTION_PATTERN } from "./mentions";
+import rehypeBidi from "./rehype-bidi";
 
 // ------------------------------------------------------------------------------
 // Reusable Markdown → sanitized HTML pipeline.
@@ -117,70 +117,6 @@ function remarkBodyHeadings() {
   return (tree: MdastRoot) => {
     visit(tree, "heading", (node) => {
       if (node.depth === 1) node.depth = 2;
-    });
-  };
-}
-
-// Every text block decides its own direction from its own text (detectDirection,
-// see bidi.ts), so Arabic and English paragraphs coexist in one body — an English
-// line inside an Arabic article renders LTR and vice versa. Resolved here rather
-// than left to dir="auto" because "auto" only looks at the first strong character
-// and mis-reads Arabic paragraphs opening with a Latin name or emoji.
-//
-// Only LEAF text blocks are stamped. Containers (blockquote/table) are
-// deliberately left alone so blockquote border side and padding keep following
-// the PAGE direction.
-//
-// List items never choose for themselves. A browser draws each bullet on its own
-// item's side, so in an Arabic list the one item that opens with "Bash scripting:"
-// used to throw its number across the page, outside the list's padding. An item
-// follows its list, and a list follows the page — except an Arabic list on an
-// English page, which turns as a whole, padding included. A <p> directly inside an
-// <li> (loose lists) is skipped for the same reason.
-//
-// <pre> is absent on purpose — code blocks are forced LTR in globals.css (spec
-// §5). Runs AFTER rehype-sanitize so the attribute isn't stripped.
-const BIDI_BLOCKS = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "td", "th"]);
-const LISTS = new Set(["ul", "ol"]);
-
-// The text an item ends with, not counting a list nested under it. Null for code,
-// which is isolated from the text around it anyway.
-function closingText(node: Element): Text | null {
-  const last = node.children.findLast((child) =>
-    child.type === "text"
-      ? child.value.trim() !== ""
-      : child.type === "element" && !LISTS.has(child.tagName),
-  );
-  if (last?.type === "text") return last;
-  if (last?.type !== "element" || last.tagName === "code" || last.tagName === "pre") return null;
-  return closingText(last);
-}
-
-// An all-English item on an Arabic page: its full stop has no direction of its
-// own, so it would land at the page's end of the line rather than the sentence's.
-// A left-to-right mark after it keeps it with the words it closes.
-function keepClosingPunctuation(item: Element) {
-  if (hasRtl(hastToString(item))) return;
-  const text = closingText(item);
-  if (text && /[A-Za-z0-9][.!?:;,)\]"'…]+\s*$/.test(text.value)) {
-    text.value = `${text.value.trimEnd()}\u200e`;
-  }
-}
-
-function rehypeBidiDirection() {
-  return (tree: Root) => {
-    const rtlBody = detectDirection(hastToString(tree)) === "rtl";
-    visit(tree, "element", (node: Element, _index, parent) => {
-      if (node.tagName === "li") {
-        if (rtlBody) keepClosingPunctuation(node);
-        return;
-      }
-      const isList = LISTS.has(node.tagName);
-      if (!isList && !BIDI_BLOCKS.has(node.tagName)) return;
-      if (!isList && parent?.type === "element" && parent.tagName === "li") return;
-      const dir = detectDirection(hastToString(node));
-      if (isList && dir === "ltr") return;
-      node.properties = { ...node.properties, dir };
     });
   };
 }
@@ -605,6 +541,11 @@ const EAGER_LANGS: BundledLanguage[] = [
   "mermaid",
 ];
 
+const hasLink = (node: Element): boolean =>
+  node.children.some(
+    (child) => child.type === "element" && (child.tagName === "a" || hasLink(child)),
+  );
+
 // Collect h2/h3 headings (after slugs are assigned) into a table of contents.
 function rehypeCollectToc(toc: TocItem[]) {
   return (tree: Root) => {
@@ -661,7 +602,7 @@ const renderCache = new Map<string, Promise<RenderedMarkdown>>();
 // Belongs in the key of any cache that stores this pipeline's HTML and outlives a
 // deployment, as unstable_cache does. Raise it whenever the HTML changes, or the
 // old markup stays up until that cache expires.
-export const MARKDOWN_VERSION = 2;
+export const MARKDOWN_VERSION = 3;
 
 export function renderMarkdown(
   source: string,
@@ -732,9 +673,12 @@ async function renderMarkdownUncached(
     .use(rehypeAutolinkHeadings, {
       behavior: "wrap",
       properties: { className: ["heading-anchor"] },
+      // A heading with a link of its own is left alone: a link inside a link is not
+      // HTML, and the browser would cut the heading in two at it.
+      test: (node: Element) => !hasLink(node),
     })
     .use(rehypeCollectToc, toc)
-    .use(rehypeBidiDirection)
+    .use(rehypeBidi)
     // Dual theme: emits --shiki-light / --shiki-dark CSS variables so the code
     // block follows the site's light/dark toggle. See globals.css.
     .use(rehypeShiki, {

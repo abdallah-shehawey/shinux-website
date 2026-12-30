@@ -9,7 +9,9 @@ import {
   type NotificationRecord,
 } from "@/lib/notification-types";
 import { useDismissOnOutsideOrBack } from "@/hooks/useDismissOnOutsideOrBack";
+import BidiText, { BidiBlock } from "@/components/BidiText";
 import Link from "@/components/Link";
+import RejectionReason from "@/components/RejectionReason";
 import TimeAgo from "@/components/TimeAgo";
 
 /** Fallback refresh while the tab is visible, if the live stream is not up. */
@@ -226,26 +228,23 @@ export default function NotificationsBell({
                     className={`rounded-md px-2 py-2 transition hover:bg-bg active:scale-[0.98] ${!n.is_read ? "bg-bg/60" : ""}`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <p className="text-sm text-fg">{notificationLabel(n)}</p>
+                      <p className="text-sm text-fg"><BidiText text={notificationLabel(n)} dir="ltr" /></p>
                       {!n.is_read && (
                         <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-accent">
                           <span className="sr-only">Unread</span>
                         </span>
                       )}
                     </div>
-                    {subtitle && (
-                      <p className="mt-0.5 truncate text-xs text-muted" dir="auto">
-                        {subtitle}
-                      </p>
-                    )}
+                    {subtitle && <BidiBlock text={subtitle} className="mt-0.5 truncate text-xs text-muted" />}
                     {/* The admin's feedback on a rejection. It only ever lived
                         in the payload — the asker had no way to read it,
                         which made writing one pointless. */}
                     {n.payload.rejection_reason && (
-                      <p className="mt-1 line-clamp-3 text-xs text-fg" dir="auto">
-                        <span className="text-muted">Reason: </span>
-                        {n.payload.rejection_reason}
-                      </p>
+                      <RejectionReason
+                        reason={n.payload.rejection_reason}
+                        className="mt-1 line-clamp-3 text-xs text-fg"
+                        labelClassName="text-muted"
+                      />
                     )}
                     <p className="mt-0.5 font-mono text-[10px] text-muted">
                       <TimeAgo iso={n.created_at} />

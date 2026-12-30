@@ -25,6 +25,8 @@ export default function TimeAgo({ iso, className }: { iso: string; className?: s
   return (
     <time
       dateTime={iso}
+      // "14 Mar" in an Arabic post would be printed as "Mar 14".
+      dir="ltr"
       title={inBrowser ? fullTimestamp(iso) : undefined}
       className={className}
     >

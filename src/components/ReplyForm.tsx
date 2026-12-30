@@ -111,7 +111,6 @@ export default function ReplyForm({
               autoFocus
               focusKey={focusKey}
               autoGrow
-              dir="auto"
               rows={1}
               value={body}
               onChange={onBodyChange}

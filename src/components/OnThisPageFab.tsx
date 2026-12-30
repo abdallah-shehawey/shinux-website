@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { flushSync } from "react-dom";
 import type { TocItem } from "@/lib/markdown";
+import BidiText from "@/components/BidiText";
 import Modal from "@/components/Modal";
 import { useActiveHeading } from "@/components/useActiveHeading";
 import { scrollBehavior } from "@/lib/motion";
@@ -43,6 +44,7 @@ export default function OnThisPageFab({
   lang: string;
 }) {
   const [open, setOpen] = useState(false);
+  const dir = isRtl ? "rtl" : "ltr";
   const activeId = useActiveHeading(items);
 
   if (items.length === 0) return null;
@@ -74,8 +76,8 @@ export default function OnThisPageFab({
         }}
       >
         <ListIcon className="h-4 w-4 flex-none" />
-        <span className="truncate" dir="auto" lang={lang}>
-          {activeText}
+        <span className="truncate" dir={dir} lang={lang}>
+          <BidiText text={activeText} dir={dir} />
         </span>
       </button>
 
@@ -100,7 +102,7 @@ export default function OnThisPageFab({
           </div>
           <nav
             aria-label="On this page"
-            dir={isRtl ? "rtl" : "ltr"}
+            dir={dir}
             lang={lang}
             className="thin-scroll min-h-0 flex-1 overflow-y-auto p-3"
           >
@@ -123,7 +125,7 @@ export default function OnThisPageFab({
                         : "border-transparent text-muted"
                     }`}
                   >
-                    {item.text}
+                    <BidiText text={item.text} dir={dir} />
                   </a>
                 </li>
               ))}

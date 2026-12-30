@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { BidiBlock } from "@/components/BidiText";
 import Modal from "@/components/Modal";
 
 /** Opens an article's pictures full size, by click or from the keyboard. */
@@ -63,9 +64,7 @@ export default function ArticleImageZoom({ containerId }: { containerId: string 
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={image.src} alt={image.alt} />
       {image.alt && (
-        <p className="mt-3 px-4 text-center text-sm text-muted" dir="auto">
-          {image.alt}
-        </p>
+        <BidiBlock text={image.alt} className="mt-3 px-4 text-center text-sm text-muted" />
       )}
     </Modal>
   );
