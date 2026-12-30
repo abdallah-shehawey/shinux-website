@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/metadata";
 import { getPublicProfile, getCachedPublicProfileUsernames } from "@/lib/profiles";
 import { getArticlesByAuthor } from "@/lib/articles";
 import { getAuthorProfiles } from "@/lib/authors";
-import Link from "@/components/Link";
+import BackLink from "@/components/BackLink";
 import ArticleCard from "@/components/ArticleCard";
 
 // Public and viewer-independent, like the profile page it hangs off: rendered
@@ -51,13 +51,11 @@ export default async function ProfileArticlesPage({
   );
 
   return (
-    <div className="mx-auto w-full px-4 pt-6 pb-12 sm:px-8 lg:px-12">
-      <Link href={`/u/${profile.username}`} className="text-sm text-muted hover:text-accent">
-        &larr; Back to profile
-      </Link>
+    <div className="mx-auto w-full gutter pt-6 pb-12">
+      <BackLink href={`/u/${profile.username}`}>Back to profile</BackLink>
 
       <header className="mb-8 mt-4">
-        <h1 className="text-3xl font-bold tracking-tight">Articles by {profile.displayName}</h1>
+        <h1 className="page-title">Articles by {profile.displayName}</h1>
       </header>
 
       {articles.length === 0 ? (

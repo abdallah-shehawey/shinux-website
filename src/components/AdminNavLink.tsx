@@ -19,9 +19,7 @@ export default function AdminNavLink() {
       href="/admin/questions"
       scroll={false}
       aria-current={active ? "true" : undefined}
-      className={`flex h-full items-center px-3 font-medium transition-colors ${
-        active ? "text-accent" : "text-muted hover:text-accent"
-      }`}
+      className="tab px-2.5 py-2 font-semibold lg:px-3.5"
     >
       Admin
     </Link>

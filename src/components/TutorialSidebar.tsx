@@ -1,9 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { revealWithin } from "@/lib/motion";
 import type { LessonMeta } from "@/lib/tutorials";
 import Link from "./Link";
+import { useTabMark } from "./useTabMark";
+
+/** How far the list was scrolled: every lesson is a page of its own, with its own list. */
+let place = { track: "", top: 0 };
 
 type Tooltip = { title: string; index: number; top: number; left: number };
 
@@ -21,13 +25,17 @@ export default function TutorialSidebar({
   const listRef = useRef<HTMLDivElement>(null);
   const [tooltip, setTooltip] = useState<Tooltip | null>(null);
 
-  // Open on the lesson being read, already in place: it is where the reader is,
-  // not something to be scrolled past to on every page.
-  useEffect(() => {
+  // Open on the lesson being read, already in place, before it is painted: it is where
+  // the reader is, not something to be scrolled past to on every page. Coming from
+  // another lesson the list stays exactly as it was, unless this one is out of sight.
+  useLayoutEffect(() => {
     const list = listRef.current;
-    const active = list?.querySelector<HTMLElement>(`a[aria-current="page"]`);
-    if (list && active) revealWithin(list, active, "auto");
-  }, [currentSlug]);
+    if (!list) return;
+    if (place.track === track) list.scrollTop = place.top;
+    const active = list.querySelector<HTMLElement>(`a[aria-current="page"]`);
+    if (active) revealWithin(list, active, "auto");
+    place = { track, top: list.scrollTop };
+  }, [currentSlug, track]);
 
   // It is pinned to the viewport, so it goes as soon as the page moves under it.
   useEffect(() => {
@@ -49,36 +57,43 @@ export default function TutorialSidebar({
     });
   }
 
+  // The page changes with the lesson, and the list with it: the highlight remembers
+  // where it was and slides on from there.
+  const { strip, mark, over } = useTabMark(currentSlug, {
+    remember: collapsedOnMobile ? undefined : `lessons:${track}`,
+  });
+
   if (lessons.length === 0) return null;
 
   const list = (
-    <ul className="space-y-1 text-sm">
-      {lessons.map((l, i) => {
-        const active = l.slug === currentSlug;
-        return (
-          <li key={l.slug}>
-            <Link
-              href={`/tutorials/${track}/${l.slug}`}
-              aria-current={active ? "page" : undefined}
-              onMouseEnter={(e) => showTitle(e.currentTarget, l, i + 1)}
-              onMouseLeave={() => setTooltip(null)}
-              onFocus={(e) => showTitle(e.currentTarget, l, i + 1)}
-              onBlur={() => setTooltip(null)}
-              className={`flex min-w-0 items-center gap-2 rounded-md border-s-2 px-2.5 py-2 outline-offset-[-2px] transition-all active:scale-[0.98] ${
-                active
-                  ? "border-accent bg-accent/10 font-semibold text-accent"
-                  : "border-transparent text-muted hover:bg-accent/10 hover:text-accent"
-              }`}
-            >
-              <span className={`font-mono text-xs ${active ? "font-bold" : ""}`}>{i + 1}.</span>
-              <span data-title className="truncate">
-                {l.title}
-              </span>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+    <div ref={strip} className="tabs">
+      <span ref={mark} aria-hidden className="tab-mark" />
+      <span ref={over} aria-hidden className="tab-over" />
+      <ul className="space-y-0.5 text-sm">
+        {lessons.map((l, i) => {
+          const active = l.slug === currentSlug;
+          return (
+            <li key={l.slug}>
+              <Link
+                href={`/tutorials/${track}/${l.slug}`}
+                aria-current={active ? "page" : undefined}
+                page={{ title: l.title, note: `${l.readingMinutes} min read`, tags: l.tags }}
+                onMouseEnter={(e) => showTitle(e.currentTarget, l, i + 1)}
+                onMouseLeave={() => setTooltip(null)}
+                onFocus={(e) => showTitle(e.currentTarget, l, i + 1)}
+                onBlur={() => setTooltip(null)}
+                className={`tab flex min-w-0 items-center gap-2.5 px-2.5 py-2 ${active ? "font-semibold" : ""}`}
+              >
+                <span className="w-5 shrink-0 text-end font-mono text-xs tabular-nums opacity-80">{i + 1}</span>
+                <span data-title className="truncate">
+                  {l.title}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 
   // Hidden from assistive tech: the link it belongs to already says all of it.
@@ -86,7 +101,7 @@ export default function TutorialSidebar({
     <div
       aria-hidden
       style={{ top: tooltip.top, left: tooltip.left }}
-      className="dropdown-panel pointer-events-none fixed z-50 max-w-xs rounded-lg border border-border bg-card p-3 text-xs shadow-xl"
+      className="dropdown-panel pointer-events-none fixed z-50 max-w-xs rounded-[var(--radius)] border border-border bg-card p-3 text-xs shadow-[var(--shadow-up)]"
     >
       <div className="mb-1 font-mono text-[10px] font-bold uppercase tracking-wider text-accent">
         Lesson {tooltip.index}
@@ -98,8 +113,8 @@ export default function TutorialSidebar({
   if (collapsedOnMobile) {
     const currentIndex = lessons.findIndex((l) => l.slug === currentSlug);
     return (
-      <details className="group rounded-xl border border-border bg-card">
-        <summary className="flex cursor-pointer select-none list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-fg [&::-webkit-details-marker]:hidden">
+      <details className="fold group rounded-[var(--radius)] border border-border bg-card">
+        <summary className="flex cursor-pointer select-none list-none items-center justify-between gap-3 rounded-[var(--radius)] px-4 py-3 text-sm font-semibold text-fg [&::-webkit-details-marker]:hidden">
           {currentIndex === -1 ? "All lessons" : `Lesson ${currentIndex + 1} of ${lessons.length}`}
           <svg
             viewBox="0 0 24 24"
@@ -109,7 +124,7 @@ export default function TutorialSidebar({
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden
-            className="h-4 w-4 text-muted transition-transform group-open:rotate-180"
+            className="h-4 w-4 text-accent transition-transform duration-300 group-open:rotate-180"
           >
             <polyline points="6 9 12 15 18 9" />
           </svg>
@@ -126,12 +141,24 @@ export default function TutorialSidebar({
 
   return (
     <>
-      <nav aria-label="Lessons in this track" className="card reader-rail flex flex-col overflow-hidden">
-        <p className="mb-3 shrink-0 text-xs font-semibold uppercase tracking-wide text-muted">Lessons</p>
+      <nav
+        aria-label="Lessons in this track"
+        className="onpage card reader-rail flex flex-col overflow-hidden"
+        style={{ padding: "0.6rem" }}
+      >
+        <p className="onpage-head mb-1.5 shrink-0">
+          Lessons
+          <span className="onpage-count" dir="ltr">
+            {lessons.findIndex((l) => l.slug === currentSlug) + 1} / {lessons.length}
+          </span>
+        </p>
         <div
           ref={listRef}
           className="thin-scroll min-h-0 flex-1 overflow-y-auto"
-          onScroll={() => setTooltip(null)}
+          onScroll={(event) => {
+            setTooltip(null);
+            place = { track, top: event.currentTarget.scrollTop };
+          }}
         >
           {list}
         </div>

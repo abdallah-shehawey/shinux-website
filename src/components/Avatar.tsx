@@ -46,6 +46,7 @@ export default function Avatar({
   return (
     <Link
       href={`/u/${username}`}
+      page={{ title: name }}
       aria-label={name}
       className="shrink-0 rounded-full transition duration-150 hover:brightness-110 active:scale-95"
     >

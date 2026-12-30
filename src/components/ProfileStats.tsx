@@ -7,14 +7,14 @@ function StatTile({ label, count, href }: { label: string; count: number; href: 
   return count > 0 ? (
     <Link
       href={href}
-      className="card active:scale-[0.98] active:opacity-90 flex flex-col items-center gap-1 py-6 text-center transition-colors hover:border-accent"
+      className="card row-card flex flex-col items-center gap-1 px-2! py-6 text-center"
     >
-      <span className="font-mono text-2xl font-bold text-accent">{count}</span>
+      <span className="font-display text-3xl font-bold tabular-nums text-accent">{count}</span>
       <span className="text-sm text-muted">{label}</span>
     </Link>
   ) : (
-    <div className="card flex flex-col items-center gap-1 py-6 text-center opacity-50">
-      <span className="font-mono text-2xl font-bold text-muted">0</span>
+    <div className="card flex flex-col items-center gap-1 px-2! py-6 text-center opacity-50">
+      <span className="font-display text-3xl font-bold tabular-nums text-muted">0</span>
       <span className="text-sm text-muted">{label}</span>
     </div>
   );
@@ -39,7 +39,7 @@ export default function ProfileStats({
 
   return (
     <div className="mt-10">
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-3 gap-3 sm:gap-4">
         <StatTile label="Articles" count={articlesCount} href={`/u/${username}/articles`} />
         <StatTile label="Tutorials" count={tutorialsCount} href={`/u/${username}/tutorials`} />
 
@@ -49,9 +49,9 @@ export default function ProfileStats({
             onClick={() => setQaOpen((v) => !v)}
             aria-expanded={qaOpen}
             aria-controls={qaId}
-            className="card active:scale-[0.98] active:opacity-90 flex flex-col items-center gap-1 py-6 text-center transition-colors hover:border-accent"
+            className="card row-card flex flex-col items-center gap-1 px-2! py-6 text-center"
           >
-            <span className="font-mono text-2xl font-bold text-accent">{qaTotal}</span>
+            <span className="font-display text-3xl font-bold tabular-nums text-accent">{qaTotal}</span>
             <span className="flex items-center gap-1 text-sm text-muted">
               Q&amp;A
               <svg
@@ -64,8 +64,8 @@ export default function ProfileStats({
             </span>
           </button>
         ) : (
-          <div className="card flex flex-col items-center gap-1 py-6 text-center opacity-50">
-            <span className="font-mono text-2xl font-bold text-muted">0</span>
+          <div className="card flex flex-col items-center gap-1 px-2! py-6 text-center opacity-50">
+            <span className="font-display text-3xl font-bold tabular-nums text-muted">0</span>
             <span className="text-sm text-muted">Q&amp;A</span>
           </div>
         )}
@@ -81,7 +81,7 @@ export default function ProfileStats({
         }`}
       >
         <div className="overflow-hidden">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
             <StatTile
               label="Questions asked"
               count={questionsCount}

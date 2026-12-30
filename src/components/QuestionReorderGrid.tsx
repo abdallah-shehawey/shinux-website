@@ -15,7 +15,7 @@ export default function QuestionReorderGrid({
   const gridClassName = "grid gap-4 sm:auto-rows-fr sm:grid-cols-2 lg:grid-cols-3";
 
   const grid = (items: QuestionSummary[]) => (
-    <div className={gridClassName}>
+    <div className={`reveal ${gridClassName}`}>
       {items.map((question) => (
         <QuestionCard key={question.id} question={question} />
       ))}

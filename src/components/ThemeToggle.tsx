@@ -1,5 +1,7 @@
 "use client";
 
+import { prefersReducedMotion } from "@/lib/motion";
+
 // The visible icon is driven purely by CSS off the `data-theme` attribute (no
 // React state), so there is never a hydration mismatch. Clicking flips the
 // attribute and persists the choice in a long-lived cookie so ThemeScript can
@@ -12,7 +14,10 @@ export default function ThemeToggle() {
     // Write the cookie FIRST: ThemeScript's observer re-reads it as the source
     // of truth, so flipping the DOM first would just get reverted.
     document.cookie = `theme=${next}; path=/; max-age=31536000; SameSite=Lax`;
-    (window as unknown as { __applyTheme?: () => void }).__applyTheme?.();
+    const apply = () => (window as unknown as { __applyTheme?: () => void }).__applyTheme?.();
+    // The page dissolves from one to the other where the browser can do that.
+    if (document.startViewTransition && !prefersReducedMotion()) document.startViewTransition(apply);
+    else apply();
   }
 
   return (
@@ -21,7 +26,7 @@ export default function ThemeToggle() {
       onClick={toggle}
       aria-label="Toggle theme"
       title="Toggle theme"
-      className="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-lg border border-border text-muted transition hover:text-fg hover:border-accent active:scale-90"
+      className="icon-btn"
     >
       {/* Sun shown in dark mode (click -> light) */}
       <svg

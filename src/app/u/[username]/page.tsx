@@ -5,13 +5,13 @@ import { getPublicProfile } from "@/lib/profiles";
 import { getQuestionsByAuthor, getAnswersByAuthor } from "@/lib/questions";
 import { getArticlesByAuthor } from "@/lib/articles";
 import { getLessonsByAuthor } from "@/lib/tutorials";
-import { getSocialIcon } from "@/lib/social-icons";
 import { platformLabel } from "@/lib/social-platforms";
 import { site } from "@/lib/site";
 import { profileSchema } from "@/lib/structured-data";
 import JsonLd from "@/components/JsonLd";
 import { getCachedPublicProfileUsernames } from "@/lib/profiles";
 import ProfileStats from "@/components/ProfileStats";
+import SocialLinks from "@/components/SocialLinks";
 import UserPhoto from "@/components/UserPhoto";
 
 // Every profile is public, identical for all viewers, and listed in the
@@ -69,7 +69,7 @@ export default async function PublicProfilePage({
   const roleLabel = isOwner ? "Owner" : "Member";
 
   return (
-    <div className="mx-auto w-full px-4 pt-6 pb-12 sm:px-8 lg:px-12">
+    <div className="mx-auto w-full gutter pt-6 pb-12">
       <JsonLd
         data={profileSchema({
           author: {
@@ -81,49 +81,40 @@ export default async function PublicProfilePage({
           sameAs: profile.socialLinks.map((s) => s.url),
         })}
       />
-      <div className="card flex items-center gap-4">
-        <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent font-mono text-2xl font-bold text-accent-fg">
+      <div className="card flex items-center gap-5">
+        <span className="about-photo">
           {profile.avatarUrl ? (
             <UserPhoto src={profile.avatarUrl} alt={profile.displayName} />
           ) : (
             initial
           )}
-        </div>
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-fg" dir="auto">
+        </span>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <h1 className="text-[1.7rem] font-bold leading-tight text-fg" dir="auto">
               {profile.displayName}
             </h1>
             {isOwner && (
-              <span className="inline-flex items-center rounded-full border border-accent bg-accent/10 px-2 py-0.5 font-mono text-xs font-semibold text-accent">
+              <span className="tag-chip" data-active="true">
                 Owner
               </span>
             )}
           </div>
-          <p className="text-sm text-muted">@{profile.username}</p>
+          <p className="mt-1 text-sm text-muted">@{profile.username}</p>
           <p className="text-sm text-muted">{roleLabel} since {formatDate(profile.createdAt)}</p>
         </div>
       </div>
 
       {profile.socialLinks.length > 0 && (
-        <ul className="mt-4 flex flex-wrap gap-2">
-          {profile.socialLinks.map((s) => {
-            const Icon = getSocialIcon(s.platform);
-            return (
-              <li key={s.url}>
-                <a
-                  href={s.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-ghost inline-flex items-center gap-1.5"
-                >
-                  <Icon className="h-4 w-4" aria-hidden />
-                  {s.label || platformLabel(s.platform)}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="mt-4">
+          <SocialLinks
+            links={profile.socialLinks.map((s) => ({
+              label: s.label || platformLabel(s.platform),
+              href: s.url,
+              platform: s.platform,
+            }))}
+          />
+        </div>
       )}
 
       <ProfileStats

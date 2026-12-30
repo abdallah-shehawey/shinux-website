@@ -44,7 +44,7 @@ export default function ProfileEditor({
             )}
           </div>
           <div>
-            <p className="text-lg font-semibold text-fg">{headerName}</p>
+            <p className="font-display text-xl font-bold leading-tight text-fg">{headerName}</p>
             <p className="text-sm text-muted">@{username || "—"}</p>
             <p className="text-sm text-muted">{email}</p>
             {memberSince && (
@@ -66,17 +66,17 @@ export default function ProfileEditor({
       {open && (
         <div className="mt-6 flex flex-col gap-6 border-t border-border pt-6">
           <div>
-            <h2 className="mb-2 text-lg font-semibold">Photo</h2>
+            <h2 className="section-title mb-1.5">Photo</h2>
             <AvatarUploader avatarUrl={avatarUrl} initial={initial} />
           </div>
 
           <div>
-            <h2 className="mb-1 text-lg font-semibold">Display name</h2>
+            <h2 className="section-title mb-1.5">Display name</h2>
             <DisplayNameForm initialDisplayName={initialDisplayName} />
           </div>
 
           <div>
-            <h2 className="mb-1 text-lg font-semibold">Username</h2>
+            <h2 className="section-title mb-1.5">Username</h2>
             <p className="text-sm text-muted">
               This is how you appear across the site. Must be unique.
             </p>
@@ -84,7 +84,7 @@ export default function ProfileEditor({
           </div>
 
           <div>
-            <h2 className="mb-1 text-lg font-semibold">Social links</h2>
+            <h2 className="section-title mb-1.5">Social links</h2>
             <p className="text-sm text-muted">
               Add as many as you like — more than one of the same platform is fine.
             </p>

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/metadata";
 import { getPublicProfile, getCachedPublicProfileUsernames } from "@/lib/profiles";
 import { getLessonsByAuthor, getTrack } from "@/lib/tutorials";
+import BackLink from "@/components/BackLink";
 import Link from "@/components/Link";
 
 // Public and viewer-independent, like the profile page it hangs off: rendered
@@ -56,13 +57,13 @@ export default async function ProfileTutorialsTrackPage({
   const position = new Map(trackData.lessons.map((l, i) => [l.slug, i + 1]));
 
   return (
-    <div className="mx-auto w-full px-4 pt-6 pb-12 sm:px-8 lg:px-12">
-      <Link href={`/u/${profile.username}/tutorials`} scroll={false} className="text-sm text-muted hover:text-accent">
-        &larr; Back to tutorials by {profile.displayName}
-      </Link>
+    <div className="mx-auto w-full gutter pt-6 pb-12">
+      <BackLink href={`/u/${profile.username}/tutorials`} scroll={false}>
+        Back to tutorials by {profile.displayName}
+      </BackLink>
 
       <header className="mb-8 mt-4">
-        <h1 className="text-3xl font-bold tracking-tight">{trackData.meta.title}</h1>
+        <h1 className="page-title">{trackData.meta.title}</h1>
         <p className="mt-2 text-muted">
           {lessons.length} lesson{lessons.length === 1 ? "" : "s"} by {profile.displayName} in this track.
         </p>
@@ -73,7 +74,7 @@ export default async function ProfileTutorialsTrackPage({
           <Link
             key={l.slug}
             href={`/tutorials/${l.track}/${l.slug}`}
-            className="card active:scale-[0.98] active:opacity-90 flex items-center justify-between gap-3 transition-colors hover:border-accent"
+            className="card row-card flex items-center justify-between gap-3"
           >
             <span className="text-sm font-medium text-fg">{l.title}</span>
             <span className="tag-chip shrink-0">#{position.get(l.slug)}</span>

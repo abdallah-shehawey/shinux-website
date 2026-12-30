@@ -1,5 +1,6 @@
 import type { TrackMeta } from "@/lib/tutorials";
 import type { Author } from "@/lib/site";
+import Arrow from "./Arrow";
 import Link from "./Link";
 import AuthorInline from "./AuthorInline";
 import { FaGithub } from "react-icons/fa";
@@ -14,17 +15,19 @@ export default function TrackCard({
   authors: Record<string, Author>;
 }) {
   return (
-    <div className="card group relative flex h-full min-w-0 flex-col gap-2 overflow-hidden transition-all duration-150 hover:border-accent">
+    <div className="card group relative flex h-full min-w-0 flex-col gap-2.5 overflow-hidden">
       <Link
         href={`/tutorials/${track.slug}`}
         className="card-hit absolute inset-0 z-0"
         aria-label={track.title}
+        page={{ title: track.title, text: track.description, tags: track.tag ? [track.tag] : [] }}
       />
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="text-lg font-semibold text-fg group-hover:text-accent transition-colors">
+      <div className="flex items-center gap-3">
+        <h3 className="text-xl font-bold leading-snug text-fg group-hover:text-accent transition-colors">
           {track.title}
         </h3>
         {track.tag && <span className="tag-chip">{track.tag}</span>}
+        <Arrow to="out" className="card-go" />
       </div>
       <div className="flex-1">
         {track.description && (

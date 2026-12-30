@@ -1,6 +1,7 @@
 /**
- * A card's tags, capped. Ten chips on one card made every card in its row as
- * tall as that one; the page behind the card still lists them all.
+ * A card's tags, on one line. Every card in a grid is as tall as the tallest one, so a
+ * second line of chips on one card was an empty line on all the others; what does not fit
+ * is left out, and the page behind the card still lists them all.
  */
 export default function TagList({
   tags,
@@ -19,7 +20,7 @@ export default function TagList({
   const rest = tags.slice(shown.length);
 
   return (
-    <ul aria-label="Tags" className="flex flex-wrap gap-1.5" dir={dir}>
+    <ul aria-label="Tags" className="tag-line" dir={dir}>
       {shown.map((tag) => (
         <li key={tag} className="tag-chip">
           <bdi>{tag}</bdi>

@@ -14,8 +14,8 @@ import { siteAuthor } from "@/lib/site";
 import { getAuthorProfiles } from "@/lib/authors";
 import { pageMetadata } from "@/lib/metadata";
 import { articleSchema, breadcrumbSchema } from "@/lib/structured-data";
-import BidiText from "@/components/BidiText";
-import Link from "@/components/Link";
+import BackLink from "@/components/BackLink";
+import PrevNext from "@/components/PrevNext";
 import AuthorCard from "@/components/AuthorCard";
 import ArticleCard from "@/components/ArticleCard";
 import ArticleReader, { type RenderedLocale } from "@/components/ArticleReader";
@@ -55,41 +55,19 @@ function readingLabel(minutes: number) {
   return `${minutes} min read`;
 }
 
-// The site chrome (back link, "Written by", …) is always English/LTR. The previous
-// and next cards run with the article they are under: an Arabic reader goes right to
-// left, so "Previous" is the card on the right. Both titles sit with their label.
-function AdjacentCard({
-  article,
-  label,
-  align,
-  side,
-}: {
-  article: ArticleMeta;
-  label: string;
-  align: "start" | "end";
-  side: Direction;
-}) {
-  const isRtl = article.locale === "ar";
-  const arrow = (align === "start") === (side === "ltr") ? "\u2190" : "\u2192";
-  return (
-    <Link
-      href={`/articles/${article.slug}`}
-      className={`card active:scale-[0.98] active:opacity-90 transition-colors hover:border-accent ${align === "end" ? "sm:text-end" : ""}`}
-      // See ArticleCard: an Arabic article needs a mirrored skeleton.
-      data-skeleton-dir={isRtl ? "rtl" : undefined}
-    >
-      <p className="text-xs text-muted">
-        {align === "end" ? `${label} ${arrow}` : `${arrow} ${label}`}
-      </p>
-      <p
-        className="mt-1 font-medium"
-        lang={article.locale}
-      >
-        <BidiText text={article.title} dir={side} />
-      </p>
-    </Link>
-  );
-}
+/** An article as the foot of its neighbour links to it. */
+const neighbour = (article: ArticleMeta | null | undefined) =>
+  article && {
+    href: `/articles/${article.slug}`,
+    title: article.title,
+    lang: article.locale,
+    page: {
+      title: article.title,
+      dir: article.locale === "ar" ? ("rtl" as const) : ("ltr" as const),
+      note: `${article.date} · ${readingLabel(article.readingMinutes)}`,
+      tags: article.tags,
+    },
+  };
 
 export default async function ArticlePage({
   params,
@@ -131,15 +109,13 @@ export default async function ArticlePage({
 
   return (
     <>
-      <div className="sticky top-14 z-10 bg-bg">
-        <div className="mx-auto flex h-11 w-full items-center px-4 sm:px-8 lg:px-12">
-          <Link href="/articles" scroll={false} className="text-sm text-muted hover:text-accent transition-colors">
-            &larr; Back to articles
-          </Link>
+      <div className="top-[calc(3.5rem+1px)] z-10 bg-bg lg:sticky">
+        <div className="mx-auto flex h-11 w-full items-center gutter">
+          <BackLink href="/articles" scroll={false}>Back to articles</BackLink>
         </div>
       </div>
 
-      <div className="mx-auto w-full px-4 pt-4 pb-12 sm:px-8 lg:px-12">
+      <div className="mx-auto w-full gutter pt-4 pb-12">
         <JsonLd
           data={articleSchema({
             type: "Article",
@@ -171,22 +147,20 @@ export default async function ArticlePage({
             <AuthorCard author={author} label="Written by" />
           </div>
 
-          {(prev || next) && (
-            <nav
-              aria-label="Previous and next article"
-              className="mt-8 grid gap-3 sm:grid-cols-2"
-              dir={side}
-            >
-              {prev && <AdjacentCard article={prev} label="Previous" align="start" side={side} />}
-              {next && <AdjacentCard article={next} label="Next" align="end" side={side} />}
-            </nav>
-          )}
+          {/* The site around it is in English and runs left to right. These run with the
+              article: an Arabic reader goes right to left, so "Previous" is on the right. */}
+          <PrevNext
+            label="Previous and next article"
+            prev={neighbour(prev)}
+            next={neighbour(next)}
+            side={side}
+          />
 
           <CommentsSection kind="article" slug={slug} title={article.title} />
 
           {related.length > 0 && (
-            <div className="mt-10">
-              <h2 className="mb-4 text-lg font-semibold">Related articles</h2>
+            <div className="mt-12">
+              <h2 className="section-title mb-4">Related articles</h2>
               <div className="grid gap-4 sm:auto-rows-fr sm:grid-cols-2">
                 {related.map((a) => (
                   <ArticleCard

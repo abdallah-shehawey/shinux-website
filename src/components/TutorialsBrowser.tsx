@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "./Link";
+import SearchBox from "./SearchBox";
 import SearchStatus from "./SearchStatus";
 import TutorialReorderGrid from "./TutorialReorderGrid";
 import { useSearch } from "@/lib/use-search";
@@ -57,14 +58,13 @@ export default function TutorialsBrowser({
   return (
     <>
       <form onSubmit={(e) => e.preventDefault()} role="search" className="mb-8 flex gap-2">
-        <input
-          type="search"
+        <SearchBox
           name="q"
           value={query}
           onChange={(e) => setTypedQuery(e.target.value)}
           placeholder="Search lessons across every track&hellip;"
           aria-label="Search lessons"
-          className="field w-full max-w-sm"
+          className="w-full max-w-md"
         />
         {searching && (
           <button type="button" onClick={() => setTypedQuery("")} className="btn-ghost">
@@ -96,7 +96,7 @@ export default function TutorialsBrowser({
               <Link
                 key={`${l.track}/${l.slug}`}
                 href={`/tutorials/${l.track}/${l.slug}`}
-                className="card active:scale-[0.98] active:opacity-90 flex items-center justify-between gap-3 transition-colors hover:border-accent"
+                className="card row-card flex items-center justify-between gap-3"
               >
                 <span className="text-sm font-medium text-fg">{l.title}</span>
                 <span className="tag-chip shrink-0">{l.trackTitle}</span>

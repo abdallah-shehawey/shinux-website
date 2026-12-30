@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/metadata";
 import { getPublicProfile, getCachedPublicProfileUsernames } from "@/lib/profiles";
 import { getLessonsByAuthor, getTracks } from "@/lib/tutorials";
+import BackLink from "@/components/BackLink";
 import Link from "@/components/Link";
 
 // Public and viewer-independent, like the profile page it hangs off: rendered
@@ -52,13 +53,11 @@ export default async function ProfileTutorialsPage({
     .filter((g) => g.lessons.length > 0);
 
   return (
-    <div className="mx-auto w-full px-4 pt-6 pb-12 sm:px-8 lg:px-12">
-      <Link href={`/u/${profile.username}`} className="text-sm text-muted hover:text-accent">
-        &larr; Back to profile
-      </Link>
+    <div className="mx-auto w-full gutter pt-6 pb-12">
+      <BackLink href={`/u/${profile.username}`}>Back to profile</BackLink>
 
       <header className="mb-8 mt-4">
-        <h1 className="text-3xl font-bold tracking-tight">Tutorials by {profile.displayName}</h1>
+        <h1 className="page-title">Tutorials by {profile.displayName}</h1>
       </header>
 
       {groups.length === 0 ? (
@@ -69,9 +68,9 @@ export default async function ProfileTutorialsPage({
             <Link
               key={g.slug}
               href={`/u/${profile.username}/tutorials/${g.slug}`}
-              className="card active:scale-[0.98] active:opacity-90 flex flex-col gap-1 transition-colors hover:border-accent"
+              className="card row-card flex flex-col gap-1"
             >
-              <h2 className="font-semibold text-fg">{g.title}</h2>
+              <h2 className="text-lg font-bold leading-snug text-fg">{g.title}</h2>
               <p className="text-sm text-muted">
                 {g.lessons.length} lesson{g.lessons.length === 1 ? "" : "s"}
               </p>

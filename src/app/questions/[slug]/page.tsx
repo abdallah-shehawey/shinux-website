@@ -7,7 +7,8 @@ import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbSchema, questionSchema } from "@/lib/structured-data";
 import type { ThreadViewer } from "@/lib/viewer";
-import Link from "@/components/Link";
+import KeepFresh from "@/components/KeepFresh";
+import BackLink from "@/components/BackLink";
 import QuestionContent from "@/components/QuestionContent";
 import QuestionActions from "@/components/QuestionActions";
 import AnswerThread from "@/components/AnswerThread";
@@ -85,15 +86,9 @@ export default async function QuestionDetailPage({
 
   return (
     <>
-      <div className="sticky top-14 z-10 bg-bg">
+      <div className="sticky top-[calc(3.5rem+1px)] z-10 bg-bg">
         <div className="mx-auto flex h-11 w-full max-w-3xl items-center px-4 sm:px-6">
-          <Link
-            href="/questions"
-            scroll={false}
-            className="text-sm text-muted transition-colors hover:text-accent"
-          >
-            &larr; Back to questions
-          </Link>
+          <BackLink href="/questions" scroll={false}>Back to questions</BackLink>
         </div>
       </div>
 
@@ -128,6 +123,7 @@ export default async function QuestionDetailPage({
           ])}
         />
 
+        <KeepFresh renderedAt={new Date().getTime()} />
         <QuestionContent
           questionId={question.id}
           authorId={question.author_id}

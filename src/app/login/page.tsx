@@ -3,6 +3,7 @@ import { pageMetadata } from "@/lib/metadata";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/supabase/server";
 import LoginForm from "@/components/LoginForm";
+import { LoginHead } from "@/components/PageHeads";
 import { safeNext } from "@/lib/safe-next";
 
 export const metadata: Metadata = pageMetadata({
@@ -24,15 +25,10 @@ export default async function LoginPage({
   if (user) redirect(next);
 
   return (
-    <div className="mx-auto max-w-sm px-4 pt-6 pb-12 sm:px-8">
-      <h1 className="mb-2 text-center text-2xl font-bold tracking-tight">
-        Log in
-      </h1>
-      <p className="mb-8 text-center text-sm text-muted">
-        Sign in to ask a question or track your activity.
-      </p>
+    <div className="mx-auto max-w-sm px-4 pt-10 pb-12 sm:px-8">
+      <LoginHead />
       {error === "auth" && (
-        <p role="alert" className="mb-6 rounded-lg border border-danger/40 px-3 py-2 text-center text-sm text-danger">
+        <p role="alert" className="notice-bad mb-6">
           That sign-in link didn&apos;t work — it may have expired or already been
           used. Please try again.
         </p>

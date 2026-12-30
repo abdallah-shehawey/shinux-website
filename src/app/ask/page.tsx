@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import type { ThreadViewer } from "@/lib/viewer";
 import AskForm from "@/components/AskForm";
+import { AskHead } from "@/components/PageHeads";
 
 export const metadata: Metadata = pageMetadata({
   title: "Ask a question",
@@ -34,11 +35,7 @@ export default async function AskPage() {
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 pt-6 pb-16 sm:px-6">
-      <h1 className="mb-1.5 text-2xl font-bold tracking-tight sm:text-3xl">Ask a question</h1>
-      <p className="mb-6 text-sm text-muted">
-        An admin reviews every question before it goes live. Once it&apos;s published, anyone
-        signed in can answer it.
-      </p>
+      <AskHead />
       <AskForm viewer={viewer} />
     </div>
   );

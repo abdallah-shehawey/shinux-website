@@ -174,7 +174,7 @@ export default function NotificationsBell({
         onClick={() => setOpen((v) => !v)}
         aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : "Notifications"}
         aria-expanded={open}
-        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border text-muted transition hover:border-accent hover:text-fg active:scale-90 sm:h-9 sm:w-9 relative"
+        className="icon-btn relative"
       >
         <svg
           viewBox="0 0 24 24"
@@ -198,7 +198,7 @@ export default function NotificationsBell({
       </button>
 
       {open && (
-        <div className="dropdown-panel absolute end-0 top-full z-30 mt-2 w-[min(20rem,calc(100vw-1.5rem))] rounded-lg border border-border bg-card p-2 shadow-lg">
+        <div className="dropdown-panel absolute end-0 top-full z-30 mt-2 w-[min(20rem,calc(100vw-1.5rem))] rounded-[var(--radius)] border border-border bg-card p-2 shadow-[var(--shadow-up)]">
           <div className="flex items-center justify-between px-2 py-1">
             <p className="text-sm font-semibold text-fg">Notifications</p>
             {unreadCount > 0 && (
@@ -225,7 +225,7 @@ export default function NotificationsBell({
                 };
                 const inner = (
                   <div
-                    className={`rounded-md px-2 py-2 transition hover:bg-bg active:scale-[0.98] ${!n.is_read ? "bg-bg/60" : ""}`}
+                    className={`rounded-md px-2 py-2 transition hover:bg-soft active:scale-[0.98] ${!n.is_read ? "bg-on" : ""}`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <p className="text-sm text-fg"><BidiText text={notificationLabel(n)} dir="ltr" /></p>

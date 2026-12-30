@@ -80,7 +80,7 @@ export default function UsernameForm({ initialUsername }: { initialUsername: str
   return (
     <form onSubmit={onSubmit} className="mt-3 flex flex-col gap-2">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <div className="flex min-h-11 items-center gap-1 rounded-lg border border-border bg-bg px-3 py-2 text-sm focus-within:border-accent">
+        <div className="field flex items-center gap-1 sm:w-72">
           <span className="text-muted" aria-hidden>
             @
           </span>

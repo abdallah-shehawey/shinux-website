@@ -15,8 +15,8 @@ export default function Footer() {
   const linkClass = "inline-flex items-center gap-2 py-1 transition-colors hover:text-accent";
 
   return (
-    <footer className="mt-16 border-t border-border">
-      <div className="mx-auto w-full px-4 pt-10 pb-8 text-sm text-muted sm:px-8 lg:px-12">
+    <footer className="site-footer">
+      <div className="mx-auto w-full gutter pt-10 pb-8 text-sm text-muted">
         <div className="flex flex-col gap-10 sm:flex-row sm:justify-between">
           <div className="max-w-sm">
             {/* The face is a static SVG of baked vector outlines rather than
@@ -36,8 +36,8 @@ export default function Footer() {
                 className="h-[50px] w-auto opacity-70"
               />
               <div className="font-mono text-xs leading-relaxed text-accent">
-                <div>{site.name}</div>
-                <div>{`$ echo "share & learn"`}</div>
+                <div className="font-display text-xl font-bold leading-tight text-fg">{site.name}</div>
+                <div><span className="text-muted">$</span> {`echo "share & learn"`}</div>
               </div>
             </div>
             <p className="leading-relaxed">{site.description}</p>

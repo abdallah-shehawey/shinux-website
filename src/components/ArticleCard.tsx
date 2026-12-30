@@ -1,5 +1,6 @@
 import type { ArticleMeta } from "@/lib/articles";
 import type { Author } from "@/lib/site";
+import Arrow from "./Arrow";
 import Link from "./Link";
 import AuthorInline from "./AuthorInline";
 import BidiText, { BidiBlock } from "./BidiText";
@@ -17,6 +18,7 @@ export default function ArticleCard({
 }) {
   const isRtl = article.locale === "ar";
   const side = isRtl ? "rtl" : "ltr";
+  const note = `${article.date} · ${readingLabel}`;
   // Bilingual articles advertise every language they carry (e.g. "EN · AR");
   // single-language Arabic articles keep the plain "AR" tag as before.
   const langBadge =
@@ -30,24 +32,20 @@ export default function ArticleCard({
     // Relative + a full-cover link underneath so the whole card still opens
     // the article, while the author footer's own link (above it, z-10) stays
     // independently clickable to their profile.
-    <div className="card group relative flex h-full flex-col gap-2 transition-all duration-150 hover:border-accent">
-      {/* data-skeleton-dir: an Arabic article opens into a mirrored reader, so
-          its loading skeleton has to be mirrored from the first frame too —
-          the URL alone can't say that. See NavigationPending. */}
+    <div className="card group relative flex h-full flex-col gap-2.5">
       <Link
         href={`/articles/${article.slug}`}
         className="card-hit absolute inset-0 z-0"
         aria-label={article.title}
-        data-skeleton-dir={isRtl ? "rtl" : undefined}
+        page={{ title: article.title, dir: side, note, tags: article.tags }}
       />
       <p className="flex items-center gap-2 font-mono text-xs text-muted">
-        <span>
-          {article.date} · {readingLabel}
-        </span>
+        <span>{note}</span>
         {langBadge && <span className="tag-chip">{langBadge}</span>}
+        <Arrow to="out" className="card-go" />
       </p>
       <div className="flex-1" dir={side} lang={article.locale}>
-        <h3 className="line-clamp-2 text-lg font-semibold text-fg group-hover:text-accent transition-colors">
+        <h3 className="line-clamp-2 text-xl font-bold leading-snug text-fg group-hover:text-accent transition-colors">
           <BidiText text={article.title} dir={side} />
         </h3>
         {article.description && (

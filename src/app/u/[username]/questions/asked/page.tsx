@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/metadata";
 import { getPublicProfile, getCachedPublicProfileUsernames } from "@/lib/profiles";
 import { getQuestionsByAuthor } from "@/lib/questions";
-import Link from "@/components/Link";
+import BackLink from "@/components/BackLink";
 import QuestionCard from "@/components/QuestionCard";
 
 // Public and viewer-independent, like the profile page it hangs off: rendered
@@ -43,13 +43,11 @@ export default async function ProfileQuestionsAskedPage({
   const questions = await getQuestionsByAuthor(profile.id);
 
   return (
-    <div className="mx-auto w-full px-4 pt-6 pb-12 sm:px-8 lg:px-12">
-      <Link href={`/u/${profile.username}`} className="text-sm text-muted hover:text-accent">
-        &larr; Back to profile
-      </Link>
+    <div className="mx-auto w-full gutter pt-6 pb-12">
+      <BackLink href={`/u/${profile.username}`}>Back to profile</BackLink>
 
       <header className="mb-8 mt-4">
-        <h1 className="text-3xl font-bold tracking-tight">
+        <h1 className="page-title">
           Questions asked by {profile.displayName}
         </h1>
       </header>

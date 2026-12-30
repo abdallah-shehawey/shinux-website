@@ -28,10 +28,10 @@ export default async function AdminQuestionsPage() {
   if (profile?.role !== "admin") notFound();
 
   return (
-    <div className="mx-auto w-full px-4 pt-6 pb-12 sm:px-8 lg:px-12">
+    <div className="mx-auto w-full gutter pt-6 pb-12">
       <AdminTabs />
 
-      <h1 className="mb-2 text-3xl font-bold tracking-tight">Review questions</h1>
+      <h1 className="mb-2 page-title">Review questions</h1>
       <p className="mb-8 text-muted">
         {pending.length} pending. Publishing makes a question visible to everyone (and
         respects its anonymity setting); rejecting keeps it hidden but never deletes it.

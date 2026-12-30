@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Barlow, Inter, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { site, siteUrl } from "@/lib/site";
 import { feedAlternate } from "@/lib/metadata";
@@ -10,6 +10,7 @@ import { CleanUrlScript } from "@/components/CleanUrlScript";
 import ServiceWorkerCleanup from "@/components/ServiceWorkerCleanup";
 import ScrollMemory from "@/components/ScrollMemory";
 import PrefetchOnIntent from "@/components/PrefetchOnIntent";
+import ScrollReveal from "@/components/ScrollReveal";
 import NavigationPendingProvider from "@/components/NavigationPending";
 import NavigationSkeleton from "@/components/NavigationSkeleton";
 import "./globals.css";
@@ -17,6 +18,14 @@ import "./globals.css";
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+  display: "swap",
+});
+
+// Titles only, and only the one weight they are set in.
+const barlow = Barlow({
+  subsets: ["latin"],
+  weight: "700",
+  variable: "--font-barlow",
   display: "swap",
 });
 
@@ -103,18 +112,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="en"
       dir="ltr"
       suppressHydrationWarning
-      className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${barlow.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <head>
         <ThemeScript />
         <CleanUrlScript />
       </head>
       <body className="flex min-h-full flex-col bg-bg text-fg">
-        {/* Wraps the header too, not just the page: while a navigation is in
-            flight the nav highlights the tab being opened at the same moment
-            its skeleton appears, so the two never disagree. `children` stays a
-            server-rendered slot throughout — NavigationSkeleton only chooses
-            between it and the destination's loading.tsx. */}
+        {/* Wraps the header too, not just the page: from the click on, the nav lights
+            the tab being opened. `children` stays a server-rendered slot throughout —
+            NavigationSkeleton only decides what is seen while the next one is on its
+            way, and how the two change places. */}
         <NavigationPendingProvider>
           <a href="#main" className="skip-link">
             Skip to content
@@ -122,10 +130,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Header />
           {/* tabIndex makes it a place focus can land, which is the whole job of
               the link above; the ring would only outline the entire page. */}
-          <main id="main" tabIndex={-1} className="flex-1 scroll-mt-14 outline-none">
+          <main id="main" tabIndex={-1} className="flex-1 scroll-mt-14 bg-bg outline-none">
             <NavigationSkeleton>{children}</NavigationSkeleton>
           </main>
           <Footer />
+          <ScrollReveal />
         </NavigationPendingProvider>
         <ScrollMemory />
         {/* Warms a route the moment the reader points at it. No link is

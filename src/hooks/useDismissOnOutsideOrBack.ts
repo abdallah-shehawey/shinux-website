@@ -8,11 +8,11 @@ import { useCallback, useEffect, useRef } from "react";
 // (closing the UI) instead of navigating to the previous page.
 //
 // Returns `dismiss`: call it from any in-panel link/button that itself
-// navigates (e.g. a next/link `onClick`). Popping the trapped entry with
-// `history.back()` there would race the link's own `pushState` — since both
-// run in the same click — and can silently swallow the navigation. `dismiss`
-// neutralizes the trapped entry synchronously with `replaceState` instead,
-// which can't race, before the link's handler gets to push the new URL.
+// navigates (e.g. a Link's `onClick`). Popping the trapped entry with
+// `history.back()` there would race the link's own navigation — the router drops
+// whatever it was opening when a history step comes in — and silently swallow it.
+// `dismiss` leaves the entry where it is, and the navigation takes it over (see
+// `navigate` in NavigationPending). The same goes for a press on a link outside.
 export function useDismissOnOutsideOrBack(
   open: boolean,
   onClose: () => void,
@@ -26,17 +26,15 @@ export function useDismissOnOutsideOrBack(
   });
 
   const dismiss = useCallback(() => {
-    if (pushedRef.current) {
-      pushedRef.current = false;
-      history.replaceState(null, "");
-    }
+    pushedRef.current = false;
     onCloseRef.current();
   }, []);
 
   useEffect(() => {
     if (!open) return;
 
-    history.pushState({ dismissable: true }, "");
+    // One left over from the last time it was open will do.
+    if (history.state?.dismissable !== true) history.pushState({ dismissable: true }, "");
     pushedRef.current = true;
 
     // Outside click / Escape: nothing else navigates at the same time, so
@@ -48,7 +46,10 @@ export function useDismissOnOutsideOrBack(
     }
 
     function onClickOutside(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) closeAndPop();
+      const target = e.target as Element;
+      if (!ref.current || ref.current.contains(target)) return;
+      if (target.closest?.("a[href]")) dismiss();
+      else closeAndPop();
     }
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") closeAndPop();
@@ -69,12 +70,9 @@ export function useDismissOnOutsideOrBack(
       window.removeEventListener("popstate", onPopState);
       // Reached when `open` flipped to false through some path other than
       // the handlers above (e.g. a caller that closes without calling
-      // `dismiss()`). Neutralize rather than `back()` — safe even if this
-      // runs alongside another navigation.
-      if (pushedRef.current) {
-        pushedRef.current = false;
-        history.replaceState(null, "");
-      }
+      // `dismiss()`). The entry stays for the next navigation to take over —
+      // `back()` would not be safe alongside one.
+      pushedRef.current = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);

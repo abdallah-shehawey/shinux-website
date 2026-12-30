@@ -3,6 +3,7 @@ import { preloadArabicFont } from "@/lib/arabic-font";
 import { getCachedPublicQuestions, getAllQuestionTags } from "@/lib/questions";
 import { getQuestionOrder } from "@/lib/question-order";
 import { pageMetadata } from "@/lib/metadata";
+import { QuestionsHead } from "@/components/PageHeads";
 import QuestionsBrowser from "@/components/QuestionsBrowser";
 
 export const metadata: Metadata = pageMetadata({
@@ -28,13 +29,8 @@ export default async function QuestionsPage() {
   if (questions.some((question) => question.locale === "ar")) preloadArabicFont([600]);
 
   return (
-    <div className="mx-auto w-full px-4 pt-6 pb-12 sm:px-8 lg:px-12">
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">Questions</h1>
-        <p className="mt-2 text-muted">
-          An archive of Linux questions asked by the community, answered by anyone.
-        </p>
-      </header>
+    <div className="mx-auto w-full gutter pt-6 pb-12">
+      <QuestionsHead count={questions.length} />
 
       <QuestionsBrowser questions={questions} order={order} tags={tags} />
     </div>

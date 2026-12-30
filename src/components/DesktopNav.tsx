@@ -3,6 +3,7 @@
 import Link from "./Link";
 import AdminNavLink from "./AdminNavLink";
 import { useNavigationTarget } from "./NavigationPending";
+import { useTabMark } from "./useTabMark";
 import { currentSection, type NavLinkItem } from "@/lib/nav-links";
 
 export default function DesktopNav({
@@ -14,26 +15,26 @@ export default function DesktopNav({
   // to light its tab up immediately, even while the page behind it is still a
   // skeleton.
   const pathname = useNavigationTarget();
+  const { strip, mark, over } = useTabMark(pathname);
 
   return (
-    <nav aria-label="Main" className="ms-2 hidden h-14 items-center gap-1 text-sm sm:flex">
-      {links.map((l) => {
-        const current = currentSection(l.href, pathname);
-        return (
+    <nav aria-label="Main" className="ms-auto hidden text-[0.9rem] sm:block">
+      <div ref={strip} className="tabs tabs-lined flex items-center gap-0.5 lg:gap-1">
+        <span ref={mark} aria-hidden className="tab-mark" />
+        <span ref={over} aria-hidden className="tab-over" />
+        {links.map((l) => (
           <Link
             key={l.href}
             href={l.href}
             scroll={false}
-            aria-current={current}
-            className={`flex h-full items-center px-3 font-medium transition-colors ${
-              current ? "text-accent" : "text-muted hover:text-accent"
-            }`}
+            aria-current={currentSection(l.href, pathname)}
+            className="tab px-2.5 py-2 font-semibold lg:px-3.5"
           >
             {l.label}
           </Link>
-        );
-      })}
-      <AdminNavLink />
+        ))}
+        <AdminNavLink />
+      </div>
     </nav>
   );
 }

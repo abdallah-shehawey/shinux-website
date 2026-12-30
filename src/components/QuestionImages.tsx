@@ -58,7 +58,7 @@ export default function QuestionImages({ images }: { images: string[] }) {
     <>
       {/* dir="ltr": the reading order of an attachment grid is the order they
           were uploaded in, which is not a property of the question's language. */}
-      <div dir="ltr" className={`mt-3 grid gap-1 overflow-hidden rounded-xl ${gridClass}`}>
+      <div dir="ltr" className={`mt-3 grid gap-1 overflow-hidden rounded-[var(--radius)] ${gridClass}`}>
         {tiles.map((src, i) => (
           <button
             key={src}

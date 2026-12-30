@@ -105,7 +105,7 @@ export default function AdminQuestionsQueue({ initial }: { initial: PendingQuest
               as="h2"
               text={q.title}
               lang={q.locale}
-              className="mb-1 text-lg font-semibold text-fg"
+              className="mb-1 font-display text-xl font-bold leading-snug text-fg"
             />
             <MentionText
               text={q.body}

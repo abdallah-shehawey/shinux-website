@@ -177,7 +177,7 @@ export default function DragReorderList<T>({
                   setOverIndex(null);
                 }}
                 onDrop={() => onDrop(i)}
-                className={`relative cursor-grab rounded-xl transition active:cursor-grabbing ${
+                className={`relative cursor-grab rounded-[var(--radius)] transition active:cursor-grabbing ${
                   dragIndex === i
                     ? "opacity-40"
                     : overIndex === i && dragIndex !== null

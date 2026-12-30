@@ -69,7 +69,7 @@ export default function DisplayNameForm({
           setStatus("idle");
         }}
         maxLength={60}
-        className="field"
+        className="field sm:w-72"
       />
       <button
         type="submit"

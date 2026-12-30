@@ -6,6 +6,7 @@ import { getOwnQuestions } from "@/lib/questions";
 import { getUserNotifications } from "@/lib/notifications";
 import { BidiBlock } from "@/components/BidiText";
 import Link from "@/components/Link";
+import { AccountHead } from "@/components/PageHeads";
 import RejectionReason from "@/components/RejectionReason";
 import SignOutButton from "@/components/SignOutButton";
 import ProfileEditor from "@/components/ProfileEditor";
@@ -30,7 +31,7 @@ function OwnQuestion({ slug, children }: { slug: string | null; children: React.
   return slug ? (
     <Link
       href={`/questions/${slug}`}
-      className={`${layout} transition-colors hover:border-accent`}
+      className={`${layout} row-card`}
     >
       {children}
     </Link>
@@ -70,8 +71,8 @@ export default async function MePage() {
     : null;
 
   return (
-    <div className="mx-auto w-full px-4 pt-6 pb-12 sm:px-8 lg:px-12">
-      <h1 className="mb-8 text-3xl font-bold tracking-tight">My account</h1>
+    <div className="mx-auto w-full gutter pt-6 pb-12">
+      <AccountHead />
 
       <ProfileEditor
         avatarUrl={profile?.avatar_url ?? null}
@@ -85,15 +86,15 @@ export default async function MePage() {
         socialLinks={profile?.social_links ?? []}
       />
 
-      <div id="notifications" className="mt-8 scroll-mt-20">
-        <h2 className="mb-3 text-lg font-semibold">Notifications</h2>
+      <div id="notifications" className="mt-10 scroll-mt-20">
+        <h2 className="section-title mb-4">Notifications</h2>
         <NotificationsList initial={notifications} />
       </div>
 
       {/* id + scroll-mt: a "your question was not approved" notification links
           straight here, since a rejected question has no page of its own. */}
-      <div id="questions" className="mt-8 scroll-mt-20">
-        <h2 className="mb-3 text-lg font-semibold">Your questions</h2>
+      <div id="questions" className="mt-10 scroll-mt-20">
+        <h2 className="section-title mb-4">Your questions</h2>
         {questions.length === 0 ? (
           <p className="text-sm text-muted">
             You haven&apos;t asked anything yet.{" "}

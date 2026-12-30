@@ -201,7 +201,7 @@ export default function AskForm({ viewer }: { viewer: ThreadViewer }) {
 
   if (status === "done") {
     return (
-      <div className="rounded-2xl border border-border bg-card p-6 text-center">
+      <div className="card py-10 text-center">
         <span
           className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-accent text-accent-fg"
           aria-hidden="true"
@@ -243,7 +243,7 @@ export default function AskForm({ viewer }: { viewer: ThreadViewer }) {
   return (
     <form
       onSubmit={onSubmit}
-      className="overflow-hidden rounded-2xl border border-border bg-card"
+      className="card overflow-hidden p-0!"
     >
       <div className="flex items-center gap-3 p-4 sm:p-5">
         <Avatar
@@ -357,7 +357,7 @@ export default function AskForm({ viewer }: { viewer: ThreadViewer }) {
             {Array.from({ length: uploading }).map((_, i) => (
               <div
                 key={`uploading-${i}`}
-                className="h-20 w-20 animate-pulse rounded-lg border border-border skeleton-bar"
+                className="sk-block h-20 w-20 animate-pulse rounded-lg"
               />
             ))}
           </div>

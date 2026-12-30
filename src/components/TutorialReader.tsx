@@ -1,8 +1,7 @@
 "use client";
 
 import BidiText from "@/components/BidiText";
-import TableOfContents from "@/components/TableOfContents";
-import OnThisPageFab from "@/components/OnThisPageFab";
+import { OnThisPageBar, OnThisPageRail } from "@/components/OnThisPage";
 import TutorialSidebar from "@/components/TutorialSidebar";
 import CopyCodeButtons from "@/components/CopyCodeButtons";
 import CodeTabs from "@/components/CodeTabs";
@@ -39,6 +38,8 @@ export default function TutorialReader({
   children?: React.ReactNode;
 }) {
   const isRtl = /[\u0600-\u06FF]/.test(title || "");
+  const dir = isRtl ? "rtl" : "ltr";
+  const lang = isRtl ? "ar" : "en";
 
   // LTR: Lessons sidebar (left) | Content (middle) | TOC sidebar (right)
   // RTL: TOC sidebar (left) | Content (middle) | Lessons sidebar (right)
@@ -48,17 +49,19 @@ export default function TutorialReader({
   const gridBase = isRtl
     ? "lg:grid-cols-[17rem_1fr_16rem]"
     : "lg:grid-cols-[16rem_1fr_17rem]";
-  const gridCls = `mt-6 grid gap-6 lg:mt-0 lg:gap-4 ${gridBase}`;
+  const gridCls = `mt-6 grid gap-6 lg:mt-0 lg:gap-7 ${gridBase}`;
 
   return (
     <article className={gridCls}>
+      {/* data-page-middle: what changes from one lesson to the next, and so what moves when
+          the next one opens. The list of lessons stays where it is. */}
       {/* 1. Lessons Sidebar (left column in LTR, right column in RTL) */}
       <aside className={`hidden lg:flex lg:flex-col ${isRtl ? "lg:order-3" : ""}`}>
         <TutorialSidebar track={track} lessons={lessons} currentSlug={currentSlug} />
       </aside>
 
       {/* 2. Main Content */}
-      <div className={`min-w-0 ${isRtl ? "lg:order-2" : ""}`}>
+      <div data-page-middle className={`min-w-0 ${isRtl ? "lg:order-2" : ""}`}>
         <div className="mb-6 lg:hidden">
           <TutorialSidebar
             track={track}
@@ -68,13 +71,13 @@ export default function TutorialReader({
           />
         </div>
 
-        <header className="mb-8" dir={isRtl ? "rtl" : "ltr"} lang={isRtl ? "ar" : "en"}>
+        <header className="mb-8" dir={dir} lang={lang}>
           <p className="mb-3 font-mono text-xs text-muted" dir="ltr">{readingMinutes} min read</p>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            <BidiText text={title} dir={isRtl ? "rtl" : "ltr"} />
+          <h1 className="page-title">
+            <BidiText text={title} dir={dir} />
           </h1>
           {tags.length > 0 && (
-            <div className="mt-3 flex flex-wrap gap-1.5" dir={isRtl ? "rtl" : "ltr"}>
+            <div className="mt-4 flex flex-wrap gap-1.5" dir={dir}>
               {tags.map((tag) => (
                 <span key={tag} className="tag-chip">
                   <bdi>{tag}</bdi>
@@ -84,13 +87,18 @@ export default function TutorialReader({
           )}
         </header>
 
-        <div
-          id={CONTENT_ID}
-          className="prose prose-float"
-          dir={isRtl ? "rtl" : "ltr"}
-          lang={isRtl ? "ar" : "en"}
-          dangerouslySetInnerHTML={{ __html: html }}
-        />
+        {/* See ArticleReader: the bar leaves with the text. */}
+        <div className="flow-root">
+          <OnThisPageBar items={toc} dir={dir} lang={lang} />
+
+          <div
+            id={CONTENT_ID}
+            className="prose prose-float"
+            dir={dir}
+            lang={lang}
+            dangerouslySetInnerHTML={{ __html: html }}
+          />
+        </div>
         <CopyCodeButtons containerId={CONTENT_ID} />
         <CodeTabs containerId={CONTENT_ID} />
         <MermaidRenderer containerId={CONTENT_ID} />
@@ -100,16 +108,12 @@ export default function TutorialReader({
       </div>
 
       {/* 3. TOC sidebar (right column in LTR, left column in RTL) */}
-      <aside className={`hidden lg:flex lg:flex-col ${isRtl ? "lg:order-1" : ""}`}>
-        <TableOfContents
-          items={toc}
-          title="On this page"
-          dir={isRtl ? "rtl" : "ltr"}
-          lang={isRtl ? "ar" : "en"}
-        />
+      <aside
+        data-page-middle
+        className={`hidden lg:flex lg:flex-col ${isRtl ? "lg:order-1" : ""}`}
+      >
+        <OnThisPageRail items={toc} dir={dir} lang={lang} />
       </aside>
-
-      <OnThisPageFab items={toc} isRtl={isRtl} lang={isRtl ? "ar" : "en"} />
     </article>
   );
 }

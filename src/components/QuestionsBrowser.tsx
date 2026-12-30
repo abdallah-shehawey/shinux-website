@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "./Link";
 import QuestionReorderGrid from "./QuestionReorderGrid";
+import SearchBox from "./SearchBox";
 import SearchStatus from "./SearchStatus";
 import { applyQuestionOrder } from "@/lib/custom-order";
 import { useSearch } from "@/lib/use-search";
@@ -83,14 +84,13 @@ export default function QuestionsBrowser({
   return (
     <>
       <form onSubmit={(e) => e.preventDefault()} role="search" className="mb-6 flex gap-2">
-        <input
-          type="search"
+        <SearchBox
           name="q"
           value={query}
           onChange={(e) => setTypedQuery(e.target.value)}
           placeholder="Search questions&hellip;"
           aria-label="Search questions"
-          className="field w-full max-w-sm"
+          className="w-full max-w-md"
         />
         {!isDefaultView && (
           <button

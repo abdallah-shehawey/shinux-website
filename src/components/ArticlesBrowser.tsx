@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import ArticleReorderGrid from "./ArticleReorderGrid";
+import SearchBox from "./SearchBox";
 import SearchStatus from "./SearchStatus";
 import TagFilterDropdown from "./TagFilterDropdown";
 import { useSearch } from "@/lib/use-search";
@@ -123,14 +124,13 @@ export default function ArticlesBrowser({
       {/* Submitting is a no-op — results already track the input — but a real
           form means Enter and the on-screen keyboard's "search" key behave. */}
       <form onSubmit={(e) => e.preventDefault()} role="search" className="mb-8 flex flex-wrap gap-2">
-        <input
-          type="search"
+        <SearchBox
           name="q"
           value={query}
           onChange={(e) => setTypedQuery(e.target.value)}
           placeholder="Search title, tags, or article text&hellip;"
           aria-label="Search articles"
-          className="field min-w-44 max-w-sm flex-1"
+          className="min-w-44 max-w-md flex-1"
         />
         {tags.length > 0 && (
           <TagFilterDropdown

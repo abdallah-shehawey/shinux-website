@@ -113,7 +113,7 @@ export default function AnswerContent({
           aria-label="Answer text"
           rows={6}
           autoFocus
-          textareaClassName="w-full rounded-xl border border-border bg-card px-3 py-2 font-mono text-base sm:text-sm text-fg outline-none focus:border-accent"
+          textareaClassName="w-full rounded-[var(--radius)] border border-border bg-card px-3 py-2 font-mono text-base sm:text-sm text-fg outline-none focus:border-accent"
         />
         {status === "error" && <p role="alert" className="text-sm text-danger">{errorMessage}</p>}
         <div className="flex gap-2">

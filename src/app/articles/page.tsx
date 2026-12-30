@@ -4,6 +4,7 @@ import { getAuthorProfiles } from "@/lib/authors";
 import { getArticleOrder } from "@/lib/article-order";
 import { applyCustomOrder } from "@/lib/custom-order";
 import { pageMetadata } from "@/lib/metadata";
+import { ArticlesHead } from "@/components/PageHeads";
 import ArticlesBrowser from "@/components/ArticlesBrowser";
 
 export const metadata: Metadata = pageMetadata({
@@ -29,13 +30,8 @@ export default async function ArticlesPage() {
   );
 
   return (
-    <div className="mx-auto w-full px-4 pt-6 pb-12 sm:px-8 lg:px-12">
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">Articles</h1>
-        <p className="mt-2 text-muted">
-          Guides, fixes, and write-ups about Linux and the terminal.
-        </p>
-      </header>
+    <div className="mx-auto w-full gutter pt-6 pb-12">
+      <ArticlesHead count={articles.length} />
 
       <ArticlesBrowser articles={articles} authors={authors} tags={tags} />
     </div>

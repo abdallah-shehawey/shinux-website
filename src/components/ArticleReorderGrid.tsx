@@ -18,7 +18,7 @@ export default function ArticleReorderGrid({
   const gridClassName = "grid gap-4 sm:auto-rows-fr sm:grid-cols-2 lg:grid-cols-3";
 
   const grid = (items: ArticleMeta[]) => (
-    <div className={gridClassName}>
+    <div className={`reveal ${gridClassName}`}>
       {items.map((article) => (
         <ArticleCard
           key={article.slug}

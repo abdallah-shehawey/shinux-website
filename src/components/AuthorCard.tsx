@@ -1,3 +1,4 @@
+import Arrow from "@/components/Arrow";
 import Link from "@/components/Link";
 import UserPhoto from "@/components/UserPhoto";
 import type { Author } from "@/lib/site";
@@ -17,7 +18,8 @@ export default function AuthorCard({
   return (
     <Link
       href={`/u/${author.username}`}
-      className="card active:scale-[0.98] active:opacity-90 flex items-center gap-3 transition-colors hover:border-accent"
+      page={{ title: author.name }}
+      className="card row-card flex items-center gap-3.5"
     >
       <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent font-mono text-lg font-bold text-accent-fg">
         {author.avatar ? (
@@ -26,10 +28,11 @@ export default function AuthorCard({
           initial
         )}
       </div>
-      <div>
+      <div className="min-w-0">
         <p className="text-xs text-muted">{label}</p>
-        <p className="font-semibold text-fg">{author.name}</p>
+        <p className="font-display text-lg font-bold leading-tight text-fg">{author.name}</p>
       </div>
+      <Arrow to="out" className="card-go" />
     </Link>
   );
 }

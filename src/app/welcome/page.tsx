@@ -40,7 +40,7 @@ export default async function WelcomePage({
 
   return (
     <div className="mx-auto max-w-2xl px-4 pt-6 pb-12 sm:px-8">
-      <h1 className="mb-2 text-3xl font-bold tracking-tight">Welcome!</h1>
+      <h1 className="mb-2 page-title">Welcome!</h1>
       <p className="mb-8 text-sm text-muted">
         We pulled this from your account. Check it over and change anything you
         like before you continue.
@@ -50,13 +50,13 @@ export default async function WelcomePage({
         <AvatarUploader avatarUrl={profile?.avatar_url ?? null} initial={initial} />
       </div>
 
-      <div className="mt-8 card">
-        <h2 className="mb-1 text-lg font-semibold">Display name</h2>
+      <div className="card mt-4">
+        <h2 className="section-title mb-1.5">Display name</h2>
         <DisplayNameForm initialDisplayName={profile?.display_name ?? ""} />
       </div>
 
-      <div className="mt-8 card">
-        <h2 className="mb-1 text-lg font-semibold">Username</h2>
+      <div className="card mt-4">
+        <h2 className="section-title mb-1.5">Username</h2>
         <p className="text-sm text-muted">
           This is how you appear across the site. Must be unique.
         </p>

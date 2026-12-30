@@ -7,6 +7,7 @@ import {
   flush,
   getScroll,
   resumeTracking,
+  samePath,
   setScroll,
   startsAtTopOnFreshVisit,
   suppressTracking,
@@ -73,22 +74,6 @@ function restoreScroll(target: number): () => void {
   frame = requestAnimationFrame(tick);
 
   return stop;
-}
-
-/**
- * Whether two pathnames are the same page, whatever their encoding.
- *
- * `usePathname` and `location.pathname` agree on ASCII paths, but the site has
- * Arabic question slugs, and a percent-encoded path compared against a decoded
- * one would silently answer "different page".
- */
-function samePath(a: string, b: string): boolean {
-  if (a === b) return true;
-  try {
-    return decodeURIComponent(a) === decodeURIComponent(b);
-  } catch {
-    return false;
-  }
 }
 
 /**

@@ -8,7 +8,7 @@ import { useSession } from "@/lib/use-session";
 // placeholder keeps its place in the header.
 const NotificationsBell = dynamic(() => import("./NotificationsBell"), {
   ssr: false,
-  loading: () => <span aria-hidden className="h-10 w-10 sm:h-9 sm:w-9" />,
+  loading: () => <span aria-hidden className="h-10 w-10" />,
 });
 
 // The auth-dependent corner of the header. Client-side on purpose: resolving
@@ -20,7 +20,7 @@ export default function HeaderAuth() {
   if (session === null) {
     // Auth state still resolving — hold the slot so the header doesn't shift.
     return (
-      <span aria-hidden className="btn-ghost invisible">
+      <span aria-hidden className="btn-ghost header-login invisible">
         Log in
       </span>
     );
@@ -34,7 +34,7 @@ export default function HeaderAuth() {
         href="/me"
         aria-label="My account"
         title="My account"
-        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border text-muted transition hover:border-accent hover:text-fg active:scale-90 sm:h-9 sm:w-9"
+        className="icon-btn"
       >
         <svg
           viewBox="0 0 24 24"
@@ -53,7 +53,7 @@ export default function HeaderAuth() {
       </Link>
     </>
   ) : (
-    <Link href="/login" className="btn-ghost">
+    <Link href="/login" className="btn-ghost header-login">
       Log in
     </Link>
   );

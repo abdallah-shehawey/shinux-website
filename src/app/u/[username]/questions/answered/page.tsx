@@ -5,6 +5,7 @@ import { getPublicProfile, getCachedPublicProfileUsernames } from "@/lib/profile
 import { getAnswersByAuthor } from "@/lib/questions";
 import { bodyDirection, detectDirection } from "@/lib/bidi";
 import { BidiBlock } from "@/components/BidiText";
+import BackLink from "@/components/BackLink";
 import Link from "@/components/Link";
 
 // Public and viewer-independent, like the profile page it hangs off: rendered
@@ -44,13 +45,11 @@ export default async function ProfileAnswersGivenPage({
   const answers = await getAnswersByAuthor(profile.id);
 
   return (
-    <div className="mx-auto w-full px-4 pt-6 pb-12 sm:px-8 lg:px-12">
-      <Link href={`/u/${profile.username}`} className="text-sm text-muted hover:text-accent">
-        &larr; Back to profile
-      </Link>
+    <div className="mx-auto w-full gutter pt-6 pb-12">
+      <BackLink href={`/u/${profile.username}`}>Back to profile</BackLink>
 
       <header className="mb-8 mt-4">
-        <h1 className="text-3xl font-bold tracking-tight">Answers by {profile.displayName}</h1>
+        <h1 className="page-title">Answers by {profile.displayName}</h1>
       </header>
 
       {answers.length === 0 ? (
@@ -61,13 +60,8 @@ export default async function ProfileAnswersGivenPage({
             <Link
               key={a.id}
               href={`/questions/${a.question_slug}`}
-              // The question's locale is not on this row, but its title is —
-              // and that is what the thread's direction is read from anyway, so
-              // the skeleton gets the same answer without another query.
-              data-skeleton-dir={
-                detectDirection(a.question_title) === "rtl" ? "rtl" : undefined
-              }
-              className="card active:scale-[0.98] active:opacity-90 transition-colors hover:border-accent"
+              page={{ title: a.question_title, dir: detectDirection(a.question_title) }}
+              className="card row-card"
             >
               <BidiBlock text={a.question_title} className="text-sm font-medium text-fg" />
               <BidiBlock

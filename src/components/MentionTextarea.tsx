@@ -273,7 +273,7 @@ export default function MentionTextarea({
           id={listId}
           role="listbox"
           onMouseDown={(e) => e.preventDefault()}
-          className="dropdown-panel absolute start-0 top-full z-30 mt-1.5 thin-scroll max-h-72 w-[min(20rem,100%)] overflow-y-auto rounded-xl border border-border bg-card p-1.5 shadow-xl"
+          className="dropdown-panel absolute start-0 top-full z-30 mt-1.5 thin-scroll max-h-72 w-[min(20rem,100%)] overflow-y-auto rounded-[var(--radius)] border border-border bg-card p-1.5 shadow-[var(--shadow-up)]"
         >
           {items.map((candidate, i) => (
             <li key={candidate.username} id={`${listId}-option-${i}`} role="option" aria-selected={i === highlighted}>

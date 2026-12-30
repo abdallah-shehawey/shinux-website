@@ -40,10 +40,10 @@ export default async function AdminUsersPage() {
   const members = users.length - admins;
 
   return (
-    <div className="mx-auto w-full px-4 pt-6 pb-12 sm:px-8 lg:px-12">
+    <div className="mx-auto w-full gutter pt-6 pb-12">
       <AdminTabs />
 
-      <h1 className="mb-2 text-3xl font-bold tracking-tight">Registered users</h1>
+      <h1 className="mb-2 page-title">Registered users</h1>
       <p className="mb-8 text-muted">
         {users.length} {users.length === 1 ? "account" : "accounts"}{" "}— {admins}{" "}
         {admins === 1 ? "admin" : "admins"} and {members}{" "}
@@ -55,7 +55,7 @@ export default async function AdminUsersPage() {
         {users.map((u) => (
           <li
             key={u.id}
-            className="flex items-center gap-4 rounded-xl border border-border bg-card p-4 transition-colors hover:border-accent"
+            className="card flex items-center gap-4"
           >
             <Avatar name={u.displayName} avatar={u.avatarUrl} username={u.username} size="lg" />
             <div className="min-w-0 flex-1">

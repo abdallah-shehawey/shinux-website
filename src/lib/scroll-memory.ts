@@ -160,3 +160,19 @@ export function resumeTracking(): void {
 export function trackingSuppressed(): boolean {
   return suppressed;
 }
+
+/**
+ * Whether two pathnames are the same page, whatever their encoding.
+ *
+ * `usePathname` and `location.pathname` agree on ASCII paths, but the site has
+ * Arabic question slugs, and a percent-encoded path compared against a decoded
+ * one would silently answer "different page".
+ */
+export function samePath(a: string, b: string): boolean {
+  if (a === b) return true;
+  try {
+    return decodeURIComponent(a) === decodeURIComponent(b);
+  } catch {
+    return false;
+  }
+}

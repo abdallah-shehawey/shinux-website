@@ -12,7 +12,8 @@ import { getAuthorProfile, unresolvedAuthor } from "@/lib/authors";
 import { siteAuthor } from "@/lib/site";
 import { pageMetadata } from "@/lib/metadata";
 import { articleSchema, breadcrumbSchema } from "@/lib/structured-data";
-import Link from "@/components/Link";
+import BackLink from "@/components/BackLink";
+import PrevNext from "@/components/PrevNext";
 import JsonLd from "@/components/JsonLd";
 import TutorialReader from "@/components/TutorialReader";
 import AuthorCard from "@/components/AuthorCard";
@@ -47,29 +48,17 @@ export async function generateMetadata({
   });
 }
 
-function AdjacentCard({
-  track,
-  lesson,
-  label,
-  align,
-}: {
-  track: string;
-  lesson: LessonMeta;
-  label: string;
-  align: "start" | "end";
-}) {
-  return (
-    <Link
-      href={`/tutorials/${track}/${lesson.slug}`}
-      className={`card active:scale-[0.98] active:opacity-90 transition-colors hover:border-accent ${align === "end" ? "sm:text-end" : ""}`}
-    >
-      <p className="text-xs text-muted">
-        {align === "end" ? <>{label} &rarr;</> : <>&larr; {label}</>}
-      </p>
-      <p className="mt-1 font-medium">{lesson.title}</p>
-    </Link>
-  );
-}
+/** A lesson as the foot of its neighbour links to it. */
+const neighbour = (track: string, lesson: LessonMeta | null | undefined) =>
+  lesson && {
+    href: `/tutorials/${track}/${lesson.slug}`,
+    title: lesson.title,
+    page: {
+      title: lesson.title,
+      note: `${lesson.readingMinutes} min read`,
+      tags: lesson.tags,
+    },
+  };
 
 export default async function LessonPage({
   params,
@@ -114,19 +103,19 @@ export default async function LessonPage({
         ])}
       />
 
-      <div className="sticky top-14 z-10 bg-bg">
-        <div className="mx-auto flex h-11 w-full items-center px-4 sm:px-8 lg:px-12">
-          <Link
+      <div className="top-[calc(3.5rem+1px)] z-10 bg-bg lg:sticky">
+        <div className="mx-auto flex h-11 w-full items-center gutter">
+          <BackLink
             href={`/tutorials/${track}`}
             scroll={false}
-            className="text-sm text-muted hover:text-accent transition-colors"
+            page={{ title: trackData?.meta.title, text: trackData?.meta.description }}
           >
-            &larr; {trackData?.meta.title ?? "Back to track"}
-          </Link>
+            {trackData?.meta.title ?? "Back to track"}
+          </BackLink>
         </div>
       </div>
 
-      <div className="mx-auto w-full px-4 pt-4 pb-12 sm:px-8 lg:px-12">
+      <div className="mx-auto w-full gutter pt-4 pb-12">
         <TutorialReader
           title={found.title}
           tags={found.tags}
@@ -141,12 +130,11 @@ export default async function LessonPage({
             <AuthorCard author={author} label="Written by" />
           </div>
 
-          {(prev || next) && (
-            <nav aria-label="Previous and next lesson" className="mt-8 grid gap-3 sm:grid-cols-2">
-              {prev && <AdjacentCard track={track} lesson={prev} label="Previous" align="start" />}
-              {next && <AdjacentCard track={track} lesson={next} label="Next" align="end" />}
-            </nav>
-          )}
+          <PrevNext
+            label="Previous and next lesson"
+            prev={neighbour(track, prev)}
+            next={neighbour(track, next)}
+          />
 
           <CommentsSection
             kind="lesson"

@@ -66,49 +66,48 @@ export default function TagFilterDropdown({
         </svg>
         Filter
         {selected.length > 0 && (
-          <span className="ms-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-accent-fg/20 px-1 text-[10px] font-bold">
+          <span className="ms-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-accent text-accent-fg px-1 text-[10px] font-bold">
             {selected.length}
           </span>
         )}
       </button>
 
-      {open && (
-        <div
-          role="group"
-          aria-label="Filter by tag"
-          className="dropdown-panel absolute start-0 top-full z-30 mt-2 w-[min(18rem,calc(100vw-2rem))] rounded-lg border border-border bg-card p-2 shadow-lg"
-        >
-          <div className="flex items-center justify-between px-1 py-1">
-            <p className="text-sm font-semibold text-fg">Filter by tag</p>
-            {selected.length > 0 && (
-              <button
-                type="button"
-                onClick={onClearAll}
-                className="text-xs text-accent hover:underline active:opacity-70"
-              >
-                Clear all
-              </button>
-            )}
-          </div>
-
-          <div className="thin-scroll mt-1 flex max-h-72 flex-col overflow-y-auto">
-            {tags.map((tg) => (
-              <label
-                key={tg}
-                className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm text-fg transition hover:bg-bg"
-              >
-                <input
-                  type="checkbox"
-                  checked={selected.includes(tg)}
-                  onChange={() => onToggle(tg)}
-                  className="h-4 w-4 shrink-0 accent-accent"
-                />
-                <span className="truncate font-mono text-[0.8rem]">{tg}</span>
-              </label>
-            ))}
-          </div>
+      <div
+        role="group"
+        aria-label="Filter by tag"
+        data-open={open}
+        className="panel absolute end-0 top-full z-30 mt-2 w-[min(18rem,calc(100vw-2rem))] p-2"
+      >
+        <div className="flex items-center justify-between px-1 py-1">
+          <p className="text-sm font-semibold text-fg">Filter by tag</p>
+          {selected.length > 0 && (
+            <button
+              type="button"
+              onClick={onClearAll}
+              className="text-xs text-accent hover:underline active:opacity-70"
+            >
+              Clear all
+            </button>
+          )}
         </div>
-      )}
+
+        <div className="thin-scroll mt-1 flex max-h-72 flex-col overflow-y-auto">
+          {tags.map((tg) => (
+            <label
+              key={tg}
+              className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm text-fg transition-colors hover:bg-on"
+            >
+              <input
+                type="checkbox"
+                checked={selected.includes(tg)}
+                onChange={() => onToggle(tg)}
+                className="h-4 w-4 shrink-0 accent-accent"
+              />
+              <span className="truncate font-mono text-[0.8rem]">{tg}</span>
+            </label>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

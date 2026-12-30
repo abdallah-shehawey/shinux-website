@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import { FaGithub } from "react-icons/fa";
 import { getTracks, referenceRepos } from "@/lib/tutorials";
 import { getAuthorProfiles } from "@/lib/authors";
 import { getTutorialTrackOrder } from "@/lib/tutorial-order";
 import { applyCustomOrder } from "@/lib/custom-order";
 import { pageMetadata } from "@/lib/metadata";
+import { TutorialsHead } from "@/components/PageHeads";
+import Arrow from "@/components/Arrow";
 import TutorialsBrowser from "@/components/TutorialsBrowser";
 
 export const metadata: Metadata = pageMetadata({
@@ -22,20 +25,14 @@ export default async function TutorialsPage() {
   const authors = await getAuthorProfiles(tracks.flatMap((t) => t.authors));
 
   return (
-    <div className="mx-auto w-full px-4 pt-6 pb-12 sm:px-8 lg:px-12">
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">Tutorials</h1>
-        <p className="mt-2 text-muted">
-          Structured, multi-part write-ups from my study notes — Linux, DevOps,
-          and embedded. Pick a track and work through it lesson by lesson.
-        </p>
-      </header>
+    <div className="mx-auto w-full gutter pt-6 pb-12">
+      <TutorialsHead count={tracks.length} />
 
       <TutorialsBrowser tracks={tracks} authors={authors} />
 
       <section className="mt-14">
-        <h2 className="text-xl font-semibold">More resources</h2>
-        <p className="mt-1 text-muted">
+        <h2 className="section-title">More resources</h2>
+        <p className="mt-1.5 text-muted">
           Repos worth a look that live as code or PDFs rather than lessons — open
           them on GitHub.
         </p>
@@ -46,16 +43,18 @@ export default async function TutorialsPage() {
               href={repo.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="card active:scale-[0.98] active:opacity-90 flex h-full min-w-0 flex-col gap-2 overflow-hidden transition-colors hover:border-accent"
+              className="card flex h-full min-w-0 flex-col gap-2.5 overflow-hidden"
             >
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-lg font-semibold text-fg">{repo.title}</h3>
+              <div className="flex items-center gap-3">
+                <h3 className="text-xl font-bold leading-snug text-fg">{repo.title}</h3>
                 <span className="tag-chip">{repo.tag}</span>
+                <Arrow to="out" className="card-go" />
               </div>
-              <div className="flex-grow flex-1 min-h-0">
-                <p className="line-clamp-3 text-sm text-muted">{repo.description}</p>
-              </div>
-              <p className="mt-1 font-mono text-xs text-accent">View on GitHub &rarr;</p>
+              <p className="line-clamp-3 flex-1 text-sm leading-relaxed text-muted">{repo.description}</p>
+              <p className="mt-1 flex items-center gap-1.5 border-t border-border pt-3 text-xs text-muted">
+                <FaGithub className="h-4 w-4" aria-hidden />
+                View on GitHub
+              </p>
             </a>
           ))}
         </div>

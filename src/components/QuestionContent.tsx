@@ -187,7 +187,7 @@ export default function QuestionContent({
         </form>
       ) : (
         <>
-          <h1 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">
+          <h1 className="question-title mt-4">
             <BidiText text={title} dir={side} />
           </h1>
 

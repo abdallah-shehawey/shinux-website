@@ -5,6 +5,7 @@ import ThemeToggle from "./ThemeToggle";
 import HeaderAuth from "./HeaderAuth";
 import DesktopNav from "./DesktopNav";
 import MobileNav from "./MobileNav";
+import NavProgress from "./NavProgress";
 
 // Deliberately a sync, cookie-free server component: it renders in the root
 // layout, so any cookies()/auth lookup here would force EVERY page in the
@@ -13,24 +14,27 @@ import MobileNav from "./MobileNav";
 
 export default function Header() {
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-bg/80 backdrop-blur">
-      <div className="mx-auto flex h-14 w-full items-center gap-4 px-4 sm:px-6 lg:px-6">
+    <header className="site-header sticky top-0 z-40">
+      <div className="gutter mx-auto flex h-14 w-full items-center gap-2 sm:gap-3 lg:gap-5">
         <BrandLink
           href="/"
-          className="flex items-center gap-1.5 font-mono text-sm font-semibold text-fg active:scale-95 transition-transform"
+          className="brand flex items-center gap-2 text-fg sm:gap-2.5 transition-transform active:scale-95"
         >
-          <span className="text-accent">$</span>
-          <span>{site.name}</span>
+          <span aria-hidden className="brand-tile">
+            $<span>_</span>
+          </span>
+          <span className="font-display text-xl font-bold max-[374px]:sr-only">{site.name}</span>
         </BrandLink>
 
         <DesktopNav links={navLinks} />
 
-        <div className="ms-auto flex items-center gap-2.5 sm:gap-3">
+        <div className="ms-auto flex items-center gap-1.5 sm:ms-0 sm:gap-2">
           <MobileNav links={navLinks} />
           <HeaderAuth />
           <ThemeToggle />
         </div>
       </div>
+      <NavProgress />
     </header>
   );
 }

@@ -194,7 +194,7 @@ export default function CommentsSection({
 
   return (
     <section id="comments" ref={sectionRef} className="mt-12 border-t border-border pt-8">
-      <h2 className="text-lg font-semibold">
+      <h2 className="section-title">
         Comments
         {rows !== null && total > 0 && <span className="ms-2 font-mono text-sm text-muted">{total}</span>}
       </h2>

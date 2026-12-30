@@ -53,7 +53,7 @@ export default function ThreadMenu({
       {open && (
         <div
           role="menu"
-          className="dropdown-panel absolute end-0 top-full z-30 mt-1 w-40 overflow-hidden rounded-xl border border-border bg-card p-1.5 shadow-xl"
+          className="dropdown-panel absolute end-0 top-full z-30 mt-1 w-40 overflow-hidden rounded-[var(--radius)] border border-border bg-card p-1.5 shadow-[var(--shadow-up)]"
         >
           {items.map((item) => (
             <button
