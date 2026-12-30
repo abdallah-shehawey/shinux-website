@@ -111,14 +111,14 @@ export default function SocialLinksForm({
     // noValidate: pressing Enter in the field submits before onBlur has added
     // the scheme, and the browser would turn "github.com/someone" away as not a
     // URL. onSubmit completes it and does the checking itself.
-    <form onSubmit={onSubmit} noValidate className="mt-3 flex flex-col gap-3">
+    <form onSubmit={onSubmit} noValidate className="mt-3 flex max-w-3xl flex-col gap-3">
       {rows.map((row) => (
         <div key={row.key} className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <select
             aria-label="Platform"
             value={row.platform}
             onChange={(e) => updateRow(row.key, { platform: e.target.value })}
-            className="field"
+            className="field sm:w-36"
           >
             {SOCIAL_PLATFORMS.map((p) => (
               <option key={p.value} value={p.value}>
@@ -160,15 +160,14 @@ export default function SocialLinksForm({
         </div>
       ))}
 
-      <button
-        type="button"
-        onClick={() => setRows((prev) => [...prev, newRow()])}
-        className="btn-ghost self-start"
-      >
-        + Add a link
-      </button>
-
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setRows((prev) => [...prev, newRow()])}
+          className="btn-ghost"
+        >
+          + Add a link
+        </button>
         <button type="submit" disabled={status === "loading"} className="btn-primary">
           {status === "loading" ? "Saving…" : "Save links"}
         </button>

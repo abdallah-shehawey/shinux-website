@@ -9,11 +9,13 @@ import type { Author } from "@/lib/site";
 export default function TutorialReorderGrid({
   initialItems,
   authors,
-  isAdmin,
+  canReorder,
+  reordering,
 }: {
   initialItems: TrackMeta[];
   authors: Record<string, Author>;
-  isAdmin: boolean;
+  canReorder: boolean;
+  reordering: boolean;
 }) {
   const gridClassName = "grid gap-4 sm:auto-rows-fr sm:grid-cols-2 lg:grid-cols-3";
 
@@ -25,8 +27,6 @@ export default function TutorialReorderGrid({
     </div>
   );
 
-  if (!isAdmin) return grid(initialItems);
-
   return (
     <DragReorderList
       initialItems={initialItems}
@@ -36,6 +36,8 @@ export default function TutorialReorderGrid({
       onPersisted={() => void revalidateTutorialCaches()}
       gridClassName={gridClassName}
       renderNormal={grid}
+      canReorder={canReorder}
+      reordering={reordering}
       renderCard={(item) => <TrackCard track={item} authors={authors} />}
     />
   );

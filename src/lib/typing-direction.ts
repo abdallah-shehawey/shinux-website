@@ -9,8 +9,12 @@ import { textDirection } from "./bidi";
  * right once they are posted. When every line reads one way, that way is set on the
  * box itself. When the lines disagree the browser decides line by line: nothing can
  * be marked inside a text box.
+ *
+ * An empty box is on the side of the discussion it belongs to: on an Arabic question the
+ * cursor waits on the right, where an answer to it will most likely start.
  */
-export function typingDirection(value: string): { dir: string; style?: CSSProperties } {
+export function typingDirection(value: string): { dir?: string; style?: CSSProperties } {
+  if (!value.trim()) return { style: { unicodeBidi: "isolate" } };
   const dirs = new Set(value.split("\n").map((line) => textDirection(line)));
   dirs.delete(null);
   const [dir] = dirs;

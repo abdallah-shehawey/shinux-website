@@ -45,25 +45,25 @@ const LABELS: Record<string, string> = {
   comment_posted: "A new comment was posted",
 };
 
-/** Same sentence with a name in front, when the event has one — "Ahmed
- *  mentioned you" reads better than "Someone mentioned you". */
-const ACTOR_LABELS: Record<string, (name: string) => string> = {
-  mention: (name) => `${name} mentioned you`,
-  answer_reply: (name) => `${name} replied to your answer`,
-  question_answered: (name) => `${name} answered your question`,
-  thread_answer: (name) => `${name} also answered a question you answered`,
-  thread_reply: (name) => `${name} replied in a discussion you joined`,
-  comment_reply: (name) => `${name} replied to your comment`,
-  thread_comment: (name) => `${name} commented in a discussion you joined`,
-  comment_posted: (name) => `${name} left a comment`,
+/** What follows the name, when the event has one — "Ahmed mentioned you" reads better
+ *  than "Someone mentioned you". */
+const ACTOR_LABELS: Record<string, string> = {
+  mention: "mentioned you",
+  answer_reply: "replied to your answer",
+  question_answered: "answered your question",
+  thread_answer: "also answered a question you answered",
+  thread_reply: "replied in a discussion you joined",
+  comment_reply: "replied to your comment",
+  thread_comment: "commented in a discussion you joined",
+  comment_posted: "left a comment",
 };
 
-export function notificationLabel(n: NotificationRecord | string): string {
-  if (typeof n === "string") return LABELS[n] ?? n;
-
+/** The name stands apart from the sentence: it is the member's own, in any language, and
+ *  the sentence is English whatever the name is. */
+export function notificationLabel(n: NotificationRecord): { actor?: string; text: string } {
   const actor = n.payload.actor_name?.trim();
-  const withActor = actor ? ACTOR_LABELS[n.type]?.(actor) : undefined;
-  return withActor ?? LABELS[n.type] ?? n.type;
+  const withActor = ACTOR_LABELS[n.type];
+  return actor && withActor ? { actor, text: withActor } : { text: LABELS[n.type] ?? n.type };
 }
 
 /** The line under the label: what the notification was about. A question has

@@ -5,6 +5,7 @@ import AboutCard from "../AboutCard";
 import BackLink from "../BackLink";
 import HomeHero from "../HomeHero";
 import { AboutHead, ArticlesHead, QuestionsHead, TutorialsHead } from "../PageHeads";
+import ReorderButton from "../ReorderButton";
 import SearchBox from "../SearchBox";
 import SectionHead from "../SectionHead";
 import SocialLinks from "../SocialLinks";
@@ -47,9 +48,10 @@ export function ArticlesScreen() {
       <div className="mb-8 flex flex-wrap gap-2">
         <SearchBox
           placeholder="Search title, tags, or article text&hellip;"
-          className="min-w-44 max-w-md flex-1"
+          className="min-w-40 max-w-md flex-1"
         />
         <TagFilterDropdown tags={[]} selected={[]} onToggle={nothing} onClearAll={nothing} />
+        <ReorderButton on={false} onToggle={nothing} />
       </div>
       <ArticleCards count={9} />
     </div>
@@ -62,6 +64,7 @@ export function TutorialsScreen() {
       <TutorialsHead />
       <div className="mb-8 flex gap-2">
         <SearchBox placeholder="Search lessons across every track&hellip;" className="w-full max-w-md" />
+        <ReorderButton on={false} onToggle={nothing} />
       </div>
       <TrackCards count={9} />
     </div>
@@ -74,6 +77,7 @@ export function QuestionsScreen() {
       <QuestionsHead />
       <div className="mb-6 flex gap-2">
         <SearchBox placeholder="Search questions&hellip;" className="w-full max-w-md" />
+        <ReorderButton on={false} onToggle={nothing} />
       </div>
       <div className="mb-8 flex flex-wrap gap-2">
         <span className="tag-chip" data-active="true">
@@ -122,7 +126,6 @@ export function AboutScreen() {
       <div className="grid gap-8 lg:grid-cols-[19rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-10">
         <AboutCard
           author={siteAuthor}
-          jobTitle={site.author.jobTitle}
           photo={<Dot className="h-full w-full" />}
         />
         <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">

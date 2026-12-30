@@ -26,7 +26,12 @@ export function personSchema(author: Author) {
 }
 
 export function ownerSchema(author: Author) {
-  return { ...personSchema(author), jobTitle: site.author.jobTitle, sameAs: ownerProfiles };
+  return {
+    ...personSchema(author),
+    jobTitle: site.author.jobTitle,
+    worksFor: { "@type": "Organization", name: site.author.company },
+    sameAs: ownerProfiles,
+  };
 }
 
 export function websiteSchema(author: Author) {

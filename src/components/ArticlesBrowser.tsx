@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import ArticleReorderGrid from "./ArticleReorderGrid";
+import ReorderButton from "./ReorderButton";
 import SearchBox from "./SearchBox";
 import SearchStatus from "./SearchStatus";
 import TagFilterDropdown from "./TagFilterDropdown";
@@ -48,6 +49,7 @@ export default function ArticlesBrowser({
 }) {
   const session = useSession();
   const isAdmin = session?.isAdmin ?? false;
+  const [reordering, setReordering] = useState(false);
 
   // Until the visitor touches a control these follow the URL, so a shared
   // /articles?q=…&tags=… link opens filtered; from the first interaction on,
@@ -130,7 +132,7 @@ export default function ArticlesBrowser({
           onChange={(e) => setTypedQuery(e.target.value)}
           placeholder="Search title, tags, or article text&hellip;"
           aria-label="Search articles"
-          className="min-w-44 max-w-md flex-1"
+          className="min-w-40 max-w-md flex-1"
         />
         {tags.length > 0 && (
           <TagFilterDropdown
@@ -144,6 +146,9 @@ export default function ArticlesBrowser({
           <button type="button" onClick={clearAll} className="btn-ghost">
             Clear
           </button>
+        )}
+        {!isFiltered && (
+          <ReorderButton on={reordering} onToggle={() => setReordering((v) => !v)} />
         )}
       </form>
       <SearchStatus
@@ -168,7 +173,8 @@ export default function ArticlesBrowser({
           authors={authors}
           // Reordering a filtered subset would be ambiguous, so it is only
           // offered on the default, unfiltered view.
-          isAdmin={isAdmin && !isFiltered}
+          canReorder={isAdmin && !isFiltered}
+          reordering={reordering}
         />
       )}
     </>

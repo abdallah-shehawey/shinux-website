@@ -13,7 +13,7 @@ import UserPhoto from "@/components/UserPhoto";
 
 export const metadata: Metadata = pageMetadata({
   title: "About",
-  description: `Who writes ${site.name}: ${siteAuthor.name}, ${site.author.jobTitle} — background, current work, and contact links.`,
+  description: `Who writes ${site.name}: ${siteAuthor.name}, ${site.author.jobTitle} at ${site.author.company} — background, current work, and contact links.`,
   path: "/about",
 });
 
@@ -34,7 +34,6 @@ export default async function AboutPage() {
       <div className="grid gap-8 lg:grid-cols-[19rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-10">
         <AboutCard
           author={author}
-          jobTitle={site.author.jobTitle}
           photo={author.avatar ? <UserPhoto src={author.avatar} alt="" /> : author.name.charAt(0)}
         />
 

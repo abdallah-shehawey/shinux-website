@@ -9,11 +9,13 @@ import type { Author } from "@/lib/site";
 export default function ArticleReorderGrid({
   initialItems,
   authors,
-  isAdmin,
+  canReorder,
+  reordering,
 }: {
   initialItems: ArticleMeta[];
   authors: Record<string, Author>;
-  isAdmin: boolean;
+  canReorder: boolean;
+  reordering: boolean;
 }) {
   const gridClassName = "grid gap-4 sm:auto-rows-fr sm:grid-cols-2 lg:grid-cols-3";
 
@@ -30,8 +32,6 @@ export default function ArticleReorderGrid({
     </div>
   );
 
-  if (!isAdmin) return grid(initialItems);
-
   return (
     <DragReorderList
       initialItems={initialItems}
@@ -41,6 +41,8 @@ export default function ArticleReorderGrid({
       onPersisted={() => void revalidateArticleCaches()}
       gridClassName={gridClassName}
       renderNormal={grid}
+      canReorder={canReorder}
+      reordering={reordering}
       renderCard={(item) => (
         <ArticleCard
           article={item}

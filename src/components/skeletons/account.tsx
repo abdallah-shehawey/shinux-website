@@ -93,9 +93,21 @@ export function AccountScreen() {
         </div>
       </Waiting>
       <h2 className="section-title mt-10 mb-4">Notifications</h2>
-      <CardRows count={4} />
-      <h2 className="section-title mt-10 mb-4">Your questions</h2>
-      <CardRows count={3} />
+      <Waiting className="flex flex-col gap-2">
+        <Repeat times={6}>
+          <div className="card">
+            <p className="text-sm">
+              <Bar w="13rem" />
+            </p>
+            <p className="mt-0.5 text-sm">
+              <Bar w="18rem" />
+            </p>
+            <p className="mt-1 text-xs">
+              <Bar w="3rem" />
+            </p>
+          </div>
+        </Repeat>
+      </Waiting>
     </div>
   );
 }
@@ -152,7 +164,7 @@ function AdminScreen({ title, rows }: { title: string; rows: number }) {
     </div>
   );
 }
-export const AdminQuestionsScreen = () => <AdminScreen title="Review questions" rows={4} />;
+export const AdminQuestionsScreen = () => <AdminScreen title="Review questions" rows={1} />;
 export const AdminUsersScreen = () => <AdminScreen title="Registered users" rows={8} />;
 
 export function ProfileScreen({ preview }: { preview: PagePreview }) {

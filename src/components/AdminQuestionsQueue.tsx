@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { revalidateQuestionCaches } from "@/lib/revalidate-questions";
+import { detectDirection } from "@/lib/bidi";
 import { slugify } from "@/lib/slug";
+import { typingDirection } from "@/lib/typing-direction";
 import type { PendingQuestion } from "@/lib/questions";
 import { BidiBlock } from "@/components/BidiText";
 import MentionText from "@/components/MentionText";
@@ -32,6 +34,8 @@ export default function AdminQuestionsQueue({ initial }: { initial: PendingQuest
   const [queue, setQueue] = useState(initial);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
+  // The question being turned down, and what its author is told about it.
+  const [rejecting, setRejecting] = useState<{ id: string; reason: string } | null>(null);
 
   async function publish(question: PendingQuestion) {
     setBusyId(question.id);
@@ -51,16 +55,8 @@ export default function AdminQuestionsQueue({ initial }: { initial: PendingQuest
     setQueue((prev) => prev.filter((q) => q.id !== question.id));
   }
 
-  async function reject(question: PendingQuestion) {
-    // Optional feedback for the asker. Cancel aborts the rejection entirely;
-    // an empty OK rejects without a reason (both paths supported downstream).
-    const input = window.prompt(
-      "Optional feedback for the author (leave empty to reject without a reason):",
-      "",
-    );
-    if (input === null) return;
-    const reason = input.trim();
-
+  async function reject(question: PendingQuestion, feedback: string) {
+    const reason = feedback.trim();
     setBusyId(question.id);
     setErrorMessage("");
     const supabase = createClient();
@@ -118,7 +114,7 @@ export default function AdminQuestionsQueue({ initial }: { initial: PendingQuest
               </div>
             )}
             {q.tags.length > 0 && (
-              <div className="mb-3 flex flex-wrap gap-1.5">
+              <div dir={detectDirection(q.title)} className="mb-3 flex flex-wrap gap-1.5">
                 {q.tags.map((tag) => (
                   <span key={tag} className="tag-chip">
                     {tag}
@@ -126,24 +122,63 @@ export default function AdminQuestionsQueue({ initial }: { initial: PendingQuest
                 ))}
               </div>
             )}
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => publish(q)}
-                disabled={busyId === q.id}
-                className="btn-primary"
+            {rejecting?.id === q.id ? (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void reject(q, rejecting.reason);
+                }}
+                className="border-t border-border pt-4"
               >
-                Publish
-              </button>
-              <button
-                type="button"
-                onClick={() => reject(q)}
-                disabled={busyId === q.id}
-                className="btn-ghost"
-              >
-                Reject
-              </button>
-            </div>
+                <label
+                  htmlFor={`reason-${q.id}`}
+                  className="mb-1.5 block text-sm font-medium text-fg"
+                >
+                  Feedback for the author{" "}
+                  <span className="font-normal text-muted">(optional)</span>
+                </label>
+                <textarea
+                  id={`reason-${q.id}`}
+                  autoFocus
+                  rows={2}
+                  value={rejecting.reason}
+                  onChange={(e) => setRejecting({ id: q.id, reason: e.target.value })}
+                  {...typingDirection(rejecting.reason)}
+                  className="field w-full"
+                />
+                <div className="mt-3 flex gap-2">
+                  <button
+                    type="submit"
+                    disabled={busyId === q.id}
+                    className="btn-ghost btn-danger"
+                  >
+                    Reject question
+                  </button>
+                  <button type="button" onClick={() => setRejecting(null)} className="btn-ghost">
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => publish(q)}
+                  disabled={busyId === q.id}
+                  className="btn-primary"
+                >
+                  Publish
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRejecting({ id: q.id, reason: "" })}
+                  disabled={busyId === q.id}
+                  className="btn-ghost"
+                >
+                  Reject
+                </button>
+              </div>
+            )}
           </div>
         );
       })}

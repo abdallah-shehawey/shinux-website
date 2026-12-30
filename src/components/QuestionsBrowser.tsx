@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "./Link";
 import QuestionReorderGrid from "./QuestionReorderGrid";
+import ReorderButton from "./ReorderButton";
 import SearchBox from "./SearchBox";
 import SearchStatus from "./SearchStatus";
 import { applyQuestionOrder } from "@/lib/custom-order";
@@ -33,6 +34,7 @@ export default function QuestionsBrowser({
 }) {
   const session = useSession();
   const isAdmin = session?.isAdmin ?? false;
+  const [reordering, setReordering] = useState(false);
 
   // Both follow the URL until the visitor touches a control — see
   // use-url-query.ts.
@@ -104,6 +106,9 @@ export default function QuestionsBrowser({
             Clear
           </button>
         )}
+        {isDefaultView && (
+          <ReorderButton on={reordering} onToggle={() => setReordering((v) => !v)} />
+        )}
       </form>
       <SearchStatus
         active={!isDefaultView}
@@ -148,7 +153,7 @@ export default function QuestionsBrowser({
               : "No questions match your search."}
         </p>
       ) : (
-        <QuestionReorderGrid initialItems={visible} isAdmin={isAdmin && isDefaultView} />
+        <QuestionReorderGrid initialItems={visible} canReorder={isAdmin && isDefaultView} reordering={reordering} />
       )}
 
       <div className="mt-10">

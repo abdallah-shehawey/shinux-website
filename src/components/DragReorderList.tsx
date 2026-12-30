@@ -2,12 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import { loadClient } from "@/lib/supabase/lazy";
+import Arrow from "./Arrow";
 
 export interface DragReorderListProps<T> {
   initialItems: T[];
   getId: (item: T) => string;
-  /** Normal (non-reordering) display — a full grid/list of cards. */
+  /** The page as every visitor sees it — a full grid/list of cards. */
   renderNormal: (items: T[]) => React.ReactNode;
+  /** Whether this is the list the order belongs to: an admin, and nothing filtered out. */
+  canReorder: boolean;
+  /** Switched on by the ReorderButton beside the search box. */
+  reordering: boolean;
   /** The same card used in renderNormal, rendered draggable while reordering. */
   renderCard: (item: T) => React.ReactNode;
   /** Grid container classes, shared between the normal and reordering views. */
@@ -24,22 +29,46 @@ export interface DragReorderListProps<T> {
 const AUTO_SCROLL_EDGE = 120;
 const AUTO_SCROLL_MAX_SPEED = 18;
 
-// Native HTML5 drag-and-drop — no extra dependency. Admin-only in practice
-// (the toggle button is only ever rendered when the caller knows the viewer
-// is an admin), but RLS is still what actually enforces the write on the
-// server, same as every other admin mutation in this app.
+/**
+ * A list an admin can put in another order.
+ *
+ * Until they switch that on it is the plain grid, for an admin too: who is reading is
+ * only known a moment after the page is up, and a grid that is built again at that
+ * moment is one that flickers.
+ */
 export default function DragReorderList<T>({
   initialItems,
-  getId,
   renderNormal,
+  canReorder,
+  reordering,
+  ...editor
+}: DragReorderListProps<T>) {
+  // The page keeps the order it was sent with until it is loaded again.
+  const [saved, setSaved] = useState<T[] | null>(null);
+  const items = (canReorder && saved) || initialItems;
+  if (!canReorder || !reordering) return renderNormal(items);
+  return <Editor initialItems={items} onReorder={setSaved} {...editor} />;
+}
+
+type EditorProps<T> = Omit<DragReorderListProps<T>, "renderNormal" | "canReorder" | "reordering"> & {
+  onReorder: (items: T[]) => void;
+};
+
+// Native HTML5 drag-and-drop — no extra dependency. Admin-only in practice
+// (the toggle button is only ever rendered when the viewer is an admin), but RLS
+// is still what actually enforces the write on the server, same as every other
+// admin mutation in this app.
+function Editor<T>({
+  initialItems,
+  getId,
   renderCard,
   gridClassName,
   table,
   idColumn,
   onPersisted,
-}: DragReorderListProps<T>) {
+  onReorder,
+}: EditorProps<T>) {
   const [items, setItems] = useState(initialItems);
-  const [reordering, setReordering] = useState(false);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [overIndex, setOverIndex] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
@@ -52,8 +81,6 @@ export default function DragReorderList<T>({
   // Auto-scroll the page while a card is dragged near the top/bottom edge of
   // the viewport — a reorderable grid is routinely taller than the screen.
   useEffect(() => {
-    if (!reordering) return;
-
     function onWindowDragOver(e: DragEvent) {
       const y = e.clientY;
       if (y < AUTO_SCROLL_EDGE) {
@@ -84,9 +111,10 @@ export default function DragReorderList<T>({
       cancelAnimationFrame(raf);
       scrollSpeedRef.current = 0;
     };
-  }, [reordering]);
+  }, []);
 
   async function persist(next: T[]) {
+    onReorder(next);
     setSaving(true);
     setErrorMessage("");
     const supabase = await loadClient();
@@ -142,96 +170,73 @@ export default function DragReorderList<T>({
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between">
-        <button
-          type="button"
-          onClick={() => setReordering((v) => !v)}
-          className="btn-ghost min-h-11"
-        >
-          {reordering ? "Done reordering" : "Reorder"}
-        </button>
-        {reordering && (
-          <p className="text-sm text-muted">
-            {saving
-              ? "Saving…"
-              : "Drag cards to set the order everyone sees. Drag near the top/bottom edge to scroll."}
-          </p>
-        )}
-      </div>
+      <p role="status" className="mb-4 text-sm text-muted">
+        {saving ? "Saving…" : "Drag a card, or use its arrows. This is the order everyone sees."}
+      </p>
 
       {errorMessage && <p role="alert" className="mb-3 text-sm text-danger">{errorMessage}</p>}
 
-      {reordering ? (
-        <div className={gridClassName}>
-          {items.map((item, i) => {
-            const id = getId(item);
-            return (
-              <div
-                key={id}
-                draggable
-                onDragStart={(e) => onDragStart(e, i, id)}
-                onDragOver={(e) => e.preventDefault()}
-                onDragEnter={() => setOverIndex(i)}
-                onDragEnd={() => {
-                  setDragIndex(null);
-                  setOverIndex(null);
-                }}
-                onDrop={() => onDrop(i)}
-                className={`relative cursor-grab rounded-[var(--radius)] transition active:cursor-grabbing ${
-                  dragIndex === i
-                    ? "opacity-40"
-                    : overIndex === i && dragIndex !== null
-                      ? "ring-2 ring-accent ring-offset-2 ring-offset-bg"
-                      : ""
-                }`}
-              >
-                {/* z-20: above the card's own full-cover link *and* above
-                    AuthorInline's z-10 link, otherwise a tap on ↑ lands on the
-                    author underneath it and opens their profile. */}
-                <span
-                  className="absolute end-2 top-2 z-20 flex h-7 w-7 items-center justify-center rounded-md border border-border bg-bg/95 font-mono text-muted shadow-sm"
-                  aria-hidden
+      <div className={gridClassName}>
+        {items.map((item, i) => {
+          const id = getId(item);
+          return (
+            <div
+              key={id}
+              draggable
+              onDragStart={(e) => onDragStart(e, i, id)}
+              onDragOver={(e) => e.preventDefault()}
+              onDragEnter={() => setOverIndex(i)}
+              onDragEnd={() => {
+                setDragIndex(null);
+                setOverIndex(null);
+              }}
+              onDrop={() => onDrop(i)}
+              className="reorder-item"
+              data-state={
+                dragIndex === i
+                  ? "dragged"
+                  : overIndex === i && dragIndex !== null
+                    ? "target"
+                    : undefined
+              }
+            >
+              <div className="reorder-bar">
+                <span aria-hidden>⠿</span>
+                <span>{i + 1}</span>
+                <button
+                  type="button"
+                  onClick={() => move(i, -1)}
+                  disabled={i === 0}
+                  aria-label="Move up"
+                  className="icon-btn ms-auto"
                 >
-                  ⠿
-                </span>
-                <span className="absolute start-2 top-2 z-20 flex flex-col gap-1">
-                  <button
-                    type="button"
-                    onClick={() => move(i, -1)}
-                    disabled={i === 0}
-                    aria-label="Move up"
-                    className="flex h-11 w-11 items-center justify-center rounded-md border border-border bg-bg/95 font-mono text-muted shadow-sm disabled:opacity-30"
-                  >
-                    ↑
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => move(i, 1)}
-                    disabled={i === items.length - 1}
-                    aria-label="Move down"
-                    className="flex h-11 w-11 items-center justify-center rounded-md border border-border bg-bg/95 font-mono text-muted shadow-sm disabled:opacity-30"
-                  >
-                    ↓
-                  </button>
-                </span>
-                {/* Inert while reordering: the card's links must not swallow
-                    the drag (see onDragStart) or navigate on a mis-tap. */}
-                <div
-                  ref={(node) => {
-                    if (node) cardRefs.current.set(id, node);
-                    else cardRefs.current.delete(id);
-                  }}
-                  className="pointer-events-none h-full select-none"
+                  <Arrow to="up" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => move(i, 1)}
+                  disabled={i === items.length - 1}
+                  aria-label="Move down"
+                  className="icon-btn"
                 >
-                  {renderCard(item)}
-                </div>
+                  <Arrow to="down" />
+                </button>
               </div>
-            );
-          })}
-        </div>
-      ) : (
-        renderNormal(items)
-      )}
+              {/* Inert while reordering: the card's links must not swallow
+                  the drag (see onDragStart) or navigate on a mis-tap. */}
+              <div
+                ref={(node) => {
+                  if (node) cardRefs.current.set(id, node);
+                  else cardRefs.current.delete(id);
+                }}
+                className="pointer-events-none flex-1 select-none"
+              >
+                {renderCard(item)}
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

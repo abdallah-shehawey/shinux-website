@@ -9,6 +9,9 @@
    Dark is the default — it needs no attribute, which also keeps the site dark
    with JavaScript disabled — and only `light` opts out. */
 @custom-variant dark (&:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *));
+/* Tailwind's own looks for an RTL block anywhere around, and so also turns what stands in
+   an English answer on an Arabic page. */
+@custom-variant rtl (&:where(:dir(rtl)));
 
 /* Light theme (GitHub-light inspired, terminal-green accent). Applied only
    when ThemeScript sets data-theme="light" from the `theme` cookie. */
@@ -1201,6 +1204,16 @@ input:not([type]) {
   border-radius: 0.5rem;
   object-fit: contain;
 }
+/* A question, before something that cannot be taken back. */
+.modal-ask {
+  width: min(26rem, calc(100vw - 2rem));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-up);
+  animation: ask-in 0.18s ease-out;
+}
 /* Full screen, for paging through a question's photos. */
 .modal-viewer {
   width: 100vw;
@@ -1216,13 +1229,20 @@ input:not([type]) {
 .modal-viewer::backdrop {
   background: rgb(0 0 0 / 0.9);
 }
+@keyframes ask-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
 @keyframes sheet-in {
   from {
     transform: translateY(100%);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .modal-sheet {
+  .modal-sheet,
+  .modal-ask {
     animation: none;
   }
 }
@@ -1265,6 +1285,14 @@ input:not([type]) {
 .btn-ghost:hover {
   border-color: var(--accent);
   color: var(--accent);
+}
+.btn-danger,
+.btn-danger:hover {
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  color: var(--danger);
+}
+.btn-danger:hover {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
 }
 .btn-primary:active,
 .btn-ghost:active {
@@ -1402,6 +1430,48 @@ a.card {
 :is(a, button).row-card:active {
   transform: scale(0.99);
   opacity: 0.9;
+}
+/* A card an admin is moving: what moves it is in a bar of its own, on top of the card
+   and not over its title. */
+.reorder-item {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  cursor: grab;
+  transition:
+    border-color var(--fast) var(--ease),
+    opacity var(--fast) var(--ease);
+}
+.reorder-item:active {
+  cursor: grabbing;
+}
+.reorder-item[data-state="dragged"] {
+  opacity: 0.4;
+}
+.reorder-item[data-state="target"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--on);
+}
+.reorder-item .card {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.reorder-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.4rem 0.4rem 1.1rem;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.reorder-bar .icon-btn:disabled {
+  opacity: 0.35;
 }
 .card-go {
   flex: none;

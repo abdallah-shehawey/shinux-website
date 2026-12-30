@@ -40,7 +40,8 @@ export const site = {
     name: "Abdallah Shehawey",
     username: "abdallah-shehawey",
     jobTitle: "Embedded Software Engineer & PCB Designer",
-  } satisfies Author & { jobTitle: string },
+    company: "NiroTronix",
+  } satisfies Author & { jobTitle: string; company: string },
   // Kept in sync with linkora-rouge.vercel.app/abdallahshehawey (his
   // link-in-bio page) and abdallahshehawey.vercel.app (his portfolio) —
   // update both places by hand if a link there changes.

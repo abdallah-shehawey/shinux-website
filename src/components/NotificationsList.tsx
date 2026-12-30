@@ -2,16 +2,11 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import BidiText, { BidiBlock } from "@/components/BidiText";
 import Link from "@/components/Link";
+import NotificationText from "@/components/NotificationText";
 import RejectionReason from "@/components/RejectionReason";
 import TimeAgo from "@/components/TimeAgo";
-import {
-  notificationLabel,
-  notificationHref,
-  notificationSubtitle,
-  type NotificationRecord,
-} from "@/lib/notification-types";
+import { notificationHref, type NotificationRecord } from "@/lib/notification-types";
 
 export default function NotificationsList({ initial }: { initial: NotificationRecord[] }) {
   const [notifications, setNotifications] = useState(initial);
@@ -35,6 +30,7 @@ export default function NotificationsList({ initial }: { initial: NotificationRe
     return <p className="text-sm text-muted">No notifications yet.</p>;
   }
 
+  const row = "card row-card flex items-center justify-between gap-3 text-start";
   return (
     <div className="flex flex-col gap-3">
       {hasUnread && (
@@ -45,15 +41,13 @@ export default function NotificationsList({ initial }: { initial: NotificationRe
       <div className="flex flex-col gap-2">
         {notifications.map((n) => {
           const href = notificationHref(n);
-          const subtitle = notificationSubtitle(n);
           const onOpen = () => {
             if (!n.is_read) markRead(n.id);
           };
           const inner = (
-            <div className={`card flex items-center justify-between gap-3 ${href ? "hover:border-accent" : ""}`}>
-              <div>
-                <p className="text-sm font-medium text-fg"><BidiText text={notificationLabel(n)} dir="ltr" /></p>
-                {subtitle && <BidiBlock text={subtitle} className="mt-0.5 text-sm text-muted" />}
+            <>
+              <div className="min-w-0">
+                <NotificationText notification={n} className="text-sm" />
                 {n.payload.rejection_reason && (
                   <RejectionReason
                     reason={n.payload.rejection_reason}
@@ -70,14 +64,14 @@ export default function NotificationsList({ initial }: { initial: NotificationRe
                   <span className="sr-only">Unread</span>
                 </span>
               )}
-            </div>
+            </>
           );
           return href ? (
-            <Link key={n.id} href={href} onClick={onOpen}>
+            <Link key={n.id} href={href} onClick={onOpen} className={row}>
               {inner}
             </Link>
           ) : (
-            <button key={n.id} type="button" onClick={onOpen} className="text-start">
+            <button key={n.id} type="button" onClick={onOpen} className={row}>
               {inner}
             </button>
           );

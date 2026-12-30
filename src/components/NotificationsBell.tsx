@@ -2,15 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import {
-  notificationLabel,
-  notificationHref,
-  notificationSubtitle,
-  type NotificationRecord,
-} from "@/lib/notification-types";
+import { notificationHref, type NotificationRecord } from "@/lib/notification-types";
 import { useDismissOnOutsideOrBack } from "@/hooks/useDismissOnOutsideOrBack";
-import BidiText, { BidiBlock } from "@/components/BidiText";
 import Link from "@/components/Link";
+import NotificationText from "@/components/NotificationText";
 import RejectionReason from "@/components/RejectionReason";
 import TimeAgo from "@/components/TimeAgo";
 
@@ -218,7 +213,6 @@ export default function NotificationsBell({
             <div className="thin-scroll mt-1 flex max-h-96 flex-col gap-1 overflow-y-auto">
               {notifications.map((n) => {
                 const href = notificationHref(n);
-                const subtitle = notificationSubtitle(n);
                 const onOpen = () => {
                   dismiss();
                   if (!n.is_read) markRead(n.id);
@@ -228,14 +222,15 @@ export default function NotificationsBell({
                     className={`rounded-md px-2 py-2 transition hover:bg-soft active:scale-[0.98] ${!n.is_read ? "bg-on" : ""}`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <p className="text-sm text-fg"><BidiText text={notificationLabel(n)} dir="ltr" /></p>
+                      <div className="min-w-0">
+                        <NotificationText notification={n} className="truncate text-xs" />
+                      </div>
                       {!n.is_read && (
                         <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-accent">
                           <span className="sr-only">Unread</span>
                         </span>
                       )}
                     </div>
-                    {subtitle && <BidiBlock text={subtitle} className="mt-0.5 truncate text-xs text-muted" />}
                     {/* The admin's feedback on a rejection. It only ever lived
                         in the payload — the asker had no way to read it,
                         which made writing one pointless. */}

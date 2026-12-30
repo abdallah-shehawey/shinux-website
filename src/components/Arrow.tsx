@@ -1,6 +1,8 @@
 const PATHS = {
   right: "M5 12h14M12 5l7 7-7 7",
   left: "M19 12H5M12 5l-7 7 7 7",
+  up: "M12 19V5M5 12l7-7 7 7",
+  down: "M12 5v14M5 12l7 7 7-7",
   out: "M7 17 17 7M8 7h9v9",
 };
 

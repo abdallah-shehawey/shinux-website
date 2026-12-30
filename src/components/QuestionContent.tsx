@@ -97,7 +97,6 @@ export default function QuestionContent({
   }
 
   async function handleDelete() {
-    if (!confirm("Delete this question? This can't be undone.")) return;
     setStatus("loading");
     const supabase = await loadClient();
     const { error } = await supabase.from("questions").delete().eq("id", questionId);
@@ -113,7 +112,14 @@ export default function QuestionContent({
   const menuItems: ThreadMenuItem[] = [];
   if (isAdmin) menuItems.push({ label: "Edit question", onSelect: () => setEditing(true) });
   if (canDelete)
-    menuItems.push({ label: "Delete question", onSelect: handleDelete, tone: "danger" });
+    menuItems.push({
+      label: "Delete question",
+      onSelect: handleDelete,
+      confirm: {
+        question: "Delete this question?",
+        note: "Its answers go with it, and this can't be undone.",
+      },
+    });
 
   return (
     // The WHOLE post takes the question's direction, not just its text: an
@@ -165,7 +171,7 @@ export default function QuestionContent({
             onChange={(e) => setTitleValue(e.target.value)}
             {...typingDirection(titleValue)}
             aria-label="Question title"
-            className="rounded-lg border border-border bg-bg px-3 py-2 text-xl font-bold text-fg outline-none focus:border-accent"
+            className="field font-display text-xl! font-bold"
           />
           <MentionTextarea
             value={bodyValue}
@@ -173,7 +179,7 @@ export default function QuestionContent({
             aria-label="Question details"
             rows={8}
             placeholder="Body (Markdown, optional)"
-            textareaClassName="w-full rounded-lg border border-border bg-bg px-3 py-2 font-mono text-base sm:text-sm text-fg outline-none focus:border-accent"
+            textareaClassName="field w-full font-mono"
           />
           {status === "error" && <p role="alert" className="text-sm text-danger">{errorMessage}</p>}
           <div className="flex gap-2">

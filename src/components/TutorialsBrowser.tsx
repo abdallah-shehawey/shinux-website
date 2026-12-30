@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "./Link";
+import ReorderButton from "./ReorderButton";
 import SearchBox from "./SearchBox";
 import SearchStatus from "./SearchStatus";
 import TutorialReorderGrid from "./TutorialReorderGrid";
@@ -27,6 +28,7 @@ export default function TutorialsBrowser({
 }) {
   const session = useSession();
   const isAdmin = session?.isAdmin ?? false;
+  const [reordering, setReordering] = useState(false);
 
   // Follows ?q= until the visitor types, then local state owns it — see
   // use-url-query.ts.
@@ -52,7 +54,7 @@ export default function TutorialsBrowser({
     tracks.length === 0 ? (
       <p className="text-muted">No tutorials yet.</p>
     ) : (
-      <TutorialReorderGrid initialItems={tracks} authors={authors} isAdmin={isAdmin} />
+      <TutorialReorderGrid initialItems={tracks} authors={authors} canReorder={isAdmin} reordering={reordering && !searching} />
     );
 
   return (
@@ -70,6 +72,9 @@ export default function TutorialsBrowser({
           <button type="button" onClick={() => setTypedQuery("")} className="btn-ghost">
             Clear
           </button>
+        )}
+        {!searching && (
+          <ReorderButton on={reordering} onToggle={() => setReordering((v) => !v)} />
         )}
       </form>
       <SearchStatus

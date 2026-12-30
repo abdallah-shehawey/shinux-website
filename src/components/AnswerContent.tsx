@@ -78,7 +78,6 @@ export default function AnswerContent({
   }
 
   async function handleDelete() {
-    if (!confirm("Delete this answer? This can't be undone.")) return;
     setStatus("loading");
     const supabase = await loadClient();
     const { error } = await supabase.from("answers").delete().eq("id", answerId);
@@ -94,7 +93,14 @@ export default function AnswerContent({
   const menuItems: ThreadMenuItem[] = canManage
     ? [
         { label: "Edit answer", onSelect: () => setEditing(true) },
-        { label: "Delete answer", onSelect: handleDelete, tone: "danger" },
+        {
+          label: "Delete answer",
+          onSelect: handleDelete,
+          confirm: {
+            question: "Delete this answer?",
+            note: "The replies to it go too, and this can't be undone.",
+          },
+        },
       ]
     : [];
 
@@ -113,7 +119,7 @@ export default function AnswerContent({
           aria-label="Answer text"
           rows={6}
           autoFocus
-          textareaClassName="w-full rounded-[var(--radius)] border border-border bg-card px-3 py-2 font-mono text-base sm:text-sm text-fg outline-none focus:border-accent"
+          textareaClassName="field w-full font-mono"
         />
         {status === "error" && <p role="alert" className="text-sm text-danger">{errorMessage}</p>}
         <div className="flex gap-2">

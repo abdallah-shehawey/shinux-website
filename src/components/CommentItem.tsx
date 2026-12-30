@@ -50,8 +50,6 @@ export default function CommentItem({
   const canDelete = isAdmin || currentUserId === comment.author_id;
 
   async function handleDelete() {
-    const what = isReply ? "reply" : "comment";
-    if (!confirm(`Delete this ${what}? This can't be undone.`)) return;
     setBusy(true);
     const supabase = await loadClient();
     const { error: deleteError } = await supabase.from("comments").delete().eq("id", comment.id);
@@ -70,7 +68,12 @@ export default function CommentItem({
         {
           label: busy ? "Deleting…" : isReply ? "Delete reply" : "Delete comment",
           onSelect: handleDelete,
-          tone: "danger",
+          confirm: isReply
+            ? { question: "Delete this reply?", note: "This can't be undone." }
+            : {
+                question: "Delete this comment?",
+                note: "The replies to it go too, and this can't be undone.",
+              },
         },
       ]
     : [];

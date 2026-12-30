@@ -66,7 +66,7 @@ export default function ProfileEditor({
       {open && (
         <div className="mt-6 flex flex-col gap-6 border-t border-border pt-6">
           <div>
-            <h2 className="section-title mb-1.5">Photo</h2>
+            <h2 className="section-title mb-3">Photo</h2>
             <AvatarUploader avatarUrl={avatarUrl} initial={initial} />
           </div>
 

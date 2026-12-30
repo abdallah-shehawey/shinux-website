@@ -35,7 +35,6 @@ export default function ReplyItem({
   const authorName = reply.author_display ?? "Deleted user";
 
   async function handleDelete() {
-    if (!confirm("Delete this reply? This can't be undone.")) return;
     const supabase = await loadClient();
     const { error: deleteError } = await supabase
       .from("answer_replies")
@@ -50,7 +49,13 @@ export default function ReplyItem({
   }
 
   const menuItems: ThreadMenuItem[] = canDelete
-    ? [{ label: "Delete reply", onSelect: handleDelete, tone: "danger" }]
+    ? [
+        {
+          label: "Delete reply",
+          onSelect: handleDelete,
+          confirm: { question: "Delete this reply?", note: "This can't be undone." },
+        },
+      ]
     : [];
 
   return (

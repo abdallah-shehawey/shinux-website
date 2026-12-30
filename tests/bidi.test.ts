@@ -149,6 +149,10 @@ describe("typingDirection", () => {
 
   it("lets the browser go line by line when the lines disagree, or say nothing", () => {
     expect(typingDirection("شوف ده\nsudo apt update")).toEqual({ dir: "auto" });
-    expect(typingDirection("")).toEqual({ dir: "auto" });
+  });
+
+  it("leaves an empty box on the side of the page around it", () => {
+    expect(typingDirection("").dir).toBeUndefined();
+    expect(typingDirection(" \n").dir).toBeUndefined();
   });
 });

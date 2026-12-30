@@ -108,7 +108,7 @@ export default async function MePage() {
             {questions.map((q) => (
               <OwnQuestion key={q.id} slug={q.slug}>
                 <div className="min-w-0">
-                  <BidiBlock text={q.title} className="text-sm font-medium text-fg" />
+                  <BidiBlock text={q.title} className="text-left text-sm font-medium text-fg" />
                   {q.is_anonymous && (
                     <p className="mt-0.5 text-xs text-muted">Posted anonymously</p>
                   )}

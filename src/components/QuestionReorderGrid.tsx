@@ -7,10 +7,12 @@ import type { QuestionSummary } from "@/lib/questions";
 
 export default function QuestionReorderGrid({
   initialItems,
-  isAdmin,
+  canReorder,
+  reordering,
 }: {
   initialItems: QuestionSummary[];
-  isAdmin: boolean;
+  canReorder: boolean;
+  reordering: boolean;
 }) {
   const gridClassName = "grid gap-4 sm:auto-rows-fr sm:grid-cols-2 lg:grid-cols-3";
 
@@ -22,8 +24,6 @@ export default function QuestionReorderGrid({
     </div>
   );
 
-  if (!isAdmin) return grid(initialItems);
-
   return (
     <DragReorderList
       initialItems={initialItems}
@@ -33,6 +33,8 @@ export default function QuestionReorderGrid({
       onPersisted={() => void revalidateQuestionCaches()}
       gridClassName={gridClassName}
       renderNormal={grid}
+      canReorder={canReorder}
+      reordering={reordering}
       renderCard={(item) => <QuestionCard question={item} />}
     />
   );

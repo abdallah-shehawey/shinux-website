@@ -25,7 +25,7 @@ function terminalSteps(authorName: string): TerminalStep[] {
   return [
     {
       command: "whoami",
-      output: `${authorName} — Embedded Software Engineer & PCB Designer\nLinux enthusiast · Open-source tinkerer · Always building something`,
+      output: `${authorName} — Embedded Software Engineer & PCB Designer @ NiroTronix\nLinux enthusiast · Open-source tinkerer · Always building something`,
     },
     {
       command: "uname -a",
@@ -43,10 +43,10 @@ function terminalSteps(authorName: string): TerminalStep[] {
     },
     {
       command: "systemctl status shehawey",
-      output: "● shehawey.service — Embedded Software Engineer & PCB Designer\nActive: active (running) · Building · Learning · Debugging",
+      output: "● shehawey.service — Embedded Software Engineer & PCB Designer @ NiroTronix\nActive: active (running) · Building · Learning · Debugging",
       render: () => (
         <span>
-          <span className="text-accent">●</span> shehawey.service — Embedded Software Engineer &amp; PCB Designer{"\n"}
+          <span className="text-accent">●</span> shehawey.service — Embedded Software Engineer &amp; PCB Designer @ NiroTronix{"\n"}
           Active: <span className="text-accent">active (running)</span> · Building · Learning · Debugging
         </span>
       ),

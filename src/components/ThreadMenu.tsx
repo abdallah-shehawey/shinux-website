@@ -2,12 +2,13 @@
 
 import { useRef, useState } from "react";
 import { useDismissOnOutsideOrBack } from "@/hooks/useDismissOnOutsideOrBack";
+import Modal from "./Modal";
 
 export interface ThreadMenuItem {
   label: string;
   onSelect: () => void;
-  /** "danger" paints the item red — Delete. */
-  tone?: "danger";
+  /** Asked before it is done, for what cannot be undone. Paints the item red. */
+  confirm?: { question: string; note: string };
 }
 
 /**
@@ -27,6 +28,7 @@ export default function ThreadMenu({
   label?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [asking, setAsking] = useState<ThreadMenuItem | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const dismiss = useDismissOnOutsideOrBack(open, () => setOpen(false), ref);
 
@@ -62,16 +64,47 @@ export default function ThreadMenu({
               role="menuitem"
               onClick={() => {
                 dismiss();
-                item.onSelect();
+                if (item.confirm) setAsking(item);
+                else item.onSelect();
               }}
               className={`block w-full rounded-lg px-3 py-2 text-start text-sm font-medium transition hover:bg-bg ${
-                item.tone === "danger" ? "text-danger" : "text-fg"
+                item.confirm ? "text-danger" : "text-fg"
               }`}
             >
               {item.label}
             </button>
           ))}
         </div>
+      )}
+
+      {asking?.confirm && (
+        <Modal
+          label={asking.confirm.question}
+          onClose={() => setAsking(null)}
+          dir="ltr"
+          className="modal modal-ask"
+        >
+          <h2 className="font-display text-xl font-bold leading-snug text-fg">
+            {asking.confirm.question}
+          </h2>
+          <p className="mt-1.5 text-sm text-muted">{asking.confirm.note}</p>
+          {/* The first button takes the focus, and it is the one that changes nothing. */}
+          <div className="mt-6 flex justify-end gap-2">
+            <button type="button" onClick={() => setAsking(null)} className="btn-ghost">
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAsking(null);
+                asking.onSelect();
+              }}
+              className="btn-ghost btn-danger"
+            >
+              Delete
+            </button>
+          </div>
+        </Modal>
       )}
     </div>
   );
