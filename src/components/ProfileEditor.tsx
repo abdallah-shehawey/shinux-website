@@ -34,8 +34,8 @@ export default function ProfileEditor({
 
   return (
     <div className="card">
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-4">
           <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent font-mono text-xl font-bold text-accent-fg">
             {avatarUrl ? (
               <UserPhoto src={avatarUrl} alt={headerName} />
@@ -43,7 +43,7 @@ export default function ProfileEditor({
               initial
             )}
           </div>
-          <div>
+          <div className="min-w-0 break-words">
             <p className="font-display text-xl font-bold leading-tight text-fg">{headerName}</p>
             <p className="text-sm text-muted">@{username || "—"}</p>
             <p className="text-sm text-muted">{email}</p>
@@ -56,7 +56,7 @@ export default function ProfileEditor({
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="btn-ghost shrink-0"
+            className="btn-ghost max-sm:w-full"
           >
             Edit profile
           </button>

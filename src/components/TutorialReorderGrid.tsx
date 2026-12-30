@@ -17,7 +17,7 @@ export default function TutorialReorderGrid({
   canReorder: boolean;
   reordering: boolean;
 }) {
-  const gridClassName = "grid gap-4 sm:auto-rows-fr sm:grid-cols-2 lg:grid-cols-3";
+  const gridClassName = "grid gap-4 lg:auto-rows-fr sm:grid-cols-2 lg:grid-cols-3";
 
   const grid = (items: TrackMeta[]) => (
     <div className={`reveal ${gridClassName}`}>

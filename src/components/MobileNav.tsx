@@ -29,7 +29,7 @@ function ChevronIcon({ className }: { className?: string }) {
 
 const adminLink: NavLinkItem = { href: "/admin/questions", label: "Admin" };
 
-// Header's primary nav is `hidden sm:flex`, so below 640px there's otherwise
+// Header's primary nav is `hidden md:block`, so below 768px there's otherwise
 // no way to reach Articles/Tutorials/Questions/About except the home page.
 // Reuses the same link array as the desktop nav so the two never drift.
 // The trigger shows the current section's name (not a generic hamburger) so
@@ -65,7 +65,7 @@ export default function MobileNav({ links }: { links: readonly NavLinkItem[] }) 
   const dismiss = useDismissOnOutsideOrBack(open, () => setOpenedFrom(null), rootRef);
 
   return (
-    <div ref={rootRef} className="relative sm:hidden">
+    <div ref={rootRef} className="relative md:hidden">
       <button
         type="button"
         aria-label={`Sections, currently ${current?.label ?? "none"}`}

@@ -22,12 +22,15 @@ export default function TrackCard({
         aria-label={track.title}
         page={{ title: track.title, text: track.description, tags: track.tag ? [track.tag] : [] }}
       />
-      <div className="flex items-center gap-3">
-        <h3 className="text-xl font-bold leading-snug text-fg group-hover:text-accent transition-colors">
-          {track.title}
-        </h3>
-        {track.tag && <span className="tag-chip">{track.tag}</span>}
-        <Arrow to="out" className="card-go" />
+      <div className="flex items-start gap-3">
+        {/* The tag stands after the title, or under it where the two do not fit in a line. */}
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <h3 className="text-xl font-bold leading-snug text-fg group-hover:text-accent transition-colors">
+            {track.title}
+          </h3>
+          {track.tag && <span className="tag-chip whitespace-nowrap">{track.tag}</span>}
+        </div>
+        <Arrow to="out" className="card-go mt-1.5" />
       </div>
       <div className="flex-1">
         {track.description && (
@@ -38,8 +41,8 @@ export default function TrackCard({
         {track.lessonCount} {track.lessonCount === 1 ? "lesson" : "lessons"}
       </p>
       {(track.authors.length > 0 || track.githubUrl) && (
-        <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border pt-2 text-xs text-muted">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <div className="mt-1 flex items-center justify-between gap-3 border-t border-border pt-2 text-xs text-muted">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
             {track.authors.map((username) => (
               <AuthorInline
                 key={username}
@@ -54,11 +57,14 @@ export default function TrackCard({
               href={track.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="relative z-10 flex items-center gap-1.5 p-1 hover:text-accent active:scale-95 active:text-accent transition duration-150"
+              className="relative z-10 flex shrink-0 items-center gap-1.5 p-1 hover:text-accent active:scale-95 active:text-accent transition duration-150"
               title="View on GitHub"
             >
               <FaGithub className="h-4 w-4" />
-              <span>View on GitHub</span>
+              {/* Beside two names there is only room for the mark, until the card is wide. */}
+              <span className={track.authors.length > 1 ? "sr-only min-[1600px]:not-sr-only" : undefined}>
+                View on GitHub
+              </span>
             </a>
           )}
         </div>

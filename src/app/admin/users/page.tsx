@@ -76,7 +76,7 @@ export default async function AdminUsersPage() {
                   squeezes the date off the side of a phone. */}
               <p className="flex flex-wrap items-center gap-x-2 font-mono text-xs text-muted">
                 <span className="truncate">@{u.username}</span>
-                <span aria-hidden>&middot;</span>
+                <span aria-hidden className="max-sm:hidden">&middot;</span>
                 <span>Joined {formatJoined(u.createdAt)}</span>
               </p>
             </div>

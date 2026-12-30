@@ -193,7 +193,7 @@ export default function NotificationsBell({
       </button>
 
       {open && (
-        <div className="dropdown-panel absolute end-0 top-full z-30 mt-2 w-[min(20rem,calc(100vw-1.5rem))] rounded-[var(--radius)] border border-border bg-card p-2 shadow-[var(--shadow-up)]">
+        <div className="dropdown-panel fixed inset-x-3 top-14 z-30 mt-2 sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:w-80 rounded-[var(--radius)] border border-border bg-card p-2 shadow-[var(--shadow-up)]">
           <div className="flex items-center justify-between px-2 py-1">
             <p className="text-sm font-semibold text-fg">Notifications</p>
             {unreadCount > 0 && (

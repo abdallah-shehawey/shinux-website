@@ -157,17 +157,19 @@ export default function CommentComposer({
                   aria-label="Post"
                   className="flex h-7 w-7 items-center justify-center rounded-full text-accent transition hover:bg-bg active:scale-90 disabled:cursor-not-allowed disabled:text-muted disabled:opacity-50 disabled:hover:bg-transparent"
                 >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    aria-hidden="true"
-                    // The plane always points along the reading direction.
-                    className="rtl:-scale-x-100"
-                  >
-                    <path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z" />
-                  </svg>
+                  {/* The plane points along the reading direction. The mirror is on a span:
+                      :dir() says nothing about an svg. */}
+                  <span className="rtl:-scale-x-100">
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z" />
+                    </svg>
+                  </span>
                 </button>
               }
             />
@@ -184,7 +186,12 @@ export default function CommentComposer({
               </button>
             )}
             <p className="font-mono text-[0.7rem] text-muted">
-              {status === "loading" ? "Posting…" : "Enter to post · Shift+Enter for a new line"}
+              {status === "loading" ? (
+                "Posting…"
+              ) : (
+                // On a phone there is no Shift, and the button is right there.
+                <span className="max-sm:hidden">Enter to post · Shift+Enter for a new line</span>
+              )}
             </p>
           </div>
 

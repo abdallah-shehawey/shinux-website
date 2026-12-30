@@ -36,7 +36,7 @@ export default async function TutorialsPage() {
           Repos worth a look that live as code or PDFs rather than lessons — open
           them on GitHub.
         </p>
-        <div className="mt-4 grid gap-4 sm:auto-rows-fr sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid gap-4 lg:auto-rows-fr sm:grid-cols-2 lg:grid-cols-3">
           {referenceRepos.map((repo) => (
             <a
               key={repo.href}
@@ -45,10 +45,12 @@ export default async function TutorialsPage() {
               rel="noopener noreferrer"
               className="card flex h-full min-w-0 flex-col gap-2.5 overflow-hidden"
             >
-              <div className="flex items-center gap-3">
-                <h3 className="text-xl font-bold leading-snug text-fg">{repo.title}</h3>
-                <span className="tag-chip">{repo.tag}</span>
-                <Arrow to="out" className="card-go" />
+              <div className="flex items-start gap-3">
+                <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                  <h3 className="text-xl font-bold leading-snug text-fg">{repo.title}</h3>
+                  <span className="tag-chip whitespace-nowrap">{repo.tag}</span>
+                </div>
+                <Arrow to="out" className="card-go mt-1.5" />
               </div>
               <p className="line-clamp-3 flex-1 text-sm leading-relaxed text-muted">{repo.description}</p>
               <p className="mt-1 flex items-center gap-1.5 border-t border-border pt-3 text-xs text-muted">

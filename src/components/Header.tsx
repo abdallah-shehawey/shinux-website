@@ -15,20 +15,20 @@ import NavProgress from "./NavProgress";
 export default function Header() {
   return (
     <header className="site-header sticky top-0 z-40">
-      <div className="gutter mx-auto flex h-14 w-full items-center gap-2 sm:gap-3 lg:gap-5">
+      <div className="gutter mx-auto flex h-14 w-full items-center gap-2 md:gap-3 lg:gap-5">
         <BrandLink
           href="/"
-          className="brand flex items-center gap-2 text-fg sm:gap-2.5 transition-transform active:scale-95"
+          className="brand text-fg transition-transform active:scale-95"
         >
           <span aria-hidden className="brand-tile">
             $<span>_</span>
           </span>
-          <span className="font-display text-xl font-bold max-[374px]:sr-only">{site.name}</span>
+          <span className="font-display text-xl font-bold">{site.name}</span>
         </BrandLink>
 
         <DesktopNav links={navLinks} />
 
-        <div className="ms-auto flex items-center gap-1.5 sm:ms-0 sm:gap-2">
+        <div className="ms-auto flex items-center gap-1.5 md:ms-0 md:gap-2">
           <MobileNav links={navLinks} />
           <HeaderAuth />
           <ThemeToggle />

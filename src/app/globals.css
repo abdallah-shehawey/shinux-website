@@ -541,6 +541,20 @@ h3 {
     box-shadow: var(--shadow-head);
   }
 }
+/* The name goes when there is no room for it beside the menu: it wraps to a second line,
+   and only the first is shown. On a phone that depends on how long the name of the
+   section is, and on whether the reader is signed in. */
+.brand {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.6rem;
+  height: 2.1rem;
+  min-width: 2.1rem;
+  overflow: hidden;
+  line-height: 2.1rem;
+}
 .brand-tile {
   display: inline-flex;
   align-items: center;
@@ -556,7 +570,21 @@ h3 {
   color: var(--fg);
   transition: box-shadow var(--mid) var(--ease);
 }
-.brand:hover .brand-tile {
+.brand:hover /* The name goes when there is no room for it beside the menu: it wraps to a second line,
+   and only the first is shown. On a phone that depends on how long the name of the
+   section is, and on whether the reader is signed in. */
+.brand {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.6rem;
+  height: 2.1rem;
+  min-width: 2.1rem;
+  overflow: hidden;
+  line-height: 2.1rem;
+}
+.brand-tile {
   box-shadow: inset 0 0 0 1px var(--accent), 0 0 18px -4px var(--glow);
 }
 .brand-tile > span {
@@ -1805,12 +1833,13 @@ a.card {
     transform: translateX(100%);
   }
 }
-/* The rows of a grid of cards are all as tall as its tallest card. Which one that is
-   depends on the writing and on the width, so it is measured and written down here. */
+/* The rows of a grid of cards are all as tall as its tallest card (on a tablet, a track's
+   only as tall as its neighbour). Which one that is depends on the writing and on the
+   width, so it is measured and written down here. */
 :root {
   --row-article: 16.8rem;
   --row-question: 10.9rem;
-  --row-track: 20.75rem;
+  --row-track: 16.1rem;
   --row-lesson: 20.4rem;
 }
 @media (min-width: 800px) {
@@ -1843,9 +1872,19 @@ a.card {
     --row-lesson: 11.7rem;
   }
 }
-@media (min-width: 800px) and (max-width: 1039.98px), (min-width: 1200px) {
+@media (min-width: 780px) {
   :root {
-    --row-track: 17.5rem;
+    --row-track: 14.3rem;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --row-track: 19.1rem;
+  }
+}
+@media (min-width: 1440px) {
+  :root {
+    --row-track: 16.1rem;
   }
 }
 @media (min-width: 1590px) {

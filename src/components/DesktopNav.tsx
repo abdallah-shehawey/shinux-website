@@ -18,7 +18,7 @@ export default function DesktopNav({
   const { strip, mark, over } = useTabMark(pathname);
 
   return (
-    <nav aria-label="Main" className="ms-auto hidden text-[0.9rem] sm:block">
+    <nav aria-label="Main" className="ms-auto hidden shrink-0 text-[0.9rem] md:block">
       <div ref={strip} className="tabs tabs-lined flex items-center gap-0.5 lg:gap-1">
         <span ref={mark} aria-hidden className="tab-mark" />
         <span ref={over} aria-hidden className="tab-over" />

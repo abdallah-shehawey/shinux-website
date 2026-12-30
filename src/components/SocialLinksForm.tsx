@@ -113,7 +113,7 @@ export default function SocialLinksForm({
     // URL. onSubmit completes it and does the checking itself.
     <form onSubmit={onSubmit} noValidate className="mt-3 flex max-w-3xl flex-col gap-3">
       {rows.map((row) => (
-        <div key={row.key} className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div key={row.key} className="grid grid-cols-[1fr_auto] gap-2 sm:flex sm:items-center">
           <select
             aria-label="Platform"
             value={row.platform}
@@ -134,7 +134,7 @@ export default function SocialLinksForm({
               placeholder="Name"
               aria-label="Link name"
               maxLength={30}
-              className="field sm:w-32"
+              className="field max-sm:order-3 max-sm:col-span-2 sm:w-32"
             />
           )}
           <input
@@ -147,13 +147,13 @@ export default function SocialLinksForm({
             }}
             placeholder="https://…"
             aria-label={`${platformLabel(row.platform)} address`}
-            className="field flex-1"
+            className="field min-w-0 flex-1 max-sm:order-4 max-sm:col-span-2"
           />
           <button
             type="button"
             onClick={() => removeRow(row.key)}
             aria-label={`Remove the ${platformLabel(row.platform)} link`}
-            className="btn-ghost shrink-0"
+            className="btn-ghost shrink-0 max-sm:order-2"
           >
             Remove
           </button>
